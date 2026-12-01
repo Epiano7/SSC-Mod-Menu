@@ -10,8 +10,8 @@ namespace SSCMods.Setup {
         public static Package Package() {
 #if MENU_ALPHA
             var assembly=Assembly.GetExecutingAssembly();
-            var package=new Package {RuntimeValidated=true,GameSize=15371520,
-                GameHash="B1B438242DDDAF8B7F30449B5752E6F0ED216F7DEC88BC64C98D4951F7CB549C"};
+            var package=new Package {RuntimeValidated=true,GameSize=15377152,
+                GameHash="89B58A7B2C75E8FEFE2AAB34E67639BC96D35CFB7950682163F0AA0CAB2B6CBE"};
             foreach(var name in new[]{"opengl32.dll","runtime.dll","AUDIO-NOTICES.txt","herobrine.png"}) {
                 using(var stream=assembly.GetManifestResourceStream(name))
                 using(var bytes=new MemoryStream()) {

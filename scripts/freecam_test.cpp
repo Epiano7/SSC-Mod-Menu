@@ -31,11 +31,11 @@ int main(int argc,char** argv){
  {State smooth;smooth.observe(1,2,100,100,1000,1000,1000);assert(smooth.start(1000));for(int i=0;i<10;++i)smooth.tick(1000,1,0,false,.001f);assert(std::abs(smooth.x-101.2f)<.001f);}
  {state.active=false;auto p=listening_position(1,2,3);assert(p.x==1&&p.z==3);state.active=true;fly=false;state.x=100;state.y=200;p=listening_position(1,2,3);assert(p.x==100&&p.y==200&&p.z==3);fly=true;camera.seeded=true;camera.eye={400,500,600};p=listening_position(1,2,3);assert(p.x==400&&p.z==600);stop();}
  // Render-scoped shadow suppression preserves the user's native setting.
- {std::vector<unsigned char> memory(0xfb6b7d+1);auto previous_base=base;base=reinterpret_cast<uintptr_t>(memory.data());memory[0xfb6b7d]=1;
-  state.active=true;hide_shadows=true;native_scene=+[]{assert(*reinterpret_cast<unsigned char*>(base+0xfb6b7d)==0);state.active=false;};scene();assert(memory[0xfb6b7d]==1);
-  native_scene=+[]{assert(*reinterpret_cast<unsigned char*>(base+0xfb6b7d)==1);};scene();assert(memory[0xfb6b7d]==1);
-  state.active=true;hide_shadows=false;scene();assert(memory[0xfb6b7d]==1);
-  memory[0xfb6b7d]=0;hide_shadows=true;native_scene=+[]{assert(*reinterpret_cast<unsigned char*>(base+0xfb6b7d)==0);};scene();assert(memory[0xfb6b7d]==0);
+ {std::vector<unsigned char> memory(0xfb9b7d+1);auto previous_base=base;base=reinterpret_cast<uintptr_t>(memory.data());memory[0xfb9b7d]=1;
+  state.active=true;hide_shadows=true;native_scene=+[]{assert(*reinterpret_cast<unsigned char*>(base+0xfb9b7d)==0);state.active=false;};scene();assert(memory[0xfb9b7d]==1);
+  native_scene=+[]{assert(*reinterpret_cast<unsigned char*>(base+0xfb9b7d)==1);};scene();assert(memory[0xfb9b7d]==1);
+  state.active=true;hide_shadows=false;scene();assert(memory[0xfb9b7d]==1);
+  memory[0xfb9b7d]=0;hide_shadows=true;native_scene=+[]{assert(*reinterpret_cast<unsigned char*>(base+0xfb9b7d)==0);};scene();assert(memory[0xfb9b7d]==0);
   stop();hide_shadows=false;native_scene=nullptr;base=previous_base;}
  // Slow movement is camera-only, with repeat-safe hold/toggle controls.
  state={};state.observe(1,2,100,200,1000,1000,1000);assert(start(1000));fly=false;slow_key=VK_F6;slow_toggle=false;
@@ -72,7 +72,7 @@ int main(int argc,char** argv){
  for(int i=0;i<1000;++i){c.look(17,-13);c.wheel(i%2?1:-1,true,true);assert(std::abs(c.right.z)<.0001f);}
  identity[0]=NAN;assert(!c.seed(identity));identity[0]=2;assert(!c.seed(identity));
  assert(argc==2);auto path=std::filesystem::path(argv[1]);HANDLE file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,0,nullptr);assert(file!=INVALID_HANDLE_VALUE);HANDLE mapping=CreateFileMappingW(file,nullptr,PAGE_READONLY|SEC_IMAGE_NO_EXECUTE,0,0,nullptr);assert(mapping);auto view=static_cast<const unsigned char*>(MapViewOfFile(mapping,FILE_MAP_READ,0,0,0));assert(view);
- assert(matches(view,0x86b78c));assert(!matches(view,0x86b78b));std::vector<unsigned char> changed(view,view+0x86b78c);for(size_t off:{size_t(0x4521b0),size_t(0x1f0862),size_t(0x3ba790),size_t(0x58aa7a),size_t(0x5900b8),size_t(0x84f0d6),size_t(0x856981),size_t(0x855e5e),size_t(0x84fa32),size_t(0x85b566),size_t(0x85b580),size_t(0x86b77c)}){changed[off]^=1;assert(!matches(changed.data(),changed.size()));changed[off]^=1;}
+ assert(matches(view,0x86c4cc));assert(!matches(view,0x86c4cb));std::vector<unsigned char> changed(view,view+0x86c4cc);for(size_t off:{size_t(0x452b30),size_t(0x1f0ad2),size_t(0x3bab50),size_t(0x58b3fa),size_t(0x590a38),size_t(0x84fe16),size_t(0x8576c1),size_t(0x856b9e),size_t(0x850772),size_t(0x85c2a6),size_t(0x85c2c0),size_t(0x86c4bc)}){changed[off]^=1;assert(!matches(changed.data(),changed.size()));changed[off]^=1;}
  UnmapViewOfFile(view);CloseHandle(mapping);CloseHandle(file);
  std::cout<<"PASS: independent camera position, normalized motion, pause, bounds, reset, actor/world change, clock/gap, invalid data, held-key release, focus loss, view-relative motion, fixed-eye look, inverted projection, unrestricted rotations, native guards, offline entry without player changes, campaign co-op gating, dead/spectator gating, photo freeze offline-only, rejection/session changes and changed-code rejection\n";
 }

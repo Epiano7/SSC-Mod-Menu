@@ -6,13 +6,13 @@ namespace ssc_achievements::jumps {
 // Verified on Steam build 26820987. The queue call runs only after the
 // simulation accepts the launch. R15d is the pad index, or -1 for Jump.
 inline constexpr ssc_planned_native::Guard guards[]={
- {0x802db4,0x41f,0xddfa7c7ef04adb09ULL},
- {0x803352,0x62,0x5bc3e4bbbd236389ULL},
- {0x80390b,0x2b,0xf2f023bb0b366832ULL},
- {0x1b0730,0x98,0xcac8932c3d3dbeb3ULL},
- {0x2eb3d6,0x23,0xc36f5dfcaab701aaULL}
+ {0x8038a4,0x41f,0x9d524ad03cc56212ULL},
+ {0x803e42,0x62,0x61613bbbe877ea4eULL},
+ {0x8043fc,0x2b,0xbd7160ca6a18148eULL},
+ {0x1b0750,0x98,0xcac8932c3d3dbeb3ULL},
+ {0x2eb796,0x23,0x198eab5238dcaadfULL}
 };
-inline constexpr uintptr_t completion_site=0x803927,queue_rva=0x1b0730;
+inline constexpr uintptr_t completion_site=0x804418,queue_rva=0x1b0750;
 using Queue=void(*)(uintptr_t,const int*);
 inline Queue original_queue=nullptr;
 inline uintptr_t image_base=0;

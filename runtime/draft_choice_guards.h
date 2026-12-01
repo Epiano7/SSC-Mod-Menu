@@ -5,22 +5,22 @@ namespace ssc_challenge {
 // skill-view gates and the existing action request path for build 26668384.
 // Existing compatibility fingerprints are unchanged.
 inline constexpr Guard choice_guards[]={
-{0x7d9790,271,0x2f5f106457f8b819ULL},
-{0x3b99a0,56,0xe55ef90839faad5fULL},
-{0x1d8150,92,0xd093d93f9da65829ULL},
-{0x3e0d00,360,0x46801740bd51b8a7ULL},
-{0x3e1126,278,0x7da714fcd620920bULL},
-{0x3b9b15,27,0x6b6143118513a45dULL},
-{0x3db044,43,0xbf48452f0b4d2a1fULL},
-{0x817518,26,0x53ab4e3b487d7229ULL},
-{0x7df760,124,0x45a6096fc57a9365ULL},
+{0x7da080,271,0xb3c98ca3f3adfc7eULL},
+{0x3b9d60,56,0x5d5991c6bc168e4bULL},
+{0x1d83c0,92,0x4d5372bc8c5ea9deULL},
+{0x3e10c0,360,0x6ba6cef122a25cedULL},
+{0x3e14e6,278,0x449fffd3a23d1caeULL},
+{0x3b9ed5,27,0xaed022fafc5d5afeULL},
+{0x3db404,43,0x1174d093c17382daULL},
+{0x818238,26,0x53ab4e3b487d7229ULL},
+{0x7e02a0,124,0x7d551aad6a72396bULL},
 // Native bonus cap, profile update, and queued mutation consumer.
-{0x3e10b0,95,0x0c3a8bc4f5db58f5ULL},
-{0x3e13ee,240,0x71a00f6dfb8443c9ULL},
-{0x9418b0,266,0xb787247dd77e908aULL},
-{0x9243e0,72,0xd460a9db088d5594ULL},
-{0x3b01a0,175,0x008876da6e776ec1ULL},
-{0x1b0730,140,0x948c8e49ab3c7063ULL},
-{0x2db2c0,311,0x23c6f9d2470c5c9cULL},
+{0x3e1470,95,0x08a34107b52671aaULL},
+{0x3e17ae,240,0xfeac14c367345b22ULL},
+{0x942b40,266,0x5acb9d4c985ec801ULL},
+{0x925670,72,0xae117eb1985ce94bULL},
+{0x3b0560,175,0x008876da6e776ec1ULL},
+{0x1b0750,140,0x948c8e49ab3c7063ULL},
+{0x2db680,311,0x46164bb511dd48e2ULL},
 };
 }

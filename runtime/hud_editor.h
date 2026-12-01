@@ -61,52 +61,52 @@ template<int Index> void __cdecl draw(uintptr_t object){
 // Hook only validated call sites. Renderer hooks forward 14/20 native arguments.
 struct Hook {uintptr_t call,target;int item;unsigned stack_bytes;bool map_root=false;bool fade=false;bool skills_root=false;unsigned blind_alpha=0,blind_registers=0;bool blind_local=false,exact=false;};
 inline Hook hooks[]={
- {0x3bbdbb,0x43cda0,1,0},
- {0x3bb947,0x426fd0,2,0,true},{0x3bbc9e,0x426fd0,2,0,true},
- {0x1ab5b3,0x1ab670,3,0},
- {0x42ccea,0x3bc680,5,0},
- {0x3bc170,0x40dfb0,6,0,true},
- {0x3bc131,0x41d4a0,7,0},
- {0x3bc0ff,0x3ede10,8,0},{0x3bc115,0x411110,8,0,false,false,true},
+ {0x3bc17b,0x43d720,1,0},
+ {0x3bbd07,0x427390,2,0,true},{0x3bc05e,0x427390,2,0,true},
+ {0x1ab5d3,0x1ab690,3,0},
+ {0x42d0aa,0x3bca40,5,0},
+ {0x3bc530,0x40e370,6,0,true},
+ {0x3bc4f1,0x41d860,7,0},
+ {0x3bc4bf,0x3ee1d0,8,0},{0x3bc4d5,0x4114d0,8,0,false,false,true},
  // These draws are called from the map routine but are not part of the map.
- {0x42cc8c,0x419970,-1,0},{0x42ccc8,0x41b810,-1,0},
- {0x42ccda,0x3ed280,-1,0},{0x42ccff,0x41ca60,-1,0},
+ {0x42d04c,0x419d30,-1,0},{0x42d088,0x41bbd0,-1,0},
+ {0x42d09a,0x3ed640,-1,0},{0x42d0bf,0x41ce20,-1,0},
  // Timer icon and its three text branches inside the round/player renderer.
- {0x3bf16a,0x4874c0,4,128},{0x3bf393,0x482370,4,80},
- {0x3bf43e,0x482370,4,80},{0x3bf4d4,0x482370,4,80},
- {0x43cec2,0x44ab70,-2,32,false,true},
- {0x3edf11,0x44ab70,-2,32,false,true},
- {0x40e0bb,0x44ab70,-2,32,false,true},
- {0x411709,0x44ab70,-2,32,false,true},
- {0x41d593,0x44ab70,-2,32,false,true},
- {0x4270e2,0x44ab70,-2,32,false,true},
- {0x3bc8a7,0x44ab70,-2,32,false,true},
- {0x3bdb74,0x44ab70,-2,32,false,true},
- {0x3ed393,0x44ab70,-2,32,false,true},
- {0x419bd9,0x44ab70,-2,32,false,true},
- {0x41b9e4,0x44ab70,-2,32,false,true},
- {0x41cbfa,0x44ab70,-2,32,false,true},
- {0x1c674f,0x1c3d90,-3,112},
- {0x1c684a,0x1c3d90,-3,112},
- {0x1c7d8c,0x1c3d90,-3,112},
- {0x1c7ee5,0x1c3d90,-3,112},
- {0x1c800b,0x1c3d90,-3,112},
- {0x1c90d2,0x1c3d90,-3,112},
- {0x1c91bf,0x1c3d90,-3,112},
- {0x4875df,0x1c3d90,-3,112},
- {0x488d7f,0x1c3d90,-3,112},
+ {0x3bf52a,0x487e40,4,128},{0x3bf753,0x482cf0,4,80},
+ {0x3bf7fe,0x482cf0,4,80},{0x3bf894,0x482cf0,4,80},
+ {0x43d842,0x44b4f0,-2,32,false,true},
+ {0x3ee2d1,0x44b4f0,-2,32,false,true},
+ {0x40e47b,0x44b4f0,-2,32,false,true},
+ {0x411ac9,0x44b4f0,-2,32,false,true},
+ {0x41d953,0x44b4f0,-2,32,false,true},
+ {0x4274a2,0x44b4f0,-2,32,false,true},
+ {0x3bcc67,0x44b4f0,-2,32,false,true},
+ {0x3bdf34,0x44b4f0,-2,32,false,true},
+ {0x3ed753,0x44b4f0,-2,32,false,true},
+ {0x419f99,0x44b4f0,-2,32,false,true},
+ {0x41bda4,0x44b4f0,-2,32,false,true},
+ {0x41cfba,0x44b4f0,-2,32,false,true},
+ {0x1c67c2,0x1c3df0,-3,112},
+ {0x1c68bd,0x1c3df0,-3,112},
+ {0x1c7ff7,0x1c3df0,-3,112},
+ {0x1c8150,0x1c3df0,-3,112},
+ {0x1c8276,0x1c3df0,-3,112},
+ {0x1c9342,0x1c3df0,-3,112},
+ {0x1c942f,0x1c3df0,-3,112},
+ {0x487f5f,0x1c3df0,-3,112},
+ {0x4896ff,0x1c3df0,-3,112},
  // Screen-wide progress strips share the currency function, but are not counters.
- {0x40e456,0x4874c0,-1,128},{0x40e583,0x4874c0,-1,128},{0x40e6b4,0x487c70,-1,120},
+ {0x40e816,0x487e40,-1,128},{0x40e943,0x487e40,-1,128},{0x40ea74,0x4885f0,-1,120},
  // Local skill readiness and only its icon draw (not health/background).
- {0x4119bb,0x96a360,-4,0},{0x412127,0x488c10,-5,80,false,false,false,0x28},
+ {0x411d7b,0x96b5d0,-4,0},{0x4124e7,0x489590,-5,80,false,false,false,0x28},
  // Build-list presentation only: preserve native side effects and layout returns.
- {0x3bda54,0x4087e0,-6,128,false,false,false,0,24,true,true},
- {0x3daeb9,0x4087e0,-6,128,false,false,false,0,24,false,true},
- {0x3f919f,0x4087e0,-6,128,false,false,false,0,24,true,true},
- {0x405350,0x4087e0,-6,128,false,false,false,0,24,true,true},
- {0x3db03f,0x3e1d50,-6,32,false,false,false,0,4,false,true},
+ {0x3bde14,0x408ba0,-6,128,false,false,false,0,24,true,true},
+ {0x3db279,0x408ba0,-6,128,false,false,false,0,24,false,true},
+ {0x3f955f,0x408ba0,-6,128,false,false,false,0,24,true,true},
+ {0x405710,0x408ba0,-6,128,false,false,false,0,24,true,true},
+ {0x3db3ff,0x3e2110,-6,32,false,false,false,0,4,false,true},
  // Ctrl-only active-skill name; key labels and cooldown numbers use other calls.
- {0x4120b2,0x482370,-6,80,false,false,false,0x20,0,false,true}
+ {0x412472,0x482cf0,-6,80,false,false,false,0x20,0,false,true}
 };
 inline uintptr_t game_base=0;
 // One owner for the version/FPS call; Freecam can wrap its native target.
@@ -161,11 +161,11 @@ inline float __cdecl fade_hook(uintptr_t object,float alpha,float x,float y,floa
  // Native mouse coordinates use the game's logical canvas, not the GL viewport.
  int width=fade_w?fade_w:view_w,height=fade_h?fade_h:view_h;
  if(game_base==reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr))){
-  width=*reinterpret_cast<const int*>(game_base+ssc_compat::resolve(0xfb6c60));height=*reinterpret_cast<const int*>(game_base+ssc_compat::resolve(0xfb6c64));
+  width=*reinterpret_cast<const int*>(game_base+ssc_compat::resolve(0xfb9c60));height=*reinterpret_cast<const int*>(game_base+ssc_compat::resolve(0xfb9c64));
  }
  if(width<=0||height<=0){width=view_w;height=view_h;}
  if(editing&&active_item>=0)return std::abs(alpha);
- const float native_feather=feather;auto original=reinterpret_cast<Fade>(game_base+ssc_compat::resolve(0x44ab70));
+ const float native_feather=feather;auto original=reinterpret_cast<Fade>(game_base+ssc_compat::resolve(0x44b4f0));
  // Move only the proximity test away; preserve native global/status opacity.
  if(!hover_fade)return original(object,alpha,-1000000.f,-1000000.f,0,0,std::max(1.f,feather),global);
  if(enabled&&active_item>=0&&width>0&&height>0){const auto& a=items[active_item];
@@ -184,12 +184,12 @@ inline float __cdecl fade_hook(uintptr_t object,float alpha,float x,float y,floa
 using Ready=bool(__cdecl*)(uintptr_t,uintptr_t);
 template<class T> inline T native_field(uintptr_t object,size_t offset){T v;std::memcpy(&v,reinterpret_cast<const void*>(object+offset),sizeof(v));return v;}
 inline bool __cdecl skill_ready_hook(uintptr_t skill,uintptr_t actor){
-    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96a360))(skill,actor);
+    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96b5d0))(skill,actor);
     skill_pulse=0;skill_icon=-1;
     if(!ssc_cooldown::settings.enabled){ssc_cooldown::tracker.clear();return ready;}
     // Arguments are native-owned records at a fingerprint-validated HUD call site.
     // Preserve the game's result; only observe the local living player's cooldown.
-    const int local=native_field<int>(game_base+ssc_compat::resolve(0xe23678),0);
+    const int local=native_field<int>(game_base+ssc_compat::resolve(0xe26678),0);
     if(!skill||!actor||local<0||native_field<int>(actor,0x78)!=local||native_field<unsigned char>(actor,0)!=0||
        !native_field<unsigned char>(actor,0x81)){ssc_cooldown::tracker.clear();return ready;}
     ssc_cooldown::Sample sample{actor,native_field<int>(skill,0),native_field<float>(skill,0x220),native_field<float>(skill,0x224),ready};
@@ -207,12 +207,12 @@ extern "C" void ssc_hud_bridge();
 extern "C" __attribute__((used,noinline)) uintptr_t ssc_hud_before(unsigned index,Scope* scope,const unsigned char* stack,uintptr_t actor=0){
     const auto& hook=hooks[index];begin(*scope,hook);
     if(ssc_challenge::blind()&&(hook.blind_alpha||hook.blind_registers)){
-      bool conceal=!hook.blind_local;if(hook.blind_local){int local=-1,slot=-2;conceal=actor&&ssc_names::read(actor+0x78,slot)&&ssc_names::read(game_base+ssc_compat::resolve(0xe23678),local)&&local>=0&&slot==local;}
+      bool conceal=!hook.blind_local;if(hook.blind_local){int local=-1,slot=-2;conceal=actor&&ssc_names::read(actor+0x78,slot)&&ssc_names::read(game_base+ssc_compat::resolve(0xe26678),local)&&local>=0&&slot==local;}
       if(conceal){scope->alpha_offset=hook.blind_alpha;scope->alpha=0;scope->zero_registers=hook.blind_registers;if(hook.blind_registers&16)scope->replacement_vector=reinterpret_cast<uintptr_t>(concealed_build.data());}
     }
     if(hook.item==-5&&ssc_challenge::blind()){
       static thread_local uintptr_t checked_base=0;static thread_local uint64_t checked_at=0;static thread_local bool valid=false;auto now=GetTickCount64();
-      if(checked_base!=game_base||!checked_at||now<checked_at||now-checked_at>=1000){checked_base=game_base;checked_at=now;const auto record=game_base+0xe2e370;int width=0,height=0,columns=0,rows=0,tile=0;
+      if(checked_base!=game_base||!checked_at||now<checked_at||now-checked_at>=1000){checked_base=game_base;checked_at=now;const auto record=game_base+0xe31370;int width=0,height=0,columns=0,rows=0,tile=0;
         valid=ssc_names::read(record+0x24,width)&&ssc_names::read(record+0x28,height)&&ssc_names::read(record+0x2c,columns)&&ssc_names::read(record+0x30,rows)&&ssc_names::read(record+0x34,tile)&&ssc_blind::question_frame(ssc_rpc::native_string(record),width,height,columns,rows,tile)==807;
       }
       if(valid){scope->alpha_offset=0;scope->zero_registers|=32;}
