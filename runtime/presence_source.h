@@ -65,7 +65,7 @@ inline void sample_rating(uintptr_t base,Snapshot& snapshot,ssc_review_context::
         ||!read(actor+0x81,f.active)||!read(actor+0x7dc,f.kind)||!read(actor+0x700,f.name_length)||!read(actor+0x6e0,f.login)
         ||!read(actor+0x6e4,f.authenticated)||!read(actor+0x270,f.committed)||!read(actor+0xf98,f.bonus)
         ||!read(actor+0xab4,f.account_level)||!read(actor+0x204,f.eligibility)
-        ||!read(base+ssc_compat::resolve(0xfbec34),f.normal_threshold)||!read(base+ssc_compat::resolve(0xfbec38),f.bonus_threshold))return;
+        ||!read(base+ssc_compat::resolve(0xfbec38),f.normal_threshold)||!read(base+ssc_compat::resolve(0xfbec3c),f.bonus_threshold))return;
     if(observation&&profile_valid){observation->rank_blockers=ranked_blockers(f);}
     if(!ranked(f))return;
     add_rating(snapshot,true,profile_rating,profile_matches,profile_required);

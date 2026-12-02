@@ -5,14 +5,14 @@ struct Guard {uint32_t rva,size;uint64_t hash;};
 // Reviewed against Steam build 26346222. These feature guards are checked before
 // any name/chat hooks; the existing compatibility manifest remains unchanged.
 inline constexpr Guard guards[]={
-{0x7e0e90,1281,0x1e5e05f4d5bb8bbfULL},
-{0x223bc0,1204,0xf9637255cb182079ULL},
-{0x2eb140,5775,0x068515720494ec99ULL},
-{0x224080,819,0xa5f932c4014a1ceaULL},
-{0x9b4550,808,0x0f55d5f1fe5b8bd7ULL},
-{0x31c3d0,4472,0xea39df24190a044fULL},
-{0x31d550,242,0x64b23878702f6bacULL},
-{0x3448c0,182,0xcf83c330bb640c9cULL}
+{0x7e1250,1281,0x5e6e9af4e1a9ad80ULL},
+{0x223e00,1204,0xe26df265d09878d6ULL},
+{0x2eb2c0,5775,0xf4e2c0212a507728ULL},
+{0x2242c0,819,0xbdd214b5cd4921f1ULL},
+{0x9b4a10,808,0x3de68f9f0f986b6aULL},
+{0x31c550,4472,0x51137ddb36131131ULL},
+{0x31d6d0,242,0x77cd881c6b8031c7ULL},
+{0x344c30,182,0x51a77932cf3b5760ULL}
 };
 inline bool kos=false,commands=false,tts=false;
 inline bool check(uintptr_t base,const Guard& g){std::vector<unsigned char> bytes(g.size);if(!ssc_names::read_bytes(base+g.rva,bytes.data(),bytes.size()))return false;uint64_t h=14695981039346656037ULL;for(auto c:bytes)h=(h^c)*1099511628211ULL;return h==g.hash;}

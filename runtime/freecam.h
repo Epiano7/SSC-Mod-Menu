@@ -239,38 +239,38 @@ inline void scene(){
 using DebugDraw=void(*)(uintptr_t,uintptr_t,uintptr_t,int);inline DebugDraw native_debug=nullptr;
 inline void debug_draw(uintptr_t a,uintptr_t b,uintptr_t c,int d){if(clean_view()||(state.active&&hide_diagnostics)){ssc_creator::WriteMask mask;native_debug(a,b,c,d);}else native_debug(a,b,c,d);}
 inline bool matches(const unsigned char* b,size_t size){
- if(size<0x86c4cc)return false;
- const unsigned char caller[]={0x0,0xf,0x28,0xc2,0xf2,0xf,0x59,0xd8,0xf2,0xf,0x11,0x1d,0x5c,0x37,0x75,0x0,0xe8,0x6f,0x3e,0x98,0xff,0x40,0x32,0xff,0xf2,0xf,0x11,0x35,0x4c,0x37,0x75,0x0};
- if(std::memcmp(b+0x86c4ac,caller,sizeof caller)!=0)return false;
- if(ssc_creator::hash(b+0x85be30,0x1b36)!=0x87916bdc166d76faULL)return false;
- if(ssc_creator::hash(b+0x1ab690,0x7e7)!=0xad6e1e1e37f52953ULL)return false;
- {int32_t d=0;std::memcpy(&d,b+0x1f04ce,4);if(b[0x1f04cc]!=0xff||b[0x1f04cd]!=0x15||int64_t(0x1f04d2)+d!=0xb8eb30)return false;}
- if(ssc_creator::hash(b+0x2b8b60,0x355)!=0xe99136b3282c714dULL||ssc_creator::hash(b+0x216059,0x30)!=0xfcf14ecdefc74892ULL)return false;
- if(ssc_creator::hash(b+0x856fd0,0x49fe)!=0x16e1050262ebdbc9ULL||ssc_creator::hash(b+0x8536a0,0x392b)!=0xe04b3110f819c540ULL||ssc_creator::hash(b+0x850630,0xdb4)!=0x8d4588d609aa7125ULL)return false;
- for(auto function:{std::pair<uint32_t,uint64_t>{0x58b2b0,0xb5c31c95c82cbb84ULL},{0x5908d0,0x0c06f7515fdb8cb4ULL},{0x84f2e0,0xf22ff93c01fee052ULL}}){size_t length=function.first==0x58b2b0?0x1e09:function.first==0x5908d0?0xa3e:0x1344;if(ssc_creator::hash(b+function.first,length)!=function.second)return false;}
- for(uint32_t site:{0x58b3fau,0x58b414u,0x590a1fu,0x590a38u,0x84fdfcu,0x84fe16u,0x8576c1u,0x8576dbu,0x856b85u,0x856b9eu,0x850758u,0x850772u,0x85c2a6u,0x85c2c0u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8878)return false;}
- if(ssc_creator::hash(b+0x434010,0x2e5)!=0xf1b97ab2b6b88c9bULL)return false;
- if(ssc_creator::hash(b+0x1f2430,0x1d1)!=0xa465359c76b2614bULL)return false;
- for(uint32_t site:{0x1f169bu,0x1f193fu,0x1f2561u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8870)return false;}
- if(ssc_creator::hash(b+0x452b30,0x490)!=0xa6127eeb22a3d930ULL||ssc_creator::hash(b+0x1f0330,6566)!=0x1a11737f1f99ef81ULL||ssc_creator::hash(b+0x3bab40,7554)!=0x0eb8cdb04a1e64feULL)return false;
- for(auto pair:{std::pair<uint32_t,uint32_t>{0x1f0ad1,0x452b30},{0x1f1c13,0x3bab40},{0x216060,0x2b8b60},{0x1ab5d3,0x1ab690}}){int32_t d=0;std::memcpy(&d,b+pair.first+1,4);if(b[pair.first]!=0xe8||int64_t(pair.first)+5+d!=pair.second)return false;}return true;
+ if(size<0x86c9dc)return false;
+ const unsigned char caller[]={0x0,0xf,0x28,0xc2,0xf2,0xf,0x59,0xd8,0xf2,0xf,0x11,0x1d,0x4c,0x32,0x75,0x0,0xe8,0x7f,0x3a,0x98,0xff,0x40,0x32,0xff,0xf2,0xf,0x11,0x35,0x3c,0x32,0x75,0x0};
+ if(std::memcmp(b+0x86c9bc,caller,sizeof caller)!=0)return false;
+ if(ssc_creator::hash(b+0x85c340,0x1b36)!=0x16230c530829c3b2ULL)return false;
+ if(ssc_creator::hash(b+0x1ab7b0,0x7e7)!=0x887bd0a4d22bf76dULL)return false;
+ {int32_t d=0;std::memcpy(&d,b+0x1f05ee,4);if(b[0x1f05ec]!=0xff||b[0x1f05ed]!=0x15||int64_t(0x1f05f2)+d!=0xb8eb30)return false;}
+ if(ssc_creator::hash(b+0x2b8ce0,0x355)!=0x7197f0446b619a01ULL||ssc_creator::hash(b+0x216179,0x30)!=0x381398505f734f4aULL)return false;
+ if(ssc_creator::hash(b+0x8574e0,0x49fe)!=0xb790b04b8e705ffbULL||ssc_creator::hash(b+0x853bb0,0x392b)!=0xd52f0dc0af82839cULL||ssc_creator::hash(b+0x850b40,0xdb4)!=0x0ddb6d11fc105061ULL)return false;
+ for(auto function:{std::pair<uint32_t,uint64_t>{0x58b600,0x6861a1d5aaf913a6ULL},{0x590c20,0x434415304957e5fdULL},{0x84f7f0,0xc76ca4b139d30fa4ULL}}){size_t length=function.first==0x58b600?0x1e09:function.first==0x590c20?0xa3e:0x1344;if(ssc_creator::hash(b+function.first,length)!=function.second)return false;}
+ for(uint32_t site:{0x58b74au,0x58b764u,0x590d6fu,0x590d88u,0x85030cu,0x850326u,0x857bd1u,0x857bebu,0x857095u,0x8570aeu,0x850c68u,0x850c82u,0x85c7b6u,0x85c7d0u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8878)return false;}
+ if(ssc_creator::hash(b+0x434360,0x2e5)!=0x3e8a9c85036d9a53ULL)return false;
+ if(ssc_creator::hash(b+0x1f2550,0x1d1)!=0x1d6fbe1cbfb255f1ULL)return false;
+ for(uint32_t site:{0x1f17bbu,0x1f1a5fu,0x1f2681u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8870)return false;}
+ if(ssc_creator::hash(b+0x452e80,0x490)!=0x4e421333a7caf0ddULL||ssc_creator::hash(b+0x1f0450,6566)!=0x364dcbea8676f275ULL||ssc_creator::hash(b+0x3baeb0,7554)!=0x3361cb09f895ae4eULL)return false;
+ for(auto pair:{std::pair<uint32_t,uint32_t>{0x1f0bf1,0x452e80},{0x1f1d33,0x3baeb0},{0x216180,0x2b8ce0},{0x1ab6f3,0x1ab7b0}}){int32_t d=0;std::memcpy(&d,b+pair.first+1,4);if(b[pair.first]!=0xe8||int64_t(pair.first)+5+d!=pair.second)return false;}return true;
 }
 inline bool attach(){
  auto b=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));if(!b)return false;auto dos=reinterpret_cast<IMAGE_DOS_HEADER*>(b);if(dos->e_magic!=IMAGE_DOS_SIGNATURE)return false;auto nt=reinterpret_cast<IMAGE_NT_HEADERS*>(b+dos->e_lfanew);if(nt->Signature!=IMAGE_NT_SIGNATURE||!matches(b,nt->OptionalHeader.SizeOfImage))return false;
- base=reinterpret_cast<uintptr_t>(b);ground_supported=ssc_creator::hash(b+0x583f30,0x229)==0xcedf3aa074360dcdULL;unsigned char* bridge=nullptr;
- native_time_scale=reinterpret_cast<TimeScale>(b+0x2b8b60);
- native_scene=reinterpret_cast<Scene>(b+0x1f0330);
- native_debug=reinterpret_cast<DebugDraw>(b+0x1ab690);
+ base=reinterpret_cast<uintptr_t>(b);ground_supported=ssc_creator::hash(b+0x584280,0x229)==0xe537813f5a57d12dULL;unsigned char* bridge=nullptr;
+ native_time_scale=reinterpret_cast<TimeScale>(b+0x2b8ce0);
+ native_scene=reinterpret_cast<Scene>(b+0x1f0450);
+ native_debug=reinterpret_cast<DebugDraw>(b+0x1ab7b0);
  native_listener=*reinterpret_cast<Listener3f*>(b+0xb8eb30);
- native_spectator_request=reinterpret_cast<SpectatorRequest>(b+0x434010);
+ native_spectator_request=reinterpret_cast<SpectatorRequest>(b+0x434360);
  for(uintptr_t d=0x10000;d<0x60000000&&!bridge;d+=0x10000)bridge=static_cast<unsigned char*>(VirtualAlloc(reinterpret_cast<void*>((base+d)&~uintptr_t(0xffff)),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
  if(!bridge)return false;
  uintptr_t hooks[]={reinterpret_cast<uintptr_t>(center),reinterpret_cast<uintptr_t>(hud),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(time_scale),reinterpret_cast<uintptr_t>(listener),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(scene)};const unsigned char jump[]={0xff,0x25,0,0,0,0};
  for(int i=0;i<22;++i){std::memcpy(bridge+16*i,jump,6);std::memcpy(bridge+16*i+6,&hooks[i],8);}DWORD old=0;
  if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}FlushInstructionCache(GetCurrentProcess(),bridge,352);
- unsigned char* sites[]={b+0x1f0ad1,b+0x1f1c13,b+0x1f169b,b+0x1f193f,b+0x1f2561,b+0x58b3fa,b+0x58b414,b+0x590a1f,b+0x590a38,b+0x84fdfc,b+0x84fe16,b+0x8576c1,b+0x8576db,b+0x856b85,b+0x856b9e,b+0x850758,b+0x850772,b+0x216060,b+0x1f04cc,b+0x85c2a6,b+0x85c2c0,b+0x86c4bc};DWORD protection[22]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5};
+ unsigned char* sites[]={b+0x1f0bf1,b+0x1f1d33,b+0x1f17bb,b+0x1f1a5f,b+0x1f2681,b+0x58b74a,b+0x58b764,b+0x590d6f,b+0x590d88,b+0x85030c,b+0x850326,b+0x857bd1,b+0x857beb,b+0x857095,b+0x8570ae,b+0x850c68,b+0x850c82,b+0x216180,b+0x1f05ec,b+0x85c7b6,b+0x85c7d0,b+0x86c9cc};DWORD protection[22]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5};
  for(int i=0;i<22;++i)if(!VirtualProtect(sites[i],lengths[i],PAGE_EXECUTE_READWRITE,&protection[i])){for(int j=0;j<i;++j){DWORD ignored;VirtualProtect(sites[j],lengths[j],protection[j],&ignored);}VirtualFree(bridge,0,MEM_RELEASE);return false;}
- original_center=reinterpret_cast<Center>(b+0x452b30);original_hud=reinterpret_cast<Hud>(b+0x3bab40);
+ original_center=reinterpret_cast<Center>(b+0x452e80);original_hud=reinterpret_cast<Hud>(b+0x3baeb0);
  for(int i=0;i<22;++i){int32_t d=int32_t(reinterpret_cast<uintptr_t>(bridge+16*i)-reinterpret_cast<uintptr_t>(sites[i]+5));sites[i][0]=0xe8;std::memcpy(sites[i]+1,&d,4);if(lengths[i]==6)sites[i][5]=0x90;FlushInstructionCache(GetCurrentProcess(),sites[i],lengths[i]);}
  for(int i=21;i>=0;--i){DWORD ignored;VirtualProtect(sites[i],lengths[i],protection[i],&ignored);}return true;
 }

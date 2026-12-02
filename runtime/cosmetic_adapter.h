@@ -18,7 +18,7 @@ inline Draw native_draw=nullptr;
 inline std::atomic<bool> cosmetics{false};
 // Local rendering does not publish the selected palette or identify the user to peers.
 inline bool local_cosmetics(){return cosmetics.load();}
-inline bool rainbow=true;inline unsigned solid_rgb=0x55f16f;
+inline bool rainbow=true;inline unsigned solid_rgb=0x55f4bf;
 inline bool gradient=false;inline int gradient_count=3;
 inline ssc_cosmetic_animation::Settings animation;
 inline float local_brightness(){return ssc_cosmetic_animation::brightness(double(GetTickCount64())/1000.,animation);}
@@ -111,8 +111,8 @@ inline bool bot_range(int slot,int kind,int start,int offset,int count,size_t to
 // generated-player range from the world start, offset and count fields.
 inline void validate_bot_layout(){
  bot_layout=false;std::array<unsigned char,13124> code{};std::array<unsigned char,32> hash{},expected{};
- const char* hex="d3d88c20fac8078bbc699940ab3d8aa8e0c9a6ce2005faa3bac457440852793a";
- if(!ssc_compat::supports(1)||!read_bytes(image_base+0x27ab80,code.data(),code.size()))return;
+ const char* hex="d9b06dfe90f9da554bb9ac65868ac75e19925d506f399bcbdc2dbd436b644a21";
+ if(!ssc_compat::supports(1)||!read_bytes(image_base+0x27ad00,code.data(),code.size()))return;
  if(sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr)!=0)return;
  crypto_hash_sha256(hash.data(),code.data(),code.size());bot_layout=sodium_memcmp(hash.data(),expected.data(),32)==0;
 }
@@ -132,7 +132,7 @@ struct Identity {bool local=false,bot=false;std::string account;uintptr_t actor=
 struct CloneSpan {uint32_t rva,size;uint64_t hash;};
 // Reviewed replicated owner-slot decoder, native owner name/level lookup, and
 // reset behavior. This is an extra feature guard, not a regenerated baseline.
-inline constexpr CloneSpan clone_spans[]={{0x8d6e1e,61,0xf49fac215d0f1d27ULL},{0x84f5ca,27,0x2f416e8562a3597dULL},{0x850174,27,0x5fb2a1f840a7c101ULL},{0x788725,17,0x11ec0b5da91a1244ULL}};
+inline constexpr CloneSpan clone_spans[]={{0x8d731e,61,0x6fe7911e23bd69f1ULL},{0x84fada,27,0x6915dcea007cb188ULL},{0x850684,27,0x54409e06227e1041ULL},{0x788ac5,17,0x11ec0b5da91a1244ULL}};
 inline bool clone_layout=false;
 inline bool clone_layout_supported(uintptr_t base){
  for(const auto& span:clone_spans){std::array<unsigned char,64> bytes{};if(span.size>bytes.size()||!read_bytes(base+span.rva,bytes.data(),span.size))return false;uint64_t hash=14695981039346656037ULL;for(uint32_t i=0;i<span.size;++i)hash=(hash^bytes[i])*1099511628211ULL;if(hash!=span.hash)return false;}return true;
@@ -688,8 +688,8 @@ inline float modifier_label_draw(void* renderer,float x,float y,void* name,float
 }
 inline bool modifier_layout_supported(){
  std::array<unsigned char,18105> code{};std::array<unsigned char,32> actual{},expected{};
- if(!read_bytes(image_base+0x3bf990,code.data(),code.size()))return false;
- const char* hex="4b1fcc4bb84a5258b6d96191ae553b4dc05bc2114f754590ef4e8a05aa2bea03";
+ if(!read_bytes(image_base+0x3bfd00,code.data(),code.size()))return false;
+ const char* hex="0f245cb5e25eff064604ae8f5cd3e57923a3a9d86e01e2958d733166f1f5da81";
  if(sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr))return false;
  crypto_hash_sha256(actual.data(),code.data(),code.size());return sodium_memcmp(actual.data(),expected.data(),32)==0;
 }
@@ -701,16 +701,16 @@ inline bool account_surfaces_supported(){
  struct Guard{uint32_t rva,size;const char* hash;};
  const Guard guards[]={
   // Native auto-message/quick-react sender formatter and its reviewed caller.
-  {0x7e0c70,0x220,"a23c911b74691df403b1520fae2ab91b7bfd2fa5192fd8c6d8a16aa583b76f91"},
-  {0x224080,0x333,"05c0bf5ced44e631886bba37f4f1b5960dd5f83b89b0730343c0138f0805c790"},
-  {0x3adab0,0x3c4,"6bd9f553e0b9eea5e367868c728a06141eb2b24197fe095d6b91046ff99f9f3c"},
-  {0x60a0b0,0x17ac,"550c148717e3ef3fa98b61d1c99c64a62d7929b8c23692bc4f6c4010215a19fd"},
-  {0x60be90,0x20fb,"f6000c85e0413902ad8786f01563b25710f296d873b579694266ba62dd6b1321"},
-  {0x629e70,0x3a3a,"184e02bad90670a901b3f958a71c1deaefe59d4343b134b3b2b3289a93e1b184"},
-  {0x41bbd0,0x1243,"eb87a10817d6380c2fb965fc1c3a447effc6e06d21f4d73107c2b8227206dba1"},
-  {0x624cb0,0x51c0,"24ac1f59b4ef757a9b23de06af6d06d39c21b67f0f93ca68d59320c746f752d2"},
-  {0x63d5f0,0x9468,"cc66adcbea7834b956aa08cc1cefcbaeb10be7542e1520a8d34fd7da572a9009"},
-  {0x9e9f66,0x72f,"9257c379a8b56c31bc759819ac954415f52c8ac0dfb1fd26813de497ca303f85"},
+  {0x7e1030,0x220,"a66d80c08420af0eb0296f1fbf4226a0b50a4bdb140be2757a7159896bdf775f"},
+  {0x2242c0,0x333,"13d16d9bf52cd8e63d6886584d2cfbcdec245da7e463c6fac70348e05c3a816b"},
+  {0x3ade20,0x3c4,"99953f6c7f46bfcf1c08f6e66ee4887549535d8d491144fbd9b73e015acfdcc7"},
+  {0x60a400,0x17ac,"73c66eabb713e8481753c06cef0b52ae1c23e8b55c3f59239896e3c04e0a509d"},
+  {0x60c1e0,0x20fb,"1ce21f8052fc964a365162ed4b8518e514fae3a905421b08fe3b5b403a41993e"},
+  {0x62a1c0,0x3a3a,"7e61a7db1c6508a3ddfef432a1e9ea00c36c180db02d50319dffd330b648423e"},
+  {0x41bf20,0x1243,"fe6c2c0e42a295fe93fe31774f52258b78432864c3ea97c6cc6d47c299740d7a"},
+  {0x625000,0x51c0,"78a00df0c33f64525e011b67a16082f6996f2cd399d41b0727a46ba380976d6a"},
+  {0x63d940,0x9468,"6e3df78d88ae1fe34c327857388fb5c1873c64556945d23cfc1285457d7303f9"},
+  {0x9ea426,0x72f,"d2820a6ce9dd4111ed89c8ca4aa3e86038ae603d6671eae61525be6e92edfbdd"},
  };
  for(const auto& guard:guards){
   std::vector<unsigned char> bytes(guard.size);std::array<unsigned char,32> actual{},expected{};
@@ -725,141 +725,141 @@ inline bool attach(){
     if(!modifier_layout_supported()||!account_surfaces_supported())return false;
     clone_layout=clone_layout_supported(image_base);
     {std::array<unsigned char,12105> code{};std::array<unsigned char,32> actual{},expected{};
-     const char* hex="497a59dd903cc3d9896f51c4f773770c130860f4696b03af820d48da44b7f962";
-     if(!read_bytes(image_base+0x3bca40,code.data(),code.size())||sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr))return false;
+     const char* hex="657f99ec316628fc42ca93d23b9115d578ee7794c57d78a96fedcffbf3bbe923";
+     if(!read_bytes(image_base+0x3bcdb0,code.data(),code.size())||sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr))return false;
      crypto_hash_sha256(actual.data(),code.data(),code.size());if(sodium_memcmp(actual.data(),expected.data(),32))return false;}
-    native_predicate=reinterpret_cast<Predicate>(image_base+ssc_compat::resolve(0x3adab0));native_overhead=reinterpret_cast<Overhead>(image_base+ssc_compat::resolve(0x84f2e0));native_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x482cf0));
-    native_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x482e80));
-    native_wide_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x483930));
-    native_wide_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x483010));
-    native_palette=reinterpret_cast<Palette>(image_base+ssc_compat::resolve(0x156030));
-    native_name_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e0e90);
-    native_sender_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e0c70);
-    native_widget=reinterpret_cast<Widget>(image_base+ssc_compat::resolve(0x9a2af0));
+    native_predicate=reinterpret_cast<Predicate>(image_base+ssc_compat::resolve(0x3ade20));native_overhead=reinterpret_cast<Overhead>(image_base+ssc_compat::resolve(0x84f7f0));native_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x483040));
+    native_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x4831d0));
+    native_wide_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x483c80));
+    native_wide_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x483360));
+    native_palette=reinterpret_cast<Palette>(image_base+ssc_compat::resolve(0x156150));
+    native_name_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e1250);
+    native_sender_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e1030);
+    native_widget=reinterpret_cast<Widget>(image_base+ssc_compat::resolve(0x9a2fb0));
     struct Site{uint32_t call,target;uintptr_t hook;bool exact=false;};
     // Whitelist presentation calls only. Do not hook the predicate globally:
     // 5fb3b0/5fd316/6834a3/6b6db7 also service pass-related UI/cache logic.
     Site sites[]={
-        {0x2240cb,0x7e0c70,reinterpret_cast<uintptr_t>(sender_name_formatter),true},
-        {0x60ad0f,0x3adab0,reinterpret_cast<uintptr_t>(native_pass_probe),true},
-        {0x60cc76,0x3adab0,reinterpret_cast<uintptr_t>(native_pass_probe),true},
+        {0x22430b,0x7e1030,reinterpret_cast<uintptr_t>(sender_name_formatter),true},
+        {0x60b05f,0x3ade20,reinterpret_cast<uintptr_t>(native_pass_probe),true},
+        {0x60cfc6,0x3ade20,reinterpret_cast<uintptr_t>(native_pass_probe),true},
         // Native formatter constructs the cached participant label from RBX actor.
-        {0x3bcf8e,0x7e0e90,reinterpret_cast<uintptr_t>(list_name_formatter),true},
+        {0x3bd2fe,0x7e1250,reinterpret_cast<uintptr_t>(list_name_formatter),true},
         // Showdown participant name, including native eliminated/score suffixes; RDI is its actor.
-        {0x3bd917,0x482cf0,reinterpret_cast<uintptr_t>(ssc_showdown_name_bridge),true},
+        {0x3bdc87,0x483040,reinterpret_cast<uintptr_t>(ssc_showdown_name_bridge),true},
         // Modifier owner is formatted by 0x7de740; RBX retains its actor.
-        {0x3c3764,0x482cf0,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
-        {0x3c384d,0x482cf0,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
-        {0x3c399b,0x482cf0,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
+        {0x3c3ad4,0x483040,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
+        {0x3c3bbd,0x483040,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
+        {0x3c3d0b,0x483040,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
         // Shared narrow-to-wide conversion and direct UTF-16 text paths.
-        {0x431802,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x431e6c,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x432193,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x43d5fd,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x482e16,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x482fab,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x486ba0,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5313cf,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x532a30,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x532f2a,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x535bf2,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x537898,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x537d35,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5384fc,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x538951,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x538c28,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x538ec8,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x539168,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x539668,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x53a26d,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x53a751,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5459d4,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x545c8a,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x546f23,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5474a6,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x547a86,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x548e00,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x54920e,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5496dc,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6377d4,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x653a5c,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x653bc9,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x653d20,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x653e69,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x653f16,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6540af,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65425b,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65449f,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65c046,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65c1e2,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65c375,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65c76d,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65c91e,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65cac6,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65cc64,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6623b8,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x66370e,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x666809,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6668bb,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x669afd,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6c3338,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c34f0,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c3ac5,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c3ba8,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c404d,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c437b,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c469d,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c49bf,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c7059,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c768f,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c7374,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c7a02,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c7dbf,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6d9efa,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x71c63e,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x9aa34a,0x483930,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x9aa420,0x483010,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x431b52,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x4321bc,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x4324e3,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x43d94d,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x483166,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x4832fb,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x486ef0,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53171f,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x532d80,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53327a,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x535f42,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x537be8,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x538085,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53884c,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x538ca1,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x538f78,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x539218,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x5394b8,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x5399b8,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53a5bd,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53aaa1,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x545d24,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x545fda,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x547273,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x5477f6,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x547dd6,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x549150,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x54955e,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x549a2c,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x637b24,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x653dac,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x653f19,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x654070,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6541b9,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x654266,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6543ff,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6545ab,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6547ef,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65c396,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65c532,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65c6c5,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65cabd,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65cc6e,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65ce16,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65cfb4,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x662708,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x663a5e,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x666b59,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x666c0b,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x669e4d,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6c3688,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c3840,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c3e15,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c3ef8,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c439d,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c46cb,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c49ed,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c4d0f,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c73a9,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c79df,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c76c4,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c7d52,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c810f,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6da24a,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x71c98e,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x9aa80a,0x483c80,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x9aa8e0,0x483360,reinterpret_cast<uintptr_t>(wide_wrapped)},
         // Both glyph palette paths (regular and alternate text rendering).
-        {0x48c551,0x156030,reinterpret_cast<uintptr_t>(palette)},
-        {0x48c5b2,0x156030,reinterpret_cast<uintptr_t>(palette)},
-        {0x3f867c,0x482cf0,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f8735,0x482cf0,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f87c8,0x482cf0,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f889c,0x482cf0,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f8938,0x482cf0,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f89f3,0x482cf0,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x48c8a1,0x156150,reinterpret_cast<uintptr_t>(palette)},
+        {0x48c902,0x156150,reinterpret_cast<uintptr_t>(palette)},
+        {0x3f8a05,0x483040,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f8abe,0x483040,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f8b51,0x483040,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f8c25,0x483040,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f8cc1,0x483040,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f8d7c,0x483040,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
 
-        {0x9a4e4f,0x482e80,reinterpret_cast<uintptr_t>(widget_wrapped)},
-        {0x48be99,0x156030,reinterpret_cast<uintptr_t>(palette)},
-        {0x48bef6,0x156030,reinterpret_cast<uintptr_t>(palette)},
-        {0x41caa5,0x482cf0,reinterpret_cast<uintptr_t>(account_draw)},
-        {0x41cb2a,0x482cf0,reinterpret_cast<uintptr_t>(ssc_modifier_name_bridge),true},
-        {0x629b3a,0x482cf0,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
-        {0x62c278,0x482cf0,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
-        {0x64375b,0x482cf0,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
-        {0x6afb9c,0x482cf0,reinterpret_cast<uintptr_t>(account_draw)},
-        {0x6afe24,0x482cf0,reinterpret_cast<uintptr_t>(ssc_chat_name_bridge)},
-        {0x6b0042,0x482cf0,reinterpret_cast<uintptr_t>(account_draw)},
-        {0x9ea353,0x482cf0,reinterpret_cast<uintptr_t>(ssc_vehicle_name_bridge),true},
-        {0x9b584b,0x482cf0,reinterpret_cast<uintptr_t>(event_draw)},
-        {0x9b59ef,0x482cf0,reinterpret_cast<uintptr_t>(event_draw)},
+        {0x9a530f,0x4831d0,reinterpret_cast<uintptr_t>(widget_wrapped)},
+        {0x48c1e9,0x156150,reinterpret_cast<uintptr_t>(palette)},
+        {0x48c246,0x156150,reinterpret_cast<uintptr_t>(palette)},
+        {0x41cdf5,0x483040,reinterpret_cast<uintptr_t>(account_draw)},
+        {0x41ce7a,0x483040,reinterpret_cast<uintptr_t>(ssc_modifier_name_bridge),true},
+        {0x629e8a,0x483040,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
+        {0x62c5c8,0x483040,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
+        {0x643aab,0x483040,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
+        {0x6afeec,0x483040,reinterpret_cast<uintptr_t>(account_draw)},
+        {0x6b0174,0x483040,reinterpret_cast<uintptr_t>(ssc_chat_name_bridge)},
+        {0x6b0392,0x483040,reinterpret_cast<uintptr_t>(account_draw)},
+        {0x9ea813,0x483040,reinterpret_cast<uintptr_t>(ssc_vehicle_name_bridge),true},
+        {0x9b5d0b,0x483040,reinterpret_cast<uintptr_t>(event_draw)},
+        {0x9b5eaf,0x483040,reinterpret_cast<uintptr_t>(event_draw)},
 
-        {0x33f84c,0x84f2e0,reinterpret_cast<uintptr_t>(overhead)},
-        {0x84f796,0x3adab0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x41c8bc,0x3adab0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x43cf88,0x3adab0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x62700c,0x3adab0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x64091e,0x3adab0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x6ae0b3,0x3adab0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x9ea2b5,0x3adab0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x9b577d,0x3adab0,reinterpret_cast<uintptr_t>(event_predicate)},
-        {0x9b5927,0x3adab0,reinterpret_cast<uintptr_t>(event_predicate)},
-        {0x60cfa1,0x9a2af0,reinterpret_cast<uintptr_t>(local_widget)},
-        {0x9a4f89,0x482cf0,reinterpret_cast<uintptr_t>(widget_draw)},
-        {0x850018,0x482cf0,reinterpret_cast<uintptr_t>(draw)},
-        {0x8500a4,0x482cf0,reinterpret_cast<uintptr_t>(draw)},
-        {0x4398ae,0x482cf0,reinterpret_cast<uintptr_t>(ssc_score_bridge)},
-        {0x439933,0x482cf0,reinterpret_cast<uintptr_t>(ssc_score_bridge)}};
+        {0x33f9cc,0x84f7f0,reinterpret_cast<uintptr_t>(overhead)},
+        {0x84fca6,0x3ade20,reinterpret_cast<uintptr_t>(predicate)},
+        {0x41cc0c,0x3ade20,reinterpret_cast<uintptr_t>(predicate)},
+        {0x43d2d8,0x3ade20,reinterpret_cast<uintptr_t>(predicate)},
+        {0x62735c,0x3ade20,reinterpret_cast<uintptr_t>(predicate)},
+        {0x640c6e,0x3ade20,reinterpret_cast<uintptr_t>(predicate)},
+        {0x6ae403,0x3ade20,reinterpret_cast<uintptr_t>(predicate)},
+        {0x9ea775,0x3ade20,reinterpret_cast<uintptr_t>(predicate)},
+        {0x9b5c3d,0x3ade20,reinterpret_cast<uintptr_t>(event_predicate)},
+        {0x9b5de7,0x3ade20,reinterpret_cast<uintptr_t>(event_predicate)},
+        {0x60d2f1,0x9a2fb0,reinterpret_cast<uintptr_t>(local_widget)},
+        {0x9a5449,0x483040,reinterpret_cast<uintptr_t>(widget_draw)},
+        {0x850528,0x483040,reinterpret_cast<uintptr_t>(draw)},
+        {0x8505b4,0x483040,reinterpret_cast<uintptr_t>(draw)},
+        {0x439bfe,0x483040,reinterpret_cast<uintptr_t>(ssc_score_bridge)},
+        {0x439c83,0x483040,reinterpret_cast<uintptr_t>(ssc_score_bridge)}};
     for(auto& site:sites){if(site.exact)continue;site.call=ssc_compat::resolve(uint32_t(site.call));site.target=ssc_compat::resolve(uint32_t(site.target));}
     for(auto site:sites){auto p=reinterpret_cast<unsigned char*>(image_base+site.call);int32_t relative;std::memcpy(&relative,p+1,4);if(p[0]!=0xe8||image_base+site.call+5+relative!=image_base+site.target)return false;}
     unsigned char* bridge=nullptr;

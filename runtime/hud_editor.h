@@ -61,52 +61,52 @@ template<int Index> void __cdecl draw(uintptr_t object){
 // Hook only validated call sites. Renderer hooks forward 14/20 native arguments.
 struct Hook {uintptr_t call,target;int item;unsigned stack_bytes;bool map_root=false;bool fade=false;bool skills_root=false;unsigned blind_alpha=0,blind_registers=0;bool blind_local=false,exact=false;};
 inline Hook hooks[]={
- {0x3bc17b,0x43d720,1,0},
- {0x3bbd07,0x427390,2,0,true},{0x3bc05e,0x427390,2,0,true},
- {0x1ab5d3,0x1ab690,3,0},
- {0x42d0aa,0x3bca40,5,0},
- {0x3bc530,0x40e370,6,0,true},
- {0x3bc4f1,0x41d860,7,0},
- {0x3bc4bf,0x3ee1d0,8,0},{0x3bc4d5,0x4114d0,8,0,false,false,true},
+ {0x3bc4eb,0x43da70,1,0},
+ {0x3bc077,0x4276e0,2,0,true},{0x3bc3ce,0x4276e0,2,0,true},
+ {0x1ab6f3,0x1ab7b0,3,0},
+ {0x42d3fa,0x3bcdb0,5,0},
+ {0x3bc8a0,0x40e6c0,6,0,true},
+ {0x3bc861,0x41dbb0,7,0},
+ {0x3bc82f,0x3ee560,8,0},{0x3bc845,0x411820,8,0,false,false,true},
  // These draws are called from the map routine but are not part of the map.
- {0x42d04c,0x419d30,-1,0},{0x42d088,0x41bbd0,-1,0},
- {0x42d09a,0x3ed640,-1,0},{0x42d0bf,0x41ce20,-1,0},
+ {0x42d39c,0x41a080,-1,0},{0x42d3d8,0x41bf20,-1,0},
+ {0x42d3ea,0x3ed9d0,-1,0},{0x42d40f,0x41d170,-1,0},
  // Timer icon and its three text branches inside the round/player renderer.
- {0x3bf52a,0x487e40,4,128},{0x3bf753,0x482cf0,4,80},
- {0x3bf7fe,0x482cf0,4,80},{0x3bf894,0x482cf0,4,80},
- {0x43d842,0x44b4f0,-2,32,false,true},
- {0x3ee2d1,0x44b4f0,-2,32,false,true},
- {0x40e47b,0x44b4f0,-2,32,false,true},
- {0x411ac9,0x44b4f0,-2,32,false,true},
- {0x41d953,0x44b4f0,-2,32,false,true},
- {0x4274a2,0x44b4f0,-2,32,false,true},
- {0x3bcc67,0x44b4f0,-2,32,false,true},
- {0x3bdf34,0x44b4f0,-2,32,false,true},
- {0x3ed753,0x44b4f0,-2,32,false,true},
- {0x419f99,0x44b4f0,-2,32,false,true},
- {0x41bda4,0x44b4f0,-2,32,false,true},
- {0x41cfba,0x44b4f0,-2,32,false,true},
- {0x1c67c2,0x1c3df0,-3,112},
- {0x1c68bd,0x1c3df0,-3,112},
- {0x1c7ff7,0x1c3df0,-3,112},
- {0x1c8150,0x1c3df0,-3,112},
- {0x1c8276,0x1c3df0,-3,112},
- {0x1c9342,0x1c3df0,-3,112},
- {0x1c942f,0x1c3df0,-3,112},
- {0x487f5f,0x1c3df0,-3,112},
- {0x4896ff,0x1c3df0,-3,112},
+ {0x3bf89a,0x488190,4,128},{0x3bfac3,0x483040,4,80},
+ {0x3bfb6e,0x483040,4,80},{0x3bfc04,0x483040,4,80},
+ {0x43db92,0x44b840,-2,32,false,true},
+ {0x3ee661,0x44b840,-2,32,false,true},
+ {0x40e7cb,0x44b840,-2,32,false,true},
+ {0x411e19,0x44b840,-2,32,false,true},
+ {0x41dca3,0x44b840,-2,32,false,true},
+ {0x4277f2,0x44b840,-2,32,false,true},
+ {0x3bcfd7,0x44b840,-2,32,false,true},
+ {0x3be2a4,0x44b840,-2,32,false,true},
+ {0x3edae3,0x44b840,-2,32,false,true},
+ {0x41a2e9,0x44b840,-2,32,false,true},
+ {0x41c0f4,0x44b840,-2,32,false,true},
+ {0x41d30a,0x44b840,-2,32,false,true},
+ {0x1c68e2,0x1c3f10,-3,112},
+ {0x1c69dd,0x1c3f10,-3,112},
+ {0x1c8117,0x1c3f10,-3,112},
+ {0x1c8270,0x1c3f10,-3,112},
+ {0x1c8396,0x1c3f10,-3,112},
+ {0x1c9462,0x1c3f10,-3,112},
+ {0x1c954f,0x1c3f10,-3,112},
+ {0x4882af,0x1c3f10,-3,112},
+ {0x489a4f,0x1c3f10,-3,112},
  // Screen-wide progress strips share the currency function, but are not counters.
- {0x40e816,0x487e40,-1,128},{0x40e943,0x487e40,-1,128},{0x40ea74,0x4885f0,-1,120},
+ {0x40eb66,0x488190,-1,128},{0x40ec93,0x488190,-1,128},{0x40edc4,0x488940,-1,120},
  // Local skill readiness and only its icon draw (not health/background).
- {0x411d7b,0x96b5d0,-4,0},{0x4124e7,0x489590,-5,80,false,false,false,0x28},
+ {0x4120cb,0x96ba90,-4,0},{0x412837,0x4898e0,-5,80,false,false,false,0x28},
  // Build-list presentation only: preserve native side effects and layout returns.
- {0x3bde14,0x408ba0,-6,128,false,false,false,0,24,true,true},
- {0x3db279,0x408ba0,-6,128,false,false,false,0,24,false,true},
- {0x3f955f,0x408ba0,-6,128,false,false,false,0,24,true,true},
- {0x405710,0x408ba0,-6,128,false,false,false,0,24,true,true},
- {0x3db3ff,0x3e2110,-6,32,false,false,false,0,4,false,true},
+ {0x3be184,0x408ef0,-6,128,false,false,false,0,24,true,true},
+ {0x3db609,0x408ef0,-6,128,false,false,false,0,24,false,true},
+ {0x3f98b0,0x408ef0,-6,128,false,false,false,0,24,true,true},
+ {0x405a60,0x408ef0,-6,128,false,false,false,0,24,true,true},
+ {0x3db78f,0x3e24a0,-6,32,false,false,false,0,4,false,true},
  // Ctrl-only active-skill name; key labels and cooldown numbers use other calls.
- {0x412472,0x482cf0,-6,80,false,false,false,0x20,0,false,true}
+ {0x4127c2,0x483040,-6,80,false,false,false,0x20,0,false,true}
 };
 inline uintptr_t game_base=0;
 // One owner for the version/FPS call; Freecam can wrap its native target.
@@ -165,7 +165,7 @@ inline float __cdecl fade_hook(uintptr_t object,float alpha,float x,float y,floa
  }
  if(width<=0||height<=0){width=view_w;height=view_h;}
  if(editing&&active_item>=0)return std::abs(alpha);
- const float native_feather=feather;auto original=reinterpret_cast<Fade>(game_base+ssc_compat::resolve(0x44b4f0));
+ const float native_feather=feather;auto original=reinterpret_cast<Fade>(game_base+ssc_compat::resolve(0x44b840));
  // Move only the proximity test away; preserve native global/status opacity.
  if(!hover_fade)return original(object,alpha,-1000000.f,-1000000.f,0,0,std::max(1.f,feather),global);
  if(enabled&&active_item>=0&&width>0&&height>0){const auto& a=items[active_item];
@@ -184,7 +184,7 @@ inline float __cdecl fade_hook(uintptr_t object,float alpha,float x,float y,floa
 using Ready=bool(__cdecl*)(uintptr_t,uintptr_t);
 template<class T> inline T native_field(uintptr_t object,size_t offset){T v;std::memcpy(&v,reinterpret_cast<const void*>(object+offset),sizeof(v));return v;}
 inline bool __cdecl skill_ready_hook(uintptr_t skill,uintptr_t actor){
-    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96b5d0))(skill,actor);
+    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96ba90))(skill,actor);
     skill_pulse=0;skill_icon=-1;
     if(!ssc_cooldown::settings.enabled){ssc_cooldown::tracker.clear();return ready;}
     // Arguments are native-owned records at a fingerprint-validated HUD call site.

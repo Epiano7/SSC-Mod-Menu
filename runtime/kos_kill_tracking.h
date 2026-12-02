@@ -8,13 +8,13 @@ namespace ssc_kos {
 // resolving a credited local killer and ruling out self-kills and clones.
 // It is called from both the replicated death and game simulation paths.
 inline constexpr ssc_planned_native::Guard kill_guards[]={
- {0x31aef0,0x1106,0x45f9bdd132a96068ULL},
- {0x22d026,0x3d,0xed5e5c09edca0c57ULL},
- {0x8d5957,0xa4,0xa34961a57f3a5546ULL},
- {0x1da250,64,0xc7c352f88988b6bbULL}
+ {0x31b070,0x1106,0x8b0fbd1b4241da19ULL},
+ {0x22d266,0x3d,0x10490f164a9ab18eULL},
+ {0x8d5e57,0xa4,0x482c98fddf13000cULL},
+ {0x1da370,64,0xc7c352f88988b6bbULL}
 };
-inline constexpr uintptr_t kill_cue_site=0x31b014;
-inline constexpr uintptr_t native_queue_cue=0x1da250;
+inline constexpr uintptr_t kill_cue_site=0x31b194;
+inline constexpr uintptr_t native_queue_cue=0x1da370;
 inline bool kill_tracking_supported=false;
 
 struct CreditedKill {

@@ -3,7 +3,7 @@
 namespace ssc_loading_tips {
 struct Guard {uint32_t rva,size;uint64_t hash;};
 inline constexpr Guard guards[]={
- {0x482e80,390,0xa99dd963f34048d8ULL},
- {0x746340,6181,0xf8823ec3a3424714ULL},
+ {0x4831d0,390,0x24abfba25831f73dULL},
+ {0x746690,6181,0xfc274f4d457b0499ULL},
 };
 }

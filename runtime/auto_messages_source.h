@@ -38,7 +38,7 @@ inline void sample_weapon(uintptr_t record,Values& values){
 }
 
 // Fingerprint both producers/consumers of world+6aa0 and the native send route.
-inline constexpr uint32_t native_dependencies[][3]={{0x894950,0x2af0a0,0},{0x2eb140,0x224080,0},{0x835810,0x807183,0},{0x22cc30,0x89e240,0}};
+inline constexpr uint32_t native_dependencies[][3]={{0x894e50,0x2af220,0},{0x2eb2c0,0x2242c0,0},{0x835d20,0x8075d3,0},{0x22ce70,0x89e740,0}};
 inline bool supported(){return ssc_compat::supports(32)&&ssc_compat::supports(4)&&ssc_compat::supports(8);}
 // HUD survival timer (mode 6): 3b9d69 uses ceil(world+3bc) while positive,
 // then switches to -world+3cc for overtime. The gameplay countdown at +3bc
@@ -46,10 +46,10 @@ inline bool supported(){return ssc_compat::supports(32)&&ssc_compat::supports(4)
 // Guard the HUD selector/formatter as well as the nominal-duration helper.
 inline bool recording_clock_supported(uintptr_t base){
  static uintptr_t checked=0;static bool valid=false;if(checked==base)return valid;checked=base;valid=false;
- struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x2432c0,335,0x10b9df683fd0b5e5ULL},{0x231e68,36,0xbfe5e509c09a9502ULL},{0x3bcd24,91,0x47c2e57318bb117dULL},{0x3bf52f,71,0x858a72a6d5932a02ULL}};
+ struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x243590,335,0x0565fa1daebc41ebULL},{0x2320a8,36,0xea683e96fcbb0c00ULL},{0x3bd094,91,0xc44c93007554ec50ULL},{0x3bf89f,71,0xdaf353bd2b40f32dULL}};
  for(const auto& span:spans){uint64_t hash=14695981039346656037ULL;for(uint32_t i=0;i<span.length;++i){unsigned char byte=0;if(!ssc_names::read(base+span.rva+i,byte))return false;hash=(hash^byte)*1099511628211ULL;}if(hash!=span.hash)return false;}
  float minimum=0,step=0,sign=0;double half=0;
- valid=ssc_names::read(base+0xc82fb0,minimum)&&minimum==20&&ssc_names::read(base+0xc82e94,step)&&step==5&&ssc_names::read(base+0xc82408,half)&&half==.5&&ssc_names::read(base+0xc83994,sign)&&sign==-1;return valid;
+ valid=ssc_names::read(base+0xc82fd0,minimum)&&minimum==20&&ssc_names::read(base+0xc82eb4,step)&&step==5&&ssc_names::read(base+0xc82428,half)&&half==.5&&ssc_names::read(base+0xc839b4,sign)&&sign==-1;return valid;
 }
 inline double recording_hud_countdown(float remaining,float overtime){
  if(!std::isfinite(remaining)||remaining>7200||remaining<-14400)return NAN;
@@ -119,7 +119,7 @@ inline bool send_native(uintptr_t base,uintptr_t world,uintptr_t actor,const std
  // The native client chat-input path calls this with flag=0. It deep-copies the
  // temporary native-layout string into its own outbound queue, then shows it locally.
  ssc_chat::NativeString message{reinterpret_cast<uintptr_t>(text.data()),0,text.size(),std::max(size_t(16),text.size())};
- if(!sender)sender=reinterpret_cast<NativeSender>(base+ssc_compat::resolve(0x224080));
+ if(!sender)sender=reinterpret_cast<NativeSender>(base+ssc_compat::resolve(0x2242c0));
  if(!ssc_chat::native_spam_available(actor))return false;
  sender(world,0,actor,&message);
  ssc_chat::charge_native_spam(actor,false);
