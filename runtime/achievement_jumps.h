@@ -6,13 +6,13 @@ namespace ssc_achievements::jumps {
 // Verified on Steam build 26820987. The queue call runs only after the
 // simulation accepts the launch. R15d is the pad index, or -1 for Jump.
 inline constexpr ssc_planned_native::Guard guards[]={
- {0x803cf4,0x41f,0xad87d716b6c727a3ULL},
- {0x804292,0x62,0x61613bbbe877ea4eULL},
- {0x80484c,0x2b,0x199675cb7263937fULL},
- {0x1b0870,0x98,0xcac8932c3d3dbeb3ULL},
- {0x2eb916,0x23,0x3ba2da9d180c4b51ULL}
+ {0x803817,0x41f,0x75d507aed4009209ULL},
+ {0x803db2,0x62,0xa870507877d0953eULL},
+ {0x80436c,0x2b,0x182cd4ea7afc440aULL},
+ {0x1b0ae0,0x98,0xcac8932c3d3dbeb3ULL},
+ {0x2eb4f2,0x23,0xe417d114a1921499ULL}
 };
-inline constexpr uintptr_t completion_site=0x804868,queue_rva=0x1b0870;
+inline constexpr uintptr_t completion_site=0x804388,queue_rva=0x1b0ae0;
 using Queue=void(*)(uintptr_t,const int*);
 inline Queue original_queue=nullptr;
 inline uintptr_t image_base=0;
@@ -59,8 +59,8 @@ inline void record_launch(uintptr_t actor,int pad){
  unsigned char request=0,dead=1;
  float upward=0,clock=0;
  if(!read(actor+0x78,slot)||!read(context.session+0x6b98,world_slot)||slot!=world_slot||
-    !read(actor+0x3375,request)||request!=1||!read(actor,dead)||dead!=0||
-    !read(actor+0x2ae0,vehicle)||vehicle||!read(actor+0x54,upward)||!std::isfinite(upward)||upward<=0||
+    !read(actor+0x337d,request)||request!=1||!read(actor,dead)||dead!=0||
+    !read(actor+0x2ae8,vehicle)||vehicle||!read(actor+0x54,upward)||!std::isfinite(upward)||upward<=0||
     !read(context.session+0x434,clock)||!std::isfinite(clock)||clock<0)return;
  std::lock_guard<std::mutex> lock(mutex);
  if(!enabled.load(std::memory_order_relaxed))return;

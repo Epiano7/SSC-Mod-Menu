@@ -8,11 +8,11 @@ template<class T>void put(unsigned char* p,size_t at,T v){std::memcpy(p+at,&v,si
 int main(){
  using namespace ssc_combat;
  auto* base=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x1000000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));assert(base);
- std::vector<unsigned char> world(0xb0000),actor(0x34b8),weapon(0x748),foreign(0x34b8);
+ std::vector<unsigned char> world(0xb0000),actor(0x34c0),weapon(0x748),foreign(0x34c0);
  auto w=reinterpret_cast<uintptr_t>(world.data()),a=reinterpret_cast<uintptr_t>(actor.data()),gun=reinterpret_cast<uintptr_t>(weapon.data());
- put(base,0xfba8ac,2);put(base,0xfba8c0,0.0);put(base,0xdf25d0,w);put(base,0xe2a138,a);put(base,0xe26678,0);
+ put(base,0xfba8cc,2);put(base,0xfba8e0,0.0);put(base,0xdf25d0,w);put(base,0xe2a160,a);put(base,0xe26698,0);
  put(world.data(),0x128,6);put(world.data(),0x6a39,uint8_t(1));put(world.data(),0x160,2);put(world.data(),0x3e0,2);put(world.data(),0x46c,3);put(world.data(),0x3c0,-1.f);put(world.data(),0x6ae8,0.f);
- put(world.data(),0xa658,a);put(world.data(),0xa660,a+0x34b8);put(actor.data(),0x78,0);put(actor.data(),0x7dc,0);put(actor.data(),0x81,static_cast<unsigned char>(1));
+ put(world.data(),0xa660,a);put(world.data(),0xa668,a+0x34c0);put(actor.data(),0x78,0);put(actor.data(),0x7dc,0);put(actor.data(),0x81,static_cast<unsigned char>(1));
  put(actor.data(),0x12a0,gun);put(actor.data(),0x12a8,gun+0x748);put(weapon.data(),0x218,2);
  put(actor.data(),0x870,5);put(actor.data(),0x13a4,100.f);put(actor.data(),0x858,100.f);
  uintptr_t observed_actor=0,observed_world=0;auto basic=ssc_auto::sample(reinterpret_cast<uintptr_t>(base),observed_actor,observed_world,false);auto rich=ssc_auto::sample(reinterpret_cast<uintptr_t>(base),observed_actor,observed_world,true);assert(basic.valid&&rich.valid&&basic.values.at("level")==rich.values.at("level")&&!basic.values.count("weaponCount")&&rich.values.at("weaponCount")=="1");

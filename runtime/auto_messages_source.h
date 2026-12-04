@@ -46,10 +46,10 @@ inline bool supported(){return ssc_compat::supports(32)&&ssc_compat::supports(4)
 // Guard the HUD selector/formatter as well as the nominal-duration helper.
 inline bool recording_clock_supported(uintptr_t base){
  static uintptr_t checked=0;static bool valid=false;if(checked==base)return valid;checked=base;valid=false;
- struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x243590,335,0x0565fa1daebc41ebULL},{0x2320a8,36,0xea683e96fcbb0c00ULL},{0x3bd094,91,0xc44c93007554ec50ULL},{0x3bf89f,71,0xdaf353bd2b40f32dULL}};
+ struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x243440,335,0xee35b47097a014ffULL},{0x231ff8,36,0x4f1670fa9d599b27ULL},{0x3bcc04,91,0xbf140c47f8563c3fULL},{0x3bf40d,71,0xa9f1125f6d819142ULL}};
  for(const auto& span:spans){uint64_t hash=14695981039346656037ULL;for(uint32_t i=0;i<span.length;++i){unsigned char byte=0;if(!ssc_names::read(base+span.rva+i,byte))return false;hash=(hash^byte)*1099511628211ULL;}if(hash!=span.hash)return false;}
  float minimum=0,step=0,sign=0;double half=0;
- valid=ssc_names::read(base+0xc82fd0,minimum)&&minimum==20&&ssc_names::read(base+0xc82eb4,step)&&step==5&&ssc_names::read(base+0xc82428,half)&&half==.5&&ssc_names::read(base+0xc839b4,sign)&&sign==-1;return valid;
+ valid=ssc_names::read(base+0xc83038,minimum)&&minimum==20&&ssc_names::read(base+0xc82f1c,step)&&step==5&&ssc_names::read(base+0xc82488,half)&&half==.5&&ssc_names::read(base+0xc83a1c,sign)&&sign==-1;return valid;
 }
 inline double recording_hud_countdown(float remaining,float overtime){
  if(!std::isfinite(remaining)||remaining>7200||remaining<-14400)return NAN;
@@ -64,12 +64,12 @@ inline double recording_round_seconds(float duration,double remaining){
 inline Observation sample(uintptr_t base,uintptr_t& actor,uintptr_t& world,bool detailed=true){
  Observation o;actor=world=0;if(!supported())return o;using ssc_names::read;
  int session=0,mode=-1,raw_round=0,last=0,local=-1,slot=-1,kind=-1;double joining=0;float countdown=0,ending=0;uintptr_t first=0,end=0,steam=0;unsigned char active=0,survival=0;
- if(!read(base+ssc_compat::resolve(0xfba8ac),session)||session!=2||!read(base+ssc_compat::resolve(0xfba8c0),joining)||!std::isfinite(joining)||joining>0)return o;
+ if(!read(base+ssc_compat::resolve(0xfba8cc),session)||session!=2||!read(base+ssc_compat::resolve(0xfba8e0),joining)||!std::isfinite(joining)||joining>0)return o;
  o.connected=true;
  if(!read(base+ssc_compat::resolve(0xdf25d0),world)||!world)return o;
  if(!read(world+0x128,mode)||mode!=6||!read(world+0x485,survival)||survival||!read(world+0x3e0,raw_round)||raw_round<1||raw_round>100||!read(world+0x46c,last)||last<raw_round-1||last>100||!read(world+0x3c0,countdown)||!std::isfinite(countdown)||!read(world+0x6ae8,ending)||!std::isfinite(ending))return o;
- if(!read(world+0xa658,first)||!read(world+0xa660,end)||!first||end<first||(end-first)%0x34b8||(end-first)/0x34b8>2048||!read(base+ssc_compat::resolve(0xe2a138),steam)||first!=steam||!read(base+ssc_compat::resolve(0xe26678),local)||local<0||uintptr_t(local)>=(end-first)/0x34b8)return o;
- actor=first+uintptr_t(local)*0x34b8;
+ if(!read(world+0xa660,first)||!read(world+0xa668,end)||!first||end<first||(end-first)%0x34c0||(end-first)/0x34c0>2048||!read(base+ssc_compat::resolve(0xe2a160),steam)||first!=steam||!read(base+ssc_compat::resolve(0xe26698),local)||local<0||uintptr_t(local)>=(end-first)/0x34c0)return o;
+ actor=first+uintptr_t(local)*0x34c0;
  if(!read(actor+0x78,slot)||slot!=local||!read(actor+0x7dc,kind)||kind!=0||!read(actor+0x81,active)||!active)return o;
  o.actor=actor;o.valid=true;o.active=raw_round>=2&&countdown<=0&&ending<=0;o.ending=raw_round>=2&&(ending>0||countdown>0);o.preparing=countdown>0&&ending<=0;o.session=world;o.round=raw_round-1;o.last_round=last;o.values["roundNumber"]=std::to_string(o.round);
  if(ssc_compat::supports(2)&&o.round>=1&&recording_clock_supported(base)){
@@ -105,21 +105,21 @@ inline Observation sample(uintptr_t base,uintptr_t& actor,uintptr_t& world,bool 
  if(read(actor+0x12a0,weapons)&&read(actor+0x12a8,weapons_end)&&weapons_end>=weapons&&(weapons_end-weapons)%0x748==0&&(weapons_end-weapons)/0x748<=16&&(weapons||!weapons_end)){
   o.values["weaponCount"]=std::to_string((weapons_end-weapons)/0x748);
   sample_inventory_slots(weapons,weapons_end,o.values);
-  if(read(actor+0x29a0,equipped)&&equipped>=0)for(auto record=weapons;record<weapons_end;record+=0x748){int id=-1;if(read(record+0x20c,id)&&id==equipped){auto name=ssc_rpc::native_string(record+0x48);if(!name.empty()&&printable(name)){o.values["weaponName"]=name;sample_weapon(record,o.values);}break;}}
+  if(read(actor+0x29a8,equipped)&&equipped>=0)for(auto record=weapons;record<weapons_end;record+=0x748){int id=-1;if(read(record+0x20c,id)&&id==equipped){auto name=ssc_rpc::native_string(record+0x48);if(!name.empty()&&printable(name)){o.values["weaponName"]=name;sample_weapon(record,o.values);}break;}}
  }
  uintptr_t classes=0,classes_end=0;
- if(read(actor+0x350,class_id)&&class_id>=0&&read(base+ssc_compat::resolve(0xe30148),classes)&&read(base+ssc_compat::resolve(0xe30150),classes_end)&&classes&&classes_end>=classes&&(classes_end-classes)%0x98==0&&(classes_end-classes)/0x98<=512&&uintptr_t(class_id)<(classes_end-classes)/0x98){auto name=ssc_rpc::native_string(classes+uintptr_t(class_id)*0x98+0x18);if(!name.empty())o.values["className"]=name;}
+ if(read(actor+0x350,class_id)&&class_id>=0&&read(base+ssc_compat::resolve(0xe1faa8),classes)&&read(base+ssc_compat::resolve(0xe1fab0),classes_end)&&classes&&classes_end>=classes&&(classes_end-classes)%0x98==0&&(classes_end-classes)/0x98<=512&&uintptr_t(class_id)<(classes_end-classes)/0x98){auto name=ssc_rpc::native_string(classes+uintptr_t(class_id)*0x98+0x18);if(!name.empty())o.values["className"]=name;}
  return o;
 }
 using NativeSender=void(*)(uintptr_t,unsigned char,uintptr_t,const void*);
 inline bool send_native(uintptr_t base,uintptr_t world,uintptr_t actor,const std::string& text,NativeSender sender=nullptr){
  if(ssc_privacy::blocked()||!supported()||!printable(text)||!actor||!world)return false;
  float cooldown=0;unsigned char wheel=0;
- if(!ssc_names::read(actor+0x26f4,cooldown)||!std::isfinite(cooldown)||cooldown>0||!ssc_names::read(actor+0x26aa,wheel)||wheel)return false;
+ if(!ssc_names::read(actor+0x26fc,cooldown)||!std::isfinite(cooldown)||cooldown>0||!ssc_names::read(actor+0x26b2,wheel)||wheel)return false;
  // The native client chat-input path calls this with flag=0. It deep-copies the
  // temporary native-layout string into its own outbound queue, then shows it locally.
  ssc_chat::NativeString message{reinterpret_cast<uintptr_t>(text.data()),0,text.size(),std::max(size_t(16),text.size())};
- if(!sender)sender=reinterpret_cast<NativeSender>(base+ssc_compat::resolve(0x2242c0));
+ if(!sender)sender=reinterpret_cast<NativeSender>(base+ssc_compat::resolve(0x224140));
  if(!ssc_chat::native_spam_available(actor))return false;
  sender(world,0,actor,&message);
  ssc_chat::charge_native_spam(actor,false);

@@ -6,7 +6,7 @@
 namespace flight=ssc_achievements::airborne;
 using ssc_achievements::Engine;
 using ssc_achievements::Kind;
-constexpr size_t actor_size=0x34b8;
+constexpr size_t actor_size=0x34c0;
 constexpr size_t image_size=0x1000000;
 static int movement_calls=0,cue_calls=0;
 static bool landing=false,friendly=false;
@@ -17,7 +17,7 @@ static int native_move(uintptr_t actor,float seconds,unsigned char first,unsigne
  ++movement_calls;
  if(landing){
   write(actor+0x34,0.f);
-  write(actor+0x2e74,1.f);
+  write(actor+0x2e7c,1.f);
   write(actor+0x1a28,uint16_t(0));
  }
  return 42;
@@ -70,16 +70,16 @@ int main(int argc,char** argv){
  std::vector<unsigned char> world_data(0x10000), actors(4*actor_size);
  const auto world=reinterpret_cast<uintptr_t>(world_data.data()), killer=reinterpret_cast<uintptr_t>(actors.data());
  auto actor=[&](int slot){return killer+slot*actor_size;};
- write(base+0xfba8ac,2);write(base+0xfba8c0,0.0);
- write(base+0xdf25d0,world);write(base+0xe2a138,killer);write(base+0xe26678,0);
+ write(base+0xfba8cc,2);write(base+0xfba8e0,0.0);
+ write(base+0xdf25d0,world);write(base+0xe2a160,killer);write(base+0xe26698,0);
  write(base+0xdf25d8,world);write(base+0xfb5cb4,0.01f);
  write(world+0x128,6);write(world+0x6a39,uint8_t(1));write(world+0x160,2);write(world+0x3e0,2);write(world+0x46c,3);write(world+0x3c0,-1.f);
- write(world+0xa658,killer);write(world+0xa660,killer+actors.size());
+ write(world+0xa660,killer);write(world+0xa668,killer+actors.size());
  for(int slot=0;slot<4;++slot){
   write(actor(slot)+0x78,slot);write(actor(slot)+0x81,uint8_t(1));
   write(actor(slot)+0x209,uint8_t(1)); // Anonymous names never enter this path.
  }
- auto sky=[&](){write(killer+0x34,20.f);write(killer+0x2e74,-1.f);write(killer+0x1a28,uint16_t(0x100));};
+ auto sky=[&](){write(killer+0x34,20.f);write(killer+0x2e7c,-1.f);write(killer+0x1a28,uint16_t(0x100));};
  auto kill=[&](int slot){ssc_kos::ssc_kos_credited_cue(killer,0x21,actor(slot),world);};
  auto move=[&](){assert(flight::move(killer,0.01f,1,0,1)==42);};
  Engine engine;
@@ -127,7 +127,7 @@ int main(int argc,char** argv){
  Engine jump_engine;
  jump_engine.capability(Kind::air_knife,true);
  reset();
- write(killer+0x2e74,0.f);
+ write(killer+0x2e7c,0.f);
  write(killer+0x1a29,uint8_t(0)); // Movement's cached airborne byte may lag the position.
  write(killer+0x54,4.f);
  kill(1);
@@ -140,12 +140,12 @@ int main(int argc,char** argv){
  jump_engine.airborne_knives(flight::take_progress(killer,true),true,true,1795000000);
  assert(jump_engine.ledger.items[ssc_achievements::index("air_knife_3")].unlocked_at);
 
- reset();write(killer+0x2e74,0.f);kill(1);kill(2);
+ reset();write(killer+0x2e7c,0.f);kill(1);kill(2);
  landing=true;move();landing=false;
  assert(flight::combo.count==0);
  kill(3);
  assert(flight::combo.count==0);
- sky();write(killer+0x2e74,0.f);kill(3);
+ sky();write(killer+0x2e7c,0.f);kill(3);
  assert(flight::combo.count==1);
  flight::take_match_knives({},0,false);
  engine.capability(Kind::melee_match,true);

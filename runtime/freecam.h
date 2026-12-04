@@ -89,7 +89,7 @@ inline bool register_mouse(HWND window){
 }
 inline bool restore_mouse_registration(){if(!raw_mouse)return true;RAWINPUTDEVICE d=had_raw_mouse?saved_raw_mouse:RAWINPUTDEVICE{1,2,RIDEV_REMOVE,nullptr};if(!RegisterRawInputDevices(&d,1,sizeof d))return false;raw_mouse=false;return true;}
 inline void release_mouse(){if(mouse_window){restore_mouse_registration();ClipCursor(&saved_clip);if(GetForegroundWindow()==mouse_window){SetCursorPos(saved_cursor.x,saved_cursor.y);SetCursor(saved_shape);}mouse_window=nullptr;}}
-inline void restore_bounds(){if(bounds_saved&&base){std::memcpy(reinterpret_cast<void*>(base+0xfb9e48),saved_bounds,sizeof saved_bounds);bounds_saved=false;}}
+inline void restore_bounds(){if(bounds_saved&&base){std::memcpy(reinterpret_cast<void*>(base+0xfb9e68),saved_bounds,sizeof saved_bounds);bounds_saved=false;}}
 inline void stop(){capture::session.cancel();photo_frozen=false;focus_suspended=false;slow_latched=false;state.stop();pending_since=0;pending_actor=pending_world=0;entry_status=L"";camera.reset();release_mouse();restore_bounds();ssc_creator::freecam_hide=false;}
 inline bool start(uint64_t now){camera.reset();return state.start(now);}
 inline bool select_mode(int mode){
@@ -143,10 +143,10 @@ inline void APIENTRY view(float x,float y,float z){
   if(fly&&draw_distance>0)wanted=std::max(near_plane+1.f,float(draw_distance));
   if(std::isfinite(wanted)&&near_plane>0&&wanted>near_plane&&wanted!=far_plane){projection[10]=-(wanted+near_plane)/(wanted-near_plane);projection[14]=-2*wanted*near_plane/(wanted-near_plane);glMatrixMode(GL_PROJECTION);glLoadMatrixf(projection);glMatrixMode(GL_MODELVIEW);}
  }
- if(base&&(fly||camera.zoom>1.f)){if(!bounds_saved){std::memcpy(saved_bounds,reinterpret_cast<void*>(base+0xfb9e48),sizeof saved_bounds);bounds_saved=true;}
+ if(base&&(fly||camera.zoom>1.f)){if(!bounds_saved){std::memcpy(saved_bounds,reinterpret_cast<void*>(base+0xfb9e68),sizeof saved_bounds);bounds_saved=true;}
   float bounds[4];if(fly){bounds[0]=-256;bounds[1]=-256;bounds[2]=state.max_x+512;bounds[3]=state.max_y+512;rendered_camera.visible_bounds(projection,state.max_x,state.max_y,bounds);}
   else {bounds[0]=state.x+(saved_bounds[0]-state.x)*camera.zoom;bounds[1]=state.y+(saved_bounds[1]-state.y)*camera.zoom;bounds[2]=saved_bounds[2]*camera.zoom;bounds[3]=saved_bounds[3]*camera.zoom;}
-  std::memcpy(reinterpret_cast<void*>(base+0xfb9e48),bounds,sizeof bounds);
+  std::memcpy(reinterpret_cast<void*>(base+0xfb9e68),bounds,sizeof bounds);
  }
 }
 inline float* center(uintptr_t context,float* output){
@@ -226,7 +226,7 @@ using Scene=void(*)();inline Scene native_scene=nullptr;
 inline void scene(){
  // This is the native render-only Shadows switch, scoped to one world draw.
  // Restore it even when Freecam stops during that draw; never save game config.
- auto flag=reinterpret_cast<unsigned char*>(base+0xfb9b7d);
+ auto flag=reinterpret_cast<unsigned char*>(base+0xfb9b9d);
  const unsigned char previous=*flag;
  const bool chaos_view=!state.active&&ssc_challenge::active()&&ssc_challenge::view_supported&&(ssc_challenge::chaos.effects[5]||ssc_challenge::chaos.effects[6]);
  std::array<float,16> prior_projection{};if(chaos_view){glGetFloatv(GL_PROJECTION_MATRIX,prior_projection.data());ssc_challenge::view_output_valid=false;}
@@ -239,38 +239,38 @@ inline void scene(){
 using DebugDraw=void(*)(uintptr_t,uintptr_t,uintptr_t,int);inline DebugDraw native_debug=nullptr;
 inline void debug_draw(uintptr_t a,uintptr_t b,uintptr_t c,int d){if(clean_view()||(state.active&&hide_diagnostics)){ssc_creator::WriteMask mask;native_debug(a,b,c,d);}else native_debug(a,b,c,d);}
 inline bool matches(const unsigned char* b,size_t size){
- if(size<0x86c9dc)return false;
- const unsigned char caller[]={0x0,0xf,0x28,0xc2,0xf2,0xf,0x59,0xd8,0xf2,0xf,0x11,0x1d,0x4c,0x32,0x75,0x0,0xe8,0x7f,0x3a,0x98,0xff,0x40,0x32,0xff,0xf2,0xf,0x11,0x35,0x3c,0x32,0x75,0x0};
- if(std::memcmp(b+0x86c9bc,caller,sizeof caller)!=0)return false;
- if(ssc_creator::hash(b+0x85c340,0x1b36)!=0x16230c530829c3b2ULL)return false;
- if(ssc_creator::hash(b+0x1ab7b0,0x7e7)!=0x887bd0a4d22bf76dULL)return false;
- {int32_t d=0;std::memcpy(&d,b+0x1f05ee,4);if(b[0x1f05ec]!=0xff||b[0x1f05ed]!=0x15||int64_t(0x1f05f2)+d!=0xb8eb30)return false;}
- if(ssc_creator::hash(b+0x2b8ce0,0x355)!=0x7197f0446b619a01ULL||ssc_creator::hash(b+0x216179,0x30)!=0x381398505f734f4aULL)return false;
- if(ssc_creator::hash(b+0x8574e0,0x49fe)!=0xb790b04b8e705ffbULL||ssc_creator::hash(b+0x853bb0,0x392b)!=0xd52f0dc0af82839cULL||ssc_creator::hash(b+0x850b40,0xdb4)!=0x0ddb6d11fc105061ULL)return false;
- for(auto function:{std::pair<uint32_t,uint64_t>{0x58b600,0x6861a1d5aaf913a6ULL},{0x590c20,0x434415304957e5fdULL},{0x84f7f0,0xc76ca4b139d30fa4ULL}}){size_t length=function.first==0x58b600?0x1e09:function.first==0x590c20?0xa3e:0x1344;if(ssc_creator::hash(b+function.first,length)!=function.second)return false;}
- for(uint32_t site:{0x58b74au,0x58b764u,0x590d6fu,0x590d88u,0x85030cu,0x850326u,0x857bd1u,0x857bebu,0x857095u,0x8570aeu,0x850c68u,0x850c82u,0x85c7b6u,0x85c7d0u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8878)return false;}
- if(ssc_creator::hash(b+0x434360,0x2e5)!=0x3e8a9c85036d9a53ULL)return false;
- if(ssc_creator::hash(b+0x1f2550,0x1d1)!=0x1d6fbe1cbfb255f1ULL)return false;
- for(uint32_t site:{0x1f17bbu,0x1f1a5fu,0x1f2681u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8870)return false;}
- if(ssc_creator::hash(b+0x452e80,0x490)!=0x4e421333a7caf0ddULL||ssc_creator::hash(b+0x1f0450,6566)!=0x364dcbea8676f275ULL||ssc_creator::hash(b+0x3baeb0,7554)!=0x3361cb09f895ae4eULL)return false;
- for(auto pair:{std::pair<uint32_t,uint32_t>{0x1f0bf1,0x452e80},{0x1f1d33,0x3baeb0},{0x216180,0x2b8ce0},{0x1ab6f3,0x1ab7b0}}){int32_t d=0;std::memcpy(&d,b+pair.first+1,4);if(b[pair.first]!=0xe8||int64_t(pair.first)+5+d!=pair.second)return false;}return true;
+ if(size<0x86c69c)return false;
+ const unsigned char caller[]={0x0,0xf,0x28,0xc2,0xf2,0xf,0x59,0xd8,0xf2,0xf,0x11,0x1d,0xcc,0x35,0x75,0x0,0xe8,0xcf,0x3f,0x98,0xff,0x40,0x32,0xff,0xf2,0xf,0x11,0x35,0xbc,0x35,0x75,0x0};
+ if(std::memcmp(b+0x86c67c,caller,sizeof caller)!=0)return false;
+ if(ssc_creator::hash(b+0x85bff0,0x1b36)!=0x92e09bba1eabb6a0ULL)return false;
+ if(ssc_creator::hash(b+0x1aba20,0x7e7)!=0xdc4be3df5b3b340eULL)return false;
+ {int32_t d=0;std::memcpy(&d,b+0x1f07fe,4);if(b[0x1f07fc]!=0xff||b[0x1f07fd]!=0x15||int64_t(0x1f0802)+d!=0xb8eb30)return false;}
+ if(ssc_creator::hash(b+0x2b8a90,0x355)!=0xcfe941954314b972ULL||ssc_creator::hash(b+0x2162f9,0x30)!=0x76c3a45c703663f7ULL)return false;
+ if(ssc_creator::hash(b+0x857190,0x49fe)!=0xe2bf92a4458a1620ULL||ssc_creator::hash(b+0x853870,0x391b)!=0x8b02ab7e065419baULL||ssc_creator::hash(b+0x850800,0xdb4)!=0xf555268655e7a894ULL)return false;
+ for(auto function:{std::pair<uint32_t,uint64_t>{0x58af90,0x56bd387f327110acULL},{0x5905b0,0x89e7d53b72f5bee4ULL},{0x84f4b0,0x4523d25d2f7991f7ULL}}){size_t length=function.first==0x58af90?0x1e09:function.first==0x5905b0?0xa3e:0x1344;if(ssc_creator::hash(b+function.first,length)!=function.second)return false;}
+ for(uint32_t site:{0x58b0dau,0x58b0f4u,0x5906ffu,0x590718u,0x84ffccu,0x84ffe6u,0x85787eu,0x857898u,0x856d45u,0x856d5eu,0x850928u,0x850942u,0x85c466u,0x85c480u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8878)return false;}
+ if(ssc_creator::hash(b+0x433d00,0x2e5)!=0x6524225ad65fa0aaULL)return false;
+ if(ssc_creator::hash(b+0x1f2760,0x1d1)!=0xe54465dfc5e00e32ULL)return false;
+ for(uint32_t site:{0x1f19c8u,0x1f1c6cu,0x1f2891u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdf8870)return false;}
+ if(ssc_creator::hash(b+0x452820,0x490)!=0xb5fe01e0289575efULL||ssc_creator::hash(b+0x1f0660,6563)!=0x835012a97419ed46ULL||ssc_creator::hash(b+0x3baa20,7554)!=0x996568774be4d618ULL)return false;
+ for(auto pair:{std::pair<uint32_t,uint32_t>{0x1f0dfe,0x452820},{0x1f1f40,0x3baa20},{0x216300,0x2b8a90},{0x1ab963,0x1aba20}}){int32_t d=0;std::memcpy(&d,b+pair.first+1,4);if(b[pair.first]!=0xe8||int64_t(pair.first)+5+d!=pair.second)return false;}return true;
 }
 inline bool attach(){
  auto b=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));if(!b)return false;auto dos=reinterpret_cast<IMAGE_DOS_HEADER*>(b);if(dos->e_magic!=IMAGE_DOS_SIGNATURE)return false;auto nt=reinterpret_cast<IMAGE_NT_HEADERS*>(b+dos->e_lfanew);if(nt->Signature!=IMAGE_NT_SIGNATURE||!matches(b,nt->OptionalHeader.SizeOfImage))return false;
- base=reinterpret_cast<uintptr_t>(b);ground_supported=ssc_creator::hash(b+0x584280,0x229)==0xe537813f5a57d12dULL;unsigned char* bridge=nullptr;
- native_time_scale=reinterpret_cast<TimeScale>(b+0x2b8ce0);
- native_scene=reinterpret_cast<Scene>(b+0x1f0450);
- native_debug=reinterpret_cast<DebugDraw>(b+0x1ab7b0);
+ base=reinterpret_cast<uintptr_t>(b);ground_supported=ssc_creator::hash(b+0x583c10,0x229)==0xab7ef505db221134ULL;unsigned char* bridge=nullptr;
+ native_time_scale=reinterpret_cast<TimeScale>(b+0x2b8a90);
+ native_scene=reinterpret_cast<Scene>(b+0x1f0660);
+ native_debug=reinterpret_cast<DebugDraw>(b+0x1aba20);
  native_listener=*reinterpret_cast<Listener3f*>(b+0xb8eb30);
- native_spectator_request=reinterpret_cast<SpectatorRequest>(b+0x434360);
+ native_spectator_request=reinterpret_cast<SpectatorRequest>(b+0x433d00);
  for(uintptr_t d=0x10000;d<0x60000000&&!bridge;d+=0x10000)bridge=static_cast<unsigned char*>(VirtualAlloc(reinterpret_cast<void*>((base+d)&~uintptr_t(0xffff)),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
  if(!bridge)return false;
  uintptr_t hooks[]={reinterpret_cast<uintptr_t>(center),reinterpret_cast<uintptr_t>(hud),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(time_scale),reinterpret_cast<uintptr_t>(listener),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(scene)};const unsigned char jump[]={0xff,0x25,0,0,0,0};
  for(int i=0;i<22;++i){std::memcpy(bridge+16*i,jump,6);std::memcpy(bridge+16*i+6,&hooks[i],8);}DWORD old=0;
  if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}FlushInstructionCache(GetCurrentProcess(),bridge,352);
- unsigned char* sites[]={b+0x1f0bf1,b+0x1f1d33,b+0x1f17bb,b+0x1f1a5f,b+0x1f2681,b+0x58b74a,b+0x58b764,b+0x590d6f,b+0x590d88,b+0x85030c,b+0x850326,b+0x857bd1,b+0x857beb,b+0x857095,b+0x8570ae,b+0x850c68,b+0x850c82,b+0x216180,b+0x1f05ec,b+0x85c7b6,b+0x85c7d0,b+0x86c9cc};DWORD protection[22]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5};
+ unsigned char* sites[]={b+0x1f0dfe,b+0x1f1f40,b+0x1f19c8,b+0x1f1c6c,b+0x1f2891,b+0x58b0da,b+0x58b0f4,b+0x5906ff,b+0x590718,b+0x84ffcc,b+0x84ffe6,b+0x85787e,b+0x857898,b+0x856d45,b+0x856d5e,b+0x850928,b+0x850942,b+0x216300,b+0x1f07fc,b+0x85c466,b+0x85c480,b+0x86c68c};DWORD protection[22]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5};
  for(int i=0;i<22;++i)if(!VirtualProtect(sites[i],lengths[i],PAGE_EXECUTE_READWRITE,&protection[i])){for(int j=0;j<i;++j){DWORD ignored;VirtualProtect(sites[j],lengths[j],protection[j],&ignored);}VirtualFree(bridge,0,MEM_RELEASE);return false;}
- original_center=reinterpret_cast<Center>(b+0x452e80);original_hud=reinterpret_cast<Hud>(b+0x3baeb0);
+ original_center=reinterpret_cast<Center>(b+0x452820);original_hud=reinterpret_cast<Hud>(b+0x3baa20);
  for(int i=0;i<22;++i){int32_t d=int32_t(reinterpret_cast<uintptr_t>(bridge+16*i)-reinterpret_cast<uintptr_t>(sites[i]+5));sites[i][0]=0xe8;std::memcpy(sites[i]+1,&d,4);if(lengths[i]==6)sites[i][5]=0x90;FlushInstructionCache(GetCurrentProcess(),sites[i],lengths[i]);}
  for(int i=21;i>=0;--i){DWORD ignored;VirtualProtect(sites[i],lengths[i],protection[i],&ignored);}return true;
 }

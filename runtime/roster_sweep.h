@@ -3,7 +3,7 @@
 #include <cstdint>
 
 namespace ssc_names {
-inline constexpr uintptr_t roster_stride=0x34b8;
+inline constexpr uintptr_t roster_stride=0x34c0;
 struct ActorRange {
  uintptr_t world=0,first=0,last=0;
  bool operator==(const ActorRange& other)const {

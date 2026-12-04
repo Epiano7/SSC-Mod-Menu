@@ -7,13 +7,13 @@ namespace ssc_record {
 // Do not use draft candidates or equipped account presets as acquired skills.
 struct BuildSpan {uint32_t rva,length;uint64_t hash;};
 inline constexpr BuildSpan build_spans[]={
- {0x2e1110,452,0x1da1af9c6fd4639aULL},
- {0x900990,8108,0x00114120d3fa21d7ULL},
- {0x3e1450,4174,0x6999b1c5be9ef1d1ULL},
+ {0x2e0d30,449,0xdebeccb25d0b5e36ULL},
+ {0x900560,8108,0xed11a29e926e6cafULL},
+ {0x3e0fa0,4174,0x3c833df76a8b000dULL},
 
- {0x940c00,1666,0xc9a015b1cf20fe88ULL},
- {0x95a470,26384,0x2640d196d9d9e553ULL},
- {0x960b80,34992,0x2a04b657c4f0bc54ULL},
+ {0x9408a0,1666,0x1724cc2b7a16761bULL},
+ {0x95a110,26552,0x698bbe243f5cd9a6ULL},
+ {0x9608d0,34992,0x1734d220bd50afb8ULL},
 };
 template<class Read> bool validate_build_code(uintptr_t base,Read read){
  for(const auto& span:build_spans){uint64_t hash=14695981039346656037ULL;
