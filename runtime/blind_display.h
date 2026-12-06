@@ -9,10 +9,10 @@ struct RoundView {bool match=false,intermission=false;};
 inline RoundView current_round(uintptr_t base){
     using ssc_names::read;
     int state=0;
-    if(!read(base+ssc_compat::resolve(0xfba8cc),state))return {true,true};
+    if(!read(base+ssc_compat::resolve(0xfbb8cc),state))return {true,true};
     if(state!=2){ssc_challenge::blind_locked=false;completed_world=0;completed_round=0;return {};}
     uintptr_t world=0;int mode=0,raw=0,final=0;float countdown=0,ending=0;
-    if(!read(base+ssc_compat::resolve(0xdf25d0),world)||!world||
+    if(!read(base+ssc_compat::resolve(0xdf35d0),world)||!world||
        !read(world+0x128,mode)||mode!=6||!read(world+0x3e0,raw)||
        !read(world+0x46c,final)||!read(world+0x3c0,countdown)||!read(world+0x6ae8,ending)||
        raw<1||raw>101||final<1||final>100||!std::isfinite(countdown)||!std::isfinite(ending))

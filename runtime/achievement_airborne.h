@@ -7,15 +7,15 @@ namespace ssc_achievements::airborne {
 // Verified on Steam build 26992189. Both movement paths share the floor test
 // and landing transition. The credited-kill call has its own KOS guards.
 inline constexpr ssc_planned_native::Guard guards[]={
- {0x22f130,0x3e,0xf79997728f6f41e3ULL},
- {0x2ee183,0x3c,0xa724f711d01b18d1ULL},
- {0x8000d0,0x2248,0x50b822adc71265c2ULL},
- {0x7bcff9,0xb3,0xc854b72b3a78af03ULL},
- {0x7a9780,0x13d,0x46c304b747373066ULL},
- {0x583c10,0x236,0x9023ca0081351aa8ULL}
+ {0x2300a0,62,0xb764654a91313b9dULL},
+ {0x2ef133,60,0xa4153e8db154a8a0ULL},
+ {0x8012b0,8776,0x3dcb7d10d5675ad9ULL},
+ {0x7be199,179,0xa270d50950292030ULL},
+ {0x7aa920,317,0xc41bd8d3ebc62120ULL},
+ {0x584c20,566,0x882ffe46f928c244ULL}
 };
-inline constexpr uintptr_t movement_sites[]={0x22f14f,0x2ee1a2};
-inline constexpr uintptr_t movement_rva=0x8000d0;
+inline constexpr uintptr_t movement_sites[]={0x2300bf,0x2ef152};
+inline constexpr uintptr_t movement_rva=0x8012b0;
 using Movement=int(*)(uintptr_t,float,unsigned char,unsigned char,unsigned char);
 using Terrain=float(*)(uintptr_t,const float*,unsigned char,unsigned char,int);
 using Allies=unsigned char(*)(uintptr_t,uintptr_t,float,unsigned char);
@@ -45,8 +45,8 @@ inline bool is_airborne(uintptr_t actor){
  if(!read(actor,dead)||dead!=0||!read(actor+0x1a28,contact)||contact!=0||
     !read(actor+0x2ae8,vehicle)||vehicle||
     !read(actor+0x2c,position)||!std::all_of(position.begin(),position.end(),[](float v){return std::isfinite(v);})||
-    !read(image_base+0xdf25d8,map)||!map||
-    !read(image_base+0xfbae58,clearance)||!std::isfinite(clearance)||clearance<0||clearance>128)return false;
+    !read(image_base+0xdf35d8,map)||!map||
+    !read(image_base+0xfbbe58,clearance)||!std::isfinite(clearance)||clearance<0||clearance>128)return false;
  const float floor=terrain(map,position.data(),0,0,-1);
  return std::isfinite(floor)&&position[2]-floor>clearance;
 }
@@ -142,8 +142,8 @@ inline bool attach(uintptr_t base=reinterpret_cast<uintptr_t>(GetModuleHandleW(n
  }
  image_base=base;
  original_move=reinterpret_cast<Movement>(base+movement_rva);
- terrain=reinterpret_cast<Terrain>(base+0x583c10);
- allies=reinterpret_cast<Allies>(base+0x7a9780);
+ terrain=reinterpret_cast<Terrain>(base+0x584c20);
+ allies=reinterpret_cast<Allies>(base+0x7aa920);
  for(size_t i=0;i<std::size(movement_sites);++i){
   const auto site=base+movement_sites[i];
   const auto rel=int32_t(reinterpret_cast<intptr_t>(bridge)-static_cast<intptr_t>(site+5));

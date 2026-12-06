@@ -8,16 +8,16 @@ inline void attach(uintptr_t base=reinterpret_cast<uintptr_t>(GetModuleHandleW(n
  if(!ssc_compat::supports(2))return;
  using ssc_planned_native::check;
  // The native account-totals consumer and profile XP update on build 26992189.
- profile_supported=check(base,{0x6314f4,37,0x729509ac7b529b8cULL})&&check(base,{0x2b02bc,47,0xca5e5c9f07092aafULL});
+ profile_supported=check(base,{0x632514,37,0xb10af89de6e3af2dULL})&&check(base,{0x2b122c,47,0xea39dda8fdd88a4fULL});
  // The native XP bar uses cumulative round XP. Cash is the replicated gross earned counter.
- xp_supported=check(base,{0x40e25f,70,0x99c904caa55bff49ULL});
- cash_supported=check(base,{0x26cd44,27,0xa357564c71b10d31ULL})&&check(base,{0x8a0023,6,0x197d729cc78433dbULL});
+ xp_supported=check(base,{0x40f1ff,70,0xd50d97ac74728345ULL});
+ cash_supported=check(base,{0x26dcb4,27,0xa7855a0b2d9f405aULL})&&check(base,{0x8a1213,6,0x197d729cc78433dbULL});
 }
 inline int player_id(uintptr_t base){
  uintptr_t loaded=0;
  int id=0;
- const auto offset=ssc_compat::resolve(0xe0bba8);
- return offset&&ssc_names::read(base+ssc_compat::resolve(0xe0c1f8),loaded)&&loaded&&
+ const auto offset=ssc_compat::resolve(0xe0cba8);
+ return offset&&ssc_names::read(base+ssc_compat::resolve(0xe0d1f8),loaded)&&loaded&&
         ssc_names::read(base+offset,id)&&id>0?id:0;
 }
 struct Historical {uint64_t xp=0,kills=0;};
@@ -26,9 +26,9 @@ template<class Read> bool history(uintptr_t base,Read read,Historical& out){
  int phase=0,kills=-1;
  uintptr_t loaded=0;
  double xp=-1;
- if(!read(base+ssc_compat::resolve(0xfba8cc),phase)||phase!=1||
-    !read(base+0xe0c1f8,loaded)||!loaded||!read(base+0xe0c418,xp)||
-    !std::isfinite(xp)||xp<0||xp>10000000000.||!read(base+0xe0c524,kills)||kills<0||kills>1000000000)return false;
+ if(!read(base+ssc_compat::resolve(0xfbb8cc),phase)||phase!=1||
+    !read(base+0xe0d1f8,loaded)||!loaded||!read(base+0xe0d418,xp)||
+    !std::isfinite(xp)||xp<0||xp>10000000000.||!read(base+0xe0d524,kills)||kills<0||kills>1000000000)return false;
  out={uint64_t(xp),uint64_t(kills)};
  return true;
 }
