@@ -208,6 +208,8 @@ void save() {
     out<<"freecam_speed="<<int(ssc_freecam::state.speed)<<"\n";
     out<<"freecam_draw_distance="<<ssc_freecam::draw_distance<<"\n";
     out<<"hide_crosshair="<<ssc_creator::hide_crosshair.load()<<"\n";
+    out<<"better_spectating="<<int(ssc_cup_observer::better_spectating)<<"\n";
+    out<<"cup_hide_spectating_label="<<int(ssc_cup_observer::ssc_cup_hide_banner)<<"\n";
     out<<"draft_advisor="<<ssc_advisor::enabled<<"\n";
     out<<"draft_advisor_api="<<ssc_advisor::use_api<<"\n";
     out<<"postgame_online_analysis="<<ssc_review_online::requested<<"\n";
@@ -300,6 +302,8 @@ void load_settings() {
         else if(key=="freecam_speed")ssc_freecam::state.speed=float(std::clamp(number,30,600));
         else if(key=="freecam_draw_distance")ssc_freecam::draw_distance=(number==1000||number==2000||number==4000||number==8000)?number:0;
         else if(key=="hide_crosshair")ssc_creator::hide_crosshair=number!=0;
+        else if(key=="better_spectating")ssc_cup_observer::better_spectating=number!=0;
+        else if(key=="cup_hide_spectating_label")ssc_cup_observer::ssc_cup_hide_banner=number!=0;
         else if(key=="draft_advisor")ssc_advisor::enabled=false;
         else if(key=="draft_advisor_api")ssc_advisor::use_api=false;
         else if(key=="draft_training_upload")ssc_training::enabled=number!=0;
@@ -673,6 +677,14 @@ void activate(int id) {
     else if(id==520){show_manager(19);}
     else if(id==521){if(!ssc_auth::service().busy()){private_editing=true;edit_cursor.begin(private_code.size());ssc_auth_privacy::secrets_used=true;dirty=true;}}
     else if(id==522){ssc_auth::service().request(private_code);dirty=true;}
+    else if(id==2530){ssc_cup_observer::toggle_sharing();dirty=true;}
+    else if(id==2534){ssc_cup_observer::better_spectating=!ssc_cup_observer::better_spectating;save();}
+    else if(id==2535){show_manager(44);}
+    else if(id==2536){ssc_cup_observer::verify_commentator();dirty=true;}
+    else if(id==2537){ssc_cup_observer::toggle_commentator();dirty=true;}
+    else if(id==2531){ssc_cup_observer::toggle_override();dirty=true;}
+    else if(id==2532&&ssc_cup_observer::tint_supported){ssc_cup_observer::low_hp_tint=!ssc_cup_observer::low_hp_tint;dirty=true;}
+    else if(id==2533&&ssc_cup_observer::spectator_labels_supported){ssc_cup_observer::ssc_cup_hide_banner=!ssc_cup_observer::ssc_cup_hide_banner;save();}
     else if(id==510){show_manager(18);}
     else if(id>=530&&id<536){const unsigned colors[]={0xffffff,0x55ccff,0xff66cc,0x66ee99,0xffbc41,0xff6655};ssc_names::bot_rgb=colors[id-530];ssc_names::bot_alpha=255;color_editing=false;bot_color_error=false;save();}
     else if(id==536){if(!color_editing){color_buffer=ssc_names::bot_color_hex();color_editing=true;bot_color_error=false;edit_cursor.begin(color_buffer.size());dirty=true;}}
@@ -1489,7 +1501,7 @@ void paint_manager_navigation(bool show_private_module){
     tab(10,L"MODULES",settings_page==-1||(settings_page>=3&&settings_page<=6));
     tab(11,L"INTERFACE",settings_page==1);
     tab(997,L"MATCH SUMMARY",settings_page==28);
-    tab(13,L"MISC",settings_page==9);
+    tab(13,L"MISC",settings_page==9||settings_page==44);
     tab(12,L"ABOUT",settings_page==2);
     tab(14,L"WEAPON LAB",settings_page==11);
     tab(15,L"RECORDING",settings_page==12);
@@ -1697,6 +1709,8 @@ void paint_panel() {
             editbox(521,266,222,820,42,ssc_chat::widen(private_code),private_editing);
             button(522,266,282,200,40,L"ACTIVATE",false,!ssc_auth::service().busy()&&!private_code.empty());
             text(266,356,ssc_auth::license::label(ssc_auth::service().state()),cyan,false,15);
+            if(ssc_auth::license::label(ssc_auth::service().state())==std::wstring_view(L"Server unavailable - try again later"))
+                text(266,389,L"Try syncing your system clock, then retry.",muted,false,13);
         } else if(settings_page==18&&ssc_names::private_visible()){
             text(266,111,ssc_chat::widen(private_label).c_str(),ink,true);toggle(511,986,106,ssc_auth::active());
             text(266,555,L"MENU LABEL",muted,false,13);
@@ -1732,7 +1746,7 @@ void paint_panel() {
             text(266,177,L"Rerolls, then spends skill points automatically.",muted,false,15);
             text(266,211,L"Random Stims uses syringes when a mutation is available.",muted,false,15);
             rectangle(266,260,820,65,RGB(16,37,62));text(282,281,L"RANDOM STIMS");toggle(1902,978,274,ssc_challenge::random.stims);
-            
+
             rectangle(266,333,820,65,RGB(16,37,62));text(282,354,L"BLIND DRAFTS");toggle(1903,978,347,ssc_challenge::random.blind);
             text(266,408,ssc_challenge::blind_supported?L"Hide the build until the final round ends.":L"Blind Drafts unavailable: native draw guards changed.",muted,false,14);
             text(266,438,L"Paid rerolls spend cash. Free modes stop at 100 per choice.",muted,false,14);
@@ -1741,7 +1755,7 @@ void paint_panel() {
             text(266,111,L"MOVEMENT CONTROLS",ink,true);toggle(1948,986,106,ssc_challenge::chaos.effects[8]);
             text(266,176,L"Active while Chaos Mode is on.",muted,false,15);
             text(266,250,L"Swaps up/down and left/right while on foot.",ink,false,17);
-            
+
             text(266,350,L"Chat, aiming and driving are unaffected.",muted,false,14);
         } else if(settings_page==38){
             text(266,111,L"CHAOS MODE",ink,true);toggle(1910,986,106,ssc_challenge::chaos.enabled);
@@ -1956,7 +1970,7 @@ void paint_panel() {
             text(266,516,L"Runs locally on your CPU.",muted,false,13);
             if(state.busy){button(1813,266,560,260,40,L"CANCEL DOWNLOAD");if(state.total){auto percent=std::min(uint64_t(100),state.done*100/state.total);text(552,572,(std::to_wstring(percent)+L"%").c_str(),cyan,false,18);}}
             else button(1819,266,560,330,40,L"OPEN VOICE FOLDER",false,!state.models.empty());
-            
+
             text(266,634,ssc_piper::wide(state.message).c_str(),muted,false,12);
         } else if(settings_page==5) {
             text(266,111,L"DISCORD PRESENCE",ink,true);toggle(83,986,106,rpc_requested);
@@ -1975,9 +1989,18 @@ void paint_panel() {
             button(161,266,308,340,48,ssc_update::action_label(),true,ssc_update::available()&&(rpc_preview.phase==1||!presence_supported));
             button(1,630,308,180,48,L"LATER");
         } else if(settings_page==9){
-            text(266,111,L"MISC",ink,true);int first=option_list(7,3);
-            for(int visible=0;visible<3;++visible){int item=first+visible,y=168+visible*150;rectangle(266,y,820,138,RGB(16,37,62));
-             if(item==0){text(282,y+18,L"HUD HOVER FADE");toggle(192,978,y+9,ssc_hud::hover_fade);text(282,y+68,L"Fade HUD elements near your cursor.",muted,false,14);}
+            text(266,111,L"MISC",ink,true);int first=option_list(8,3);
+            for(int visible=0;visible<3;++visible){int item=first+visible-1,y=168+visible*150;rectangle(266,y,820,138,RGB(16,37,62));
+             if(item==-1){
+                text(282,y+18,L"SPECTATING");
+                button(2535,869,y+9,195,36,L"SETTINGS");
+                text(282,y+64,L"Better Spectating",ink,false,15);
+                toggle(2534,494,y+50,ssc_cup_observer::better_spectating);
+                text(673,y+64,L"Share my HUD data",ink,false,15);
+                toggle(2530,978,y+50,ssc_cup_observer::share_requested);
+                text(282,y+111,ssc_cup_observer::status,muted,false,12);
+             }
+             else if(item==0){text(282,y+18,L"HUD HOVER FADE");toggle(192,978,y+9,ssc_hud::hover_fade);text(282,y+68,L"Fade HUD elements near your cursor.",muted,false,14);}
              else if(item==1){text(282,y+18,L"READY SKILL PULSE");toggle(193,978,y+9,ssc_cooldown::settings.enabled);text(282,y+58,L"Restore the health / skill HUD when a cooldown ends.",muted,false,14);button(197,282,y+88,210,38,L"1 SECOND",ssc_cooldown::settings.duration_ms==1000);button(198,508,y+88,210,38,L"1.5 SECONDS",ssc_cooldown::settings.duration_ms==1500);button(199,734,y+88,210,38,L"2.5 SECONDS",ssc_cooldown::settings.duration_ms==2500);}
              else if(item==2){text(282,y+18,L"GERI CHALLENGE");toggle(570,978,y+9,ssc_geri::enabled.load());text(282,y+68,ssc_geri::attached?L"Hide the skill draft and syringe selection panel.":L"Unavailable for this game build.",muted,false,14);text(282,y+102,L"UI only; challenge rules are not enforced.",muted,false,12);}
              else if(item==3){text(282,y+18,L"HIDE CROSSHAIR");toggle(586,978,y+9,ssc_creator::hide_crosshair.load());text(282,y+68,L"Hide your crosshair for captures.",muted,false,14);}
@@ -1985,6 +2008,35 @@ void paint_panel() {
              else if(item==6){text(282,y+18,L"CUSTOM LOADING TIPS");toggle(1950,978,y+9,ssc_loading_tips::enabled.load());text(282,y+60,L"Add community loading tips.",muted,false,14);}
              else if(item==5){text(282,y+18,L"CAPTURE UPLOADS");text(282,y+58,L"Capture uploads stay held after anonymity until resumed.",muted,false,14);button(3402,282,y+88,320,36,L"RESUME HELD UPLOADS",false,!ssc_privacy::blocked()&&ssc_privacy::uploads_held.load());}
             }
+        } else if(settings_page==44){
+            text(266,111,L"SPECTATING",ink,true);
+            button(13,866,106,220,38,L"< MISC");
+            text(282,174,L"Better Spectating",ink,false,16);
+            toggle(2534,978,162,ssc_cup_observer::better_spectating);
+            text(282,211,L"Use the game HUD data available for the followed player.",muted,false,13);
+            text(282,265,L"Share my HUD data",ink,false,16);
+            toggle(2530,978,253,ssc_cup_observer::share_requested);
+            text(282,302,L"Share your match alias and HUD with an authorized commentator during a rehearsal.",muted,false,13);
+            if(ssc_cup_observer::tint_supported){
+                text(282,356,L"Low-health tint",ink,false,15);
+                toggle(2532,456,344,ssc_cup_observer::low_hp_tint);
+            }
+            if(ssc_cup_observer::spectator_labels_supported){
+                text(669,356,L"Spectating label",ink,false,15);
+                toggle(2533,978,344,!ssc_cup_observer::ssc_cup_hide_banner);
+            }
+#ifndef SSC_CUP_PARTICIPANT_ONLY
+            text(282,440,L"SUPER SPECTATOR",ink,true,18);
+            if(ssc_cup_observer::access_active())toggle(2537,978,425,ssc_cup_observer::commentator_enabled);
+            else button(2537,978,425,94,36,L"LOCKED",false,false);
+            button(2536,282,482,268,38,L"VERIFY PRIVATE ACCESS",false,
+                   ssc_cup_observer::access_state!=ssc_cup_observer::AccessState::verifying);
+            text(574,493,ssc_cup_observer::access_label(),muted,false,13);
+            if(ssc_cup_observer::current.allow_rehearsal) {
+                text(282,572,L"Allow non-Cup test lobby",ink,false,15);
+                toggle(2531,978,558,ssc_cup_observer::test_override);
+            }
+#endif
         } else if(settings_page==30){
             text(266,111,L"FLASHBANG",ink,true);
             text(282,204,L"FLASH REPLACEMENT",ink,false,18);toggle(1200,978,190,ssc_dark_flash::enabled.load());
@@ -1998,7 +2050,7 @@ void paint_panel() {
             text(266,111,L"MATCH SUMMARY",ink,true);
             text(282,204,recording_requested?L"RECORDING ON":L"RECORDING OFF",recording_requested?cyan:muted);button(15,710,190,330,44,L"RECORDING SETTINGS");
             text(282,258,L"Enable Recording before the match starts.",muted,false,15);
-            
+
             button(1003,282,338,330,44,L"OPEN POST-GAME REPORT",false,presence_supported&&rpc_preview.phase==1&&!ssc_postgame::busy.load());
             button(1113,630,338,330,44,L"LAST SAVED MATCH",false,presence_supported&&rpc_preview.phase==1&&!ssc_review_history::busy.load());
             text(282,412,L"USE GAME API",ink,false,16);toggle(1125,978,402,ssc_review_online::requested);
@@ -2013,9 +2065,9 @@ void paint_panel() {
             text(282,204,L"CAMERA-RELATIVE CONTROLS");toggle(981,978,195,ssc_vehicle::enabled.load());
             text(282,272,L"Experimental: singleplayer only.",muted);
             text(282,330,L"Steer relative to the camera. Driver only.",muted,false,15);
-            
-            
-            
+
+
+
             if(!ssc_vehicle::attached)text(282,526,L"Unavailable on this game version",muted,false,14);
         } else if(settings_page==25){
             text(266,111,L"FREECAM PHOTO",ink,true);button(585,850,106,236,38,L"< FREECAM");
@@ -2099,7 +2151,7 @@ void paint_panel() {
             button(233,904,190,182,38,L"INFO",ssc_lab::tab==3);
             if(ssc_lab::tab==3){
                 text(282,265,L"Select a weapon for Player A and Player B.",ink,false,15);
-                
+
                 text(282,356,L"PLAY DUEL runs shots and reloads until someone wins.",ink,false,14);
                 text(282,396,L"Target Setup sets both players' starting health and shield.",muted,false,13);
                 text(282,447,L"MISS adds a chance for each projectile to miss.",ink,false,14);

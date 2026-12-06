@@ -1,4 +1,5 @@
 #pragma once
+#include "cup_observer_hud_gate.h"
 #include "challenge_modes.h"
 #include "compatibility.h"
 #include "cooldown_pulse.h"
@@ -67,10 +68,16 @@ inline Hook hooks[]={
  {0x42cdaa,0x3bc920,5,0},
  {0x3bc410,0x40e140,6,0,true},
  {0x3bc3d1,0x41d620,7,0},
+ {0x3bc3d9,0x3f62b0,-1,0,false,false,false,0,0,false,true},
+ {0x85058a,0x487b30,-7,128,false,false,false,0,0,false,true},
+ {0x850754,0x487b30,-7,128,false,false,false,0,0,false,true},
+ {0x3bc3c4,0x40bbc0,-8,0,false,false,false,0,0,false,true},
+ {0x3bd41c,0x23d690,-1,24,false,false,false,0,0,false,true},
  {0x3bc39f,0x3ee0b0,8,0},{0x3bc3b5,0x4112a0,8,0,false,false,true},
  // These draws are called from the map routine but are not part of the map.
  {0x42cd4c,0x419b00,-1,0},{0x42cd88,0x41b9a0,-1,0},
  {0x42cd9a,0x3ed520,-1,0},{0x42cdbf,0x41cbe0,-1,0},
+ {0x3bc09d,0x4204c0,-1,0,false,false,false,0,0,false,true},
  // Timer icon and its three text branches inside the round/player renderer.
  {0x3bf408,0x487b30,4,128},{0x3bf631,0x4829e0,4,80},
  {0x3bf6dc,0x4829e0,4,80},{0x3bf772,0x4829e0,4,80},
@@ -117,13 +124,17 @@ inline thread_local const float* map_projection=nullptr;
 inline thread_local float skill_pulse=0;
 inline thread_local int skill_icon=-1;
 inline constexpr std::array<uintptr_t,3> concealed_build{{0,0,0}};
-struct Scope {unsigned stack_bytes;unsigned alpha_offset;float alpha;unsigned zero_registers;uintptr_t replacement_vector;bool skills_root;bool active;bool root;const float* previous;GLfloat projection[16];int previous_item;bool capture;};
+struct Scope {unsigned stack_bytes;unsigned alpha_offset;float alpha;unsigned zero_registers;uintptr_t replacement_vector;std::array<float,3> rgb;unsigned tint_badge;bool skills_root;bool active;bool root;const float* previous;GLfloat projection[16];int previous_item;bool capture;bool cup_masked;GLboolean cup_color[4];};
 static_assert(sizeof(Scope)<=0xa0);
-static_assert(offsetof(Scope,alpha_offset)==4&&offsetof(Scope,alpha)==8&&offsetof(Scope,zero_registers)==12&&offsetof(Scope,replacement_vector)==16);
+static_assert(offsetof(Scope,alpha_offset)==4&&offsetof(Scope,alpha)==8&&offsetof(Scope,zero_registers)==12&&offsetof(Scope,replacement_vector)==16&&
+              offsetof(Scope,rgb)==24&&offsetof(Scope,tint_badge)==36);
 inline void begin(Scope& scope,const Hook& hook){
  scope={};scope.stack_bytes=hook.stack_bytes;scope.previous=map_projection;scope.previous_item=active_item;scope.skills_root=hook.skills_root;
  if(scope.skills_root){skill_pulse=0;skill_icon=-1;}
  if(hook.fade||hook.item<=-3)return;
+ if(hook.item==8&&ssc_cup_observer::mask_local_hud&&ssc_cup_observer::mask_local_hud(hook.item)){
+  glGetBooleanv(GL_COLOR_WRITEMASK,scope.cup_color);glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);scope.cup_masked=true;
+ }
  active_item=hook.item;
  if(editing&&capture_frame&&available(hook.item))last_drawn[hook.item]=capture_at;
  const bool challenge=ssc_challenge::active();
@@ -145,6 +156,7 @@ inline void begin(Scope& scope,const Hook& hook){
  glMatrixMode(mode);
 }
 inline void end(Scope& scope){
+ if(scope.cup_masked) glColorMask(scope.cup_color[0],scope.cup_color[1],scope.cup_color[2],scope.cup_color[3]);
  if(scope.skills_root){skill_pulse=0;skill_icon=-1;}
  if(scope.active){GLint mode;glGetIntegerv(GL_MATRIX_MODE,&mode);glMatrixMode(GL_PROJECTION);glLoadMatrixf(scope.projection);glMatrixMode(mode);}
  if(scope.capture)stop_capture();
@@ -203,6 +215,18 @@ inline void prepare_skill_alpha(Scope& scope,const unsigned char* stack){
     if(icon==skill_icon&&std::isfinite(alpha)&&alpha>=0&&alpha<skill_pulse){scope.alpha_offset=0x28;scope.alpha=skill_pulse;}
     skill_pulse=0;skill_icon=-1;
 }
+inline void __cdecl with_cup_vitals(uintptr_t object){
+ reinterpret_cast<Draw>(game_base+0x3f62b0)(object);
+ if(ssc_cup_observer::draw_native_vitals)ssc_cup_observer::draw_native_vitals(object);
+}
+inline void __cdecl hidden_viewer_hud(uintptr_t){}
+using TeamRoster=uintptr_t(__cdecl*)(uintptr_t,uintptr_t,uintptr_t,float,unsigned char,unsigned char,unsigned char);
+inline uintptr_t __cdecl cup_team_roster(uintptr_t world,uintptr_t result,uintptr_t actor,float alpha,
+                                    unsigned char first,unsigned char second,unsigned char third){
+ if(ssc_cup_observer::team_view_actor)
+  if(const auto followed=ssc_cup_observer::team_view_actor(world))actor=followed;
+ return reinterpret_cast<TeamRoster>(game_base+0x23d690)(world,result,actor,alpha,first,second,third);
+}
 extern "C" void ssc_hud_bridge();
 extern "C" __attribute__((used,noinline)) uintptr_t ssc_hud_before(unsigned index,Scope* scope,const unsigned char* stack,uintptr_t actor=0){
     const auto& hook=hooks[index];begin(*scope,hook);
@@ -217,7 +241,27 @@ extern "C" __attribute__((used,noinline)) uintptr_t ssc_hud_before(unsigned inde
       }
       if(valid){scope->alpha_offset=0;scope->zero_registers|=32;}
     }
+    if(hook.item==-7&&ssc_cup_observer::name_color){
+      auto& rgb=scope->rgb;
+      scope->tint_badge=ssc_cup_observer::name_color(ssc_names::drawing_actor,rgb[0],rgb[1],rgb[2])!=0;
+    }
+    if(hook.item==-8&&ssc_cup_observer::mask_local_hud&&ssc_cup_observer::mask_local_hud(6))
+      return reinterpret_cast<uintptr_t>(hidden_viewer_hud);
     if(hook.item==-3)capture_queued_rectangle(stack);
+    if(hook.call==0x3bdce7&&ssc_cup_observer::team_view_actor&&ssc_cup_observer::team_view_actor(0)){
+      scope->zero_registers|=16;
+      scope->replacement_vector=reinterpret_cast<uintptr_t>(concealed_build.data());
+    }
+    if(hook.call==0x3bd41c&&ssc_cup_observer::team_view_actor)
+      return reinterpret_cast<uintptr_t>(cup_team_roster);
+    if(hook.target==0x41cbe0&&ssc_cup_observer::draw_native_wanted)
+      return reinterpret_cast<uintptr_t>(ssc_cup_observer::draw_native_wanted);
+    if(hook.call==0x3bc09d&&ssc_cup_observer::draw_native_status)
+      return reinterpret_cast<uintptr_t>(ssc_cup_observer::draw_native_status);
+    if(hook.call==0x3bc3d9&&ssc_cup_observer::draw_native_vitals)
+      return reinterpret_cast<uintptr_t>(with_cup_vitals);
+    if((hook.item==6||hook.item==7)&&ssc_cup_observer::mask_local_hud&&ssc_cup_observer::mask_local_hud(hook.item))
+      return reinterpret_cast<uintptr_t>(hidden_viewer_hud);
     if(hook.item==-4)return reinterpret_cast<uintptr_t>(skill_ready_hook);
     // The group fade hook now restores the complete native appearance.
     if(hook.item==3&&diagnostics_draw)return diagnostics_draw;
@@ -229,7 +273,17 @@ inline bool attach(){
  const auto base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
  ssc_challenge::blind_supported=ssc_blind_render::validate(base,[](uintptr_t p,auto& value){return ssc_names::read(p,value);});
  std::vector<unsigned> selected;
- for(unsigned i=0;i<std::size(hooks);++i){auto& hook=hooks[i];if(hook.exact&&!ssc_challenge::blind_supported)continue;if(!hook.exact){hook.call=ssc_compat::resolve(uint32_t(hook.call));hook.target=ssc_compat::resolve(uint32_t(hook.target));}selected.push_back(i);}
+ for(unsigned i=0;i<std::size(hooks);++i){
+   auto& hook=hooks[i];
+   if(hook.call==0x3bc09d){if(!ssc_cup_observer::native_hearts_hook)continue;}
+   else if(hook.call==0x3bc3d9){if(!ssc_cup_observer::native_vitals_supported)continue;}
+   else if(hook.call==0x3bd41c){if(!ssc_cup_observer::native_team_supported)continue;}
+   else if(hook.item==-7||hook.item==-8){if(!ssc_cup_observer::native_presentation_supported)continue;}
+   else if(hook.exact&&!ssc_challenge::blind_supported&&
+           !(hook.call==0x3bdce7&&ssc_cup_observer::native_team_supported))continue;
+   if(!hook.exact){hook.call=ssc_compat::resolve(uint32_t(hook.call));hook.target=ssc_compat::resolve(uint32_t(hook.target));}
+   selected.push_back(i);
+ }
  for(auto i:selected){const auto& hook=hooks[i];auto p=reinterpret_cast<const unsigned char*>(base+hook.call);int32_t relative;std::memcpy(&relative,p+1,4);if(p[0]!=0xe8||base+hook.call+5+relative!=base+hook.target)return false;}
  static_assert(std::size(hooks)*32<=4096,"HUD bridge capacity");unsigned char* bridge=nullptr;
  for(uintptr_t d=0x10000;d<0x60000000&&!bridge;d+=0x10000)bridge=static_cast<unsigned char*>(VirtualAlloc(reinterpret_cast<void*>((base+d)&~uintptr_t(0xffff)),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));

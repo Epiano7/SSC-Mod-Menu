@@ -65,6 +65,15 @@ ssc_hud_bridge:
  jz 7f
  movl $807, 0x30(%rsp)
 7:
+ cmpl $0, 0x1a4(%rsp)
+ je 8f
+ movl 0x198(%rsp), %eax
+ movl %eax, 0x50(%rsp)
+ movl 0x19c(%rsp), %eax
+ movl %eax, 0x58(%rsp)
+ movl 0x1a0(%rsp), %eax
+ movl %eax, 0x60(%rsp)
+8:
  movq 0xf8(%rsp), %rax
  pushq %rax
  popfq

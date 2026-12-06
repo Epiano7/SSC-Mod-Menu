@@ -8,6 +8,8 @@
 #include <atomic>
 #include <array>
 #include <string>
+#include "cup_observer_hud_gate.h"
+
 namespace ssc_names {
 using Predicate=unsigned char(__cdecl*)(void*,int,void*);
 using Overhead=void(__cdecl*)(uintptr_t,float,unsigned char,uintptr_t,unsigned char,unsigned char);
@@ -70,6 +72,7 @@ inline thread_local bool drawing_local_widget=false;
 using Widget=void(__cdecl*)(uintptr_t,float,void*,void*,char,float,float,float,float,void*,float,void*,void*);
 inline Widget native_widget=nullptr;
 extern "C" void ssc_score_bridge();
+extern "C" void ssc_score_styled_bridge();
 inline bool read_bytes(uintptr_t address,void* result,size_t size){
     if(!address||!size||size>UINTPTR_MAX-address)return false;
     // Validate each memory region once, not each character. Do not cache
@@ -526,7 +529,9 @@ inline void __cdecl overhead(uintptr_t actor,float alpha,unsigned char p3,uintpt
     struct Scope{uintptr_t previous;Scope(uintptr_t p):previous(drawing_actor){drawing_actor=p;}~Scope(){drawing_actor=previous;}} scope(actor);
     native_overhead(actor,alpha,p3,p4,p5,p6);
 }
-inline float __cdecl draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase){
+inline float __cdecl overhead_name(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase,bool native_styled){
+ // Native Acid Pass styles are already resolved by the game for this draw.
+ if(!native_styled&&ssc_cup_observer::name_color)ssc_cup_observer::name_color(drawing_actor,r,g,b);
  if(!appearance_enabled())return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
     auto identity=identify(drawing_actor);ColorScope scope(identity.local);
     shared_actor_tint(scope,identity,r,g,b,phase);
@@ -534,15 +539,32 @@ inline float __cdecl draw(void* renderer,float x,float y,void* name,float size,f
     if(local_cosmetics()&&identity.local){++cosmetic_draws;if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
     return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
 }
-extern "C" float __cdecl ssc_score_draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase,uintptr_t row){
+inline float __cdecl draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase){
+ return overhead_name(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase,false);
+}
+inline float __cdecl draw_styled(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase){
+ return overhead_name(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase,true);
+}
+extern "C" float __cdecl ssc_score_draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase,uintptr_t row,int native_styled){
  const bool color_active=appearance_enabled();
     int slot=-1;uintptr_t world=0,first=0,last=0;
     Identity identity;
-    if(read(row+0x2c,slot)&&slot>=0&&read(image_base+ssc_compat::resolve(0xdf25d0),world)&&read(world+0xa660,first)&&read(world+0xa668,last)&&last>=first&&size_t(slot)<(last-first)/0x34c0)identity=identify(first+size_t(slot)*0x34c0);
-        ColorScope scope(identity.local);
-    if(color_active)shared_actor_tint(scope,identity,r,g,b,phase);
-    if(color_active&&identity.bot&&render_private_active())bot_tint(r,g,b,alpha,phase);
-    if(color_active&&local_cosmetics()&&identity.local){++cosmetic_draws;if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
+    uintptr_t row_actor=0;
+    if(read(row+0x2c,slot)&&slot>=0&&read(image_base+ssc_compat::resolve(0xdf25d0),world)&&read(world+0xa660,first)&&read(world+0xa668,last)&&last>=first&&size_t(slot)<(last-first)/0x34c0){row_actor=first+size_t(slot)*0x34c0;identity=identify(row_actor);}
+    float perspective_r=r,perspective_g=g,perspective_b=b;
+    const int perspective=ssc_cup_observer::name_color?
+        ssc_cup_observer::name_color(row_actor,perspective_r,perspective_g,perspective_b):0;
+    if(perspective&&!native_styled) {
+        // Keep the game's negative phase sentinel for flat text.
+        r=perspective_r;g=perspective_g;b=perspective_b;
+    }
+    ColorScope scope(identity.local&&!perspective);
+    if(color_active&&perspective==1){
+      ssc_shared::Style style;
+      if(!identity.account.empty()&&frame_shared(identity.account,style))shared_tint(scope,style,r,g,b,phase);
+    }else if(color_active&&!perspective)shared_actor_tint(scope,identity,r,g,b,phase);
+    if(!perspective&&color_active&&identity.bot&&render_private_active())bot_tint(r,g,b,alpha,phase);
+    if(!perspective&&color_active&&local_cosmetics()&&identity.local){++cosmetic_draws;if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
     const float drawn_width=native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
     if(score_observer&&identity.actor&&alpha>0&&std::isfinite(drawn_width)&&drawn_width>0){const float left=x-(align==1?drawn_width*.5f:align==2?drawn_width:0);score_observer(identity.actor,left,y,size,drawn_width);}
     return drawn_width;
@@ -572,13 +594,28 @@ inline float canonical_account_draw(void* renderer,float x,float y,void* name,fl
 }
 extern "C" void ssc_vehicle_name_bridge();
 extern "C" float ssc_vehicle_name_draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase,uintptr_t vehicle){
- if(!appearance_enabled())return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
+ const bool color_active=appearance_enabled();
+ if(!color_active&&!ssc_cup_observer::name_color)
+    return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
+
  uintptr_t occupants=0,actor=0;
  if(read(vehicle+0x368,occupants)&&occupants)read(occupants+0x60,actor);
- const auto identity=identify(actor,true);ColorScope scope(identity.local);
- shared_actor_tint(scope,identity,r,g,b,phase);
- if(identity.bot&&render_private_active())bot_tint(r,g,b,alpha,phase);
- if(identity.local&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
+ float perspective_r=r,perspective_g=g,perspective_b=b;
+ const int perspective=ssc_cup_observer::name_color?
+    ssc_cup_observer::name_color(actor,perspective_r,perspective_g,perspective_b):0;
+ // The vehicle renderer passes -1 for flat color and a native phase for styled names.
+ if(perspective&&phase==-1.f){r=perspective_r;g=perspective_g;b=perspective_b;}
+ if(!color_active)return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
+
+ const auto identity=identify(actor,true);ColorScope scope(identity.local&&!perspective);
+ if(perspective==1){
+    ssc_shared::Style style;
+    if(!identity.account.empty()&&frame_shared(identity.account,style))shared_tint(scope,style,r,g,b,phase);
+ }else if(!perspective){
+    shared_actor_tint(scope,identity,r,g,b,phase);
+    if(identity.bot&&render_private_active())bot_tint(r,g,b,alpha,phase);
+    if(identity.local&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
+ }
  return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
 }
 // Chat labels are formatted (for example "Name:"). R13 still points to
@@ -856,9 +893,9 @@ inline bool attach(){
         {0x9b5be7,0x3ad990,reinterpret_cast<uintptr_t>(event_predicate)},
         {0x60cc71,0x9a2db0,reinterpret_cast<uintptr_t>(local_widget)},
         {0x9a5249,0x4829e0,reinterpret_cast<uintptr_t>(widget_draw)},
-        {0x8501e8,0x4829e0,reinterpret_cast<uintptr_t>(draw)},
+        {0x8501e8,0x4829e0,reinterpret_cast<uintptr_t>(draw_styled)},
         {0x850274,0x4829e0,reinterpret_cast<uintptr_t>(draw)},
-        {0x43959e,0x4829e0,reinterpret_cast<uintptr_t>(ssc_score_bridge)},
+        {0x43959e,0x4829e0,reinterpret_cast<uintptr_t>(ssc_score_styled_bridge)},
         {0x439623,0x4829e0,reinterpret_cast<uintptr_t>(ssc_score_bridge)}};
     for(auto& site:sites){if(site.exact)continue;site.call=ssc_compat::resolve(uint32_t(site.call));site.target=ssc_compat::resolve(uint32_t(site.target));}
     for(auto site:sites){auto p=reinterpret_cast<unsigned char*>(image_base+site.call);int32_t relative;std::memcpy(&relative,p+1,4);if(p[0]!=0xe8||image_base+site.call+5+relative!=image_base+site.target)return false;}

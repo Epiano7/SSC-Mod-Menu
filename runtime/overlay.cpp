@@ -50,6 +50,7 @@
 #include "planned_module_settings.h"
 #include "kos_kill_tracking.h"
 #include "achievement_notice.h"
+#include "cup_observer.h"
 
 namespace {
 bool native_supported=false;
@@ -321,13 +322,34 @@ void render(HDC dc) {
         command_layout.clear();
         dirty=true;
     }
+    const bool cup_hud_allowed=!opened&&!ssc_freecam::state.active&&hud_client.right>=480&&hud_client.bottom>=320;
+    ssc_cup_observer::mask_local_hud=cup_hud_allowed?ssc_cup_observer::replaces_native_hud:nullptr;
+    ssc_cup_observer::draw_native_vitals=cup_hud_allowed&&ssc_hud::attached&&ssc_cup_observer::native_vitals_supported?
+        ssc_cup_observer::draw_followed_vitals:nullptr;
+    ssc_cup_observer::team_view_actor=cup_hud_allowed&&ssc_hud::attached&&ssc_cup_observer::native_team_supported?
+        ssc_cup_observer::followed_for_team_hud:nullptr;
+    ssc_cup_observer::name_color=cup_hud_allowed&&ssc_cup_observer::native_hud::names_supported?
+        ssc_cup_observer::spectator_name_color:nullptr;
+    ssc_cup_observer::draw_native_wanted=cup_hud_allowed&&ssc_cup_observer::native_wanted_hook?
+        ssc_cup_observer::draw_vanilla_wanted:nullptr;
+    ssc_cup_observer::draw_native_status=cup_hud_allowed&&ssc_cup_observer::native_hearts_hook?
+        ssc_cup_observer::draw_vanilla_status:nullptr;
+    const auto previous_spectator_status=ssc_cup_observer::status;
+    const auto previous_spectator_access=ssc_cup_observer::access_label();
+    ssc_cup_observer::tick(now,reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)),state_dir);
+    if(manager&&(settings_page==9||settings_page==44)&&
+       (previous_spectator_status!=ssc_cup_observer::status||previous_spectator_access!=ssc_cup_observer::access_label()))
+        dirty=true;
+    ssc_cup_observer::update_projection_view(cup_hud_allowed);
+    ssc_cup_observer::update_low_hp_tint(cup_hud_allowed);
+    const auto cup_frame=cup_hud_allowed?ssc_cup_observer::sample_frame():ssc_cup_observer::Frame{};
     bool achievement_notice=ssc_achievements::engine.has_notice();
     bool freecam_notice=now<ssc_freecam::notice_until||command_notice;
     const bool blind=ssc_challenge::blind();
     bool advisor_border=!blind&&(ssc_advisor::border_ready()||ssc_advisor::stim_ready());
     if(!advisor_border||opened){ssc_advisor::border.pending=false;ssc_advisor::stim_border.pending=false;}
     if(!achievement_notice&&!flash_picture&&!freecam_notice&&!opened&&visibility==0.f&&ssc_freecam::state.active&&(ssc_freecam::hide_hud||ssc_freecam::hide_all_gui))return;
-    if(window!=game_window||(!opened&&visibility==0.f&&modal_visibility==0.f&&!clock_enabled&&!freecam_notice&&!advisor_border&&!ssc_challenge::active()&&!flash_picture&&!achievement_notice))return;
+    if(window!=game_window||(!opened&&visibility==0.f&&modal_visibility==0.f&&!clock_enabled&&!freecam_notice&&!advisor_border&&!ssc_challenge::active()&&!flash_picture&&!achievement_notice&&!cup_frame))return;
     int width=hud_client.right,height=hud_client.bottom;
     if(width<=0||height<=0)return;
     timing.mark(OverlayPhase::graphics);
@@ -426,6 +448,7 @@ void render(HDC dc) {
         glBegin(GL_QUADS);glTexCoord2f(0,pv0);glVertex2f(popup.x,popup.y);glTexCoord2f(pu,pv0);glVertex2f(popup.x+popup.width,popup.y);glTexCoord2f(pu,pv1);glVertex2f(popup.x+popup.width,popup.y+popup.height);glTexCoord2f(0,pv1);glVertex2f(popup.x,popup.y+popup.height);glEnd();
     }
     }
+    if(cup_frame) ssc_cup_observer::draw(dc,width,height,cup_frame);
     ssc_achievements::draw_notice(width,height,now,flash_picture||native_flash>0);
     if(flash_picture)ssc_flash_image::draw_final(width,height,native_flash);
     glMatrixMode(GL_TEXTURE);glPopMatrix();glMatrixMode(GL_MODELVIEW);glPopMatrix();glMatrixMode(GL_PROJECTION);glPopMatrix();glMatrixMode(mode);
@@ -509,6 +532,12 @@ extern "C" __declspec(dllexport) void WINAPI SscModInitialize() {
     auto started=GetTickCount64();auto supported=ssc_compat::initialize(log);
     log(ssc_privacy::initialize_native(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)))?"Anonymous setting detector validated":"Anonymous setting detector unavailable; privacy defaults protected");
     if(!supported){native_supported=false;log("Unsupported executable; runtime inactive");ssc_update::notify_without_overlay();return;}
+    ssc_cup_observer::initialize_player_hud(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::mission_layout&&ssc_cup_observer::draft_layout?
+        "Spectator player HUD readers validated":"Spectator player HUD readers unavailable: native guards");
+    // Validate the recorder layout before Random Stims patches the shared draft routine.
+    log(ssc_record::build_code_supported(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)))?
+        "Acquired skill recording validated":"Acquired skill recording unavailable: native guards");
     ssc_planned_native::initialize(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
     log(ssc_kos::attach_kill_tracking()?"KOS kill tracking attached":"KOS kill tracking unavailable: native guards");
     log(ssc_achievements::airborne::attach()?"Airborne knife tracking attached":"Airborne knife tracking unavailable: native guards");
@@ -543,6 +572,31 @@ extern "C" __declspec(dllexport) void WINAPI SscModInitialize() {
     if(!ssc_geri::attached){ssc_challenge::attached=false;ssc_challenge::reroll_supported=false;}
     ssc_creator::attached=ssc_creator::attach();log(ssc_creator::attached?"Creator crosshair adapter attached":"Creator crosshair adapter unavailable");
     ssc_hud::diagnostics_draw=ssc_freecam::attached?reinterpret_cast<uintptr_t>(ssc_freecam::debug_draw):0;
+    ssc_cup_observer::native_vitals_supported=ssc_cup_observer::native_hud::attach(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::native_vitals_supported?"Vanilla spectator vitals renderer attached":"Vanilla spectator vitals unavailable: native guards");
+    log(ssc_cup_observer::native_presentation_supported?"Spectator badges and draft guards validated":"Spectator badges and draft unavailable: native guards");
+    log(ssc_cup_observer::native_team_supported?"Vanilla spectator team cards available":"Vanilla spectator team cards unavailable: native guards");
+    ssc_cup_observer::pool_draw_supported=ssc_cup_observer::attach_pool_draw(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::pool_draw_supported?"Spectator XP pool perspective attached":"Spectator XP pool perspective unavailable: native guards");
+    ssc_cup_observer::map_dot_supported=ssc_cup_observer::attach_map_dot(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::map_dot_supported?"Spectator minimap marker attached":"Spectator minimap marker unavailable: native guards");
+    ssc_cup_observer::tint_supported=ssc_cup_observer::attach_tint(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::tint_supported?"Native spectator low-health tint attached":"Native spectator low-health tint unavailable: native guards");
+    ssc_cup_observer::chem_color_supported=ssc_cup_observer::attach_chem_color(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::chem_color_supported?"Spectator chemical label color attached":"Spectator chemical label color unavailable: native guards");
+    ssc_cup_observer::world_hp_color_supported=ssc_cup_observer::attach_world_hp_color(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::world_hp_color_supported?"Spectator overhead health palette attached":"Spectator overhead health palette unavailable: native guards");
+    ssc_cup_observer::vitals_smoothing_supported=ssc_cup_observer::attach_vitals_smoothing(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::vitals_smoothing_supported?"Spectator health smoothing attached":"Spectator health smoothing unavailable: native guards");
+    ssc_cup_observer::skill_color_supported=ssc_cup_observer::attach_skill_color(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::skill_color_supported?"Spectator skill effect palette attached":"Spectator skill effect palette unavailable: native guards");
+    ssc_cup_observer::spectator_labels_supported=ssc_cup_observer::attach_spectator_labels(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    log(ssc_cup_observer::spectator_labels_supported?"Spectator late draft and banner attached":"Spectator late draft and banner unavailable: native guards");
+    ssc_cup_observer::hearts_draw_supported=ssc_cup_observer::attach_hearts_draw(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
+    ssc_cup_observer::native_hearts_hook=ssc_cup_observer::hearts_draw_supported&&ssc_cup_observer::spectator_labels_supported;
+    ssc_cup_observer::native_wanted_hook=ssc_cup_observer::wanted_layout;
+    log(ssc_cup_observer::ammo_layout&&ssc_cup_observer::native_hearts_hook&&ssc_cup_observer::native_wanted_hook?
+        "Native spectator combat HUD validated":"Spectator combat HUD unavailable: native guards");
     ssc_hud::attached=ssc_hud::attach();ssc_challenge::render_supported=ssc_hud::attached;log(ssc_hud::attached?"HUD draw groups attached":"HUD adapter unavailable");log(ssc_hud::attached&&ssc_challenge::blind_supported?"Blind build draws attached":"Blind build draws unavailable: native guards");
     log(attach_swap()?"Compatibility checks complete; SwapBuffers import attached":"SwapBuffers attachment refused");
 }

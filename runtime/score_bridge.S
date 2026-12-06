@@ -2,10 +2,11 @@
 // Forward all 14 native arguments and pass that row as argument 15. Windows x64
 // unwind information covers the extra frame; nonvolatile registers are untouched.
 .text
-.globl ssc_score_bridge
-.def ssc_score_bridge; .scl 2; .type 32; .endef
-.seh_proc ssc_score_bridge
-ssc_score_bridge:
+.macro cup_score_bridge name, styled
+.globl \name
+.def \name; .scl 2; .type 32; .endef
+.seh_proc \name
+\name:
     subq $0x88, %rsp
     .seh_stackalloc 0x88
     .seh_endprologue
@@ -30,10 +31,15 @@ ssc_score_bridge:
     movq 0xf8(%rsp), %rax
     movq %rax, 0x68(%rsp)
     movq %rdi, 0x70(%rsp)
+    movl $\styled, 0x78(%rsp)
     call ssc_score_draw
     addq $0x88, %rsp
     ret
 .seh_endproc
+
+.endm
+cup_score_bridge ssc_score_bridge, 0
+cup_score_bridge ssc_score_styled_bridge, 1
 
 // Verified chat sender in R13 and actor-attached name owner in R15.
 .text
