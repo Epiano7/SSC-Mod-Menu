@@ -25,9 +25,9 @@ inline uint64_t hash(const unsigned char* bytes,size_t count){uint64_t h=1469598
 inline bool matches(const unsigned char* base,size_t size){
  // Build 26816945 adds a world-pass flag in R9B. Keep the guard on both
  // the draw function and its caller, which sets that flag before dispatch.
- if(size<0x84fd98||hash(base+0x84c0c0,15576)!=0xb5b9468a689d2d50ULL||hash(base+0x3bbb20,128)!=0xdf2161d66ba59308ULL)return false;
+ if(size<0x84fe58||hash(base+0x84c180,15576)!=0x63d76db12443ce2cULL||hash(base+0x3bbb20,128)!=0x333719e47f6510adULL)return false;
  int32_t relative=0;std::memcpy(&relative,base+0x3bbb7a,4);
- return base[0x3bbb79]==0xe8&&int64_t(0x3bbb7e)+relative==0x84c0c0;
+ return base[0x3bbb79]==0xe8&&int64_t(0x3bbb7e)+relative==0x84c180;
 }
 inline bool attach(){
  auto base=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
@@ -43,7 +43,7 @@ inline bool attach(){
  if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}
  FlushInstructionCache(GetCurrentProcess(),bridge,14);auto site=base+0x3bbb79;
  if(!VirtualProtect(site,5,PAGE_EXECUTE_READWRITE,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}
- original=reinterpret_cast<AimDraw>(base+0x84c0c0);
+ original=reinterpret_cast<AimDraw>(base+0x84c180);
  auto displacement=int32_t(bridge-(site+5));std::memcpy(site+1,&displacement,4);
  FlushInstructionCache(GetCurrentProcess(),site,5);DWORD ignored=0;VirtualProtect(site,5,old,&ignored);return true;
 }

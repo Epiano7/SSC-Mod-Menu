@@ -8,9 +8,9 @@ namespace ssc_kos {
 // resolving a credited local killer and ruling out self-kills and clones.
 // It is called from both the replicated death and game simulation paths.
 inline constexpr ssc_planned_native::Guard kill_guards[]={
- {0x31bef0,4350,0x5c53f0849e73f8a7ULL},
+ {0x31bef0,4350,0xaacd62142010e402ULL},
  {0x22e236,61,0xfba93fbddbf10f84ULL},
- {0x8d7247,164,0x945086c641604c4fULL},
+ {0x8d7307,164,0x81c7b73f89c0d3ebULL},
  {0x1db5f0,64,0xcd1f6e6110b6b1d3ULL}
 };
 inline constexpr uintptr_t kill_cue_site=0x31c011;

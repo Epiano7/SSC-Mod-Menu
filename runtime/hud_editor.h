@@ -69,8 +69,8 @@ inline Hook hooks[]={
  {0x3bd6b0,0x40f3e0,6,0,true},
  {0x3bd671,0x41e930,7,0},
  {0x3bd679,0x3f7550,-1,0,false,false,false,0,0,false,true},
- {0x851cda,0x488eb0,-7,128,false,false,false,0,0,false,true},
- {0x851ea3,0x488eb0,-7,128,false,false,false,0,0,false,true},
+ {0x851d9a,0x488eb0,-7,128,false,false,false,0,0,false,true},
+ {0x851f63,0x488eb0,-7,128,false,false,false,0,0,false,true},
  {0x3bd664,0x40ce60,-8,0,false,false,false,0,0,false,true},
  {0x3be6bc,0x23e700,-1,24,false,false,false,0,0,false,true},
  {0x3bd63f,0x3ef350,8,0},{0x3bd655,0x412540,8,0,false,false,true},
@@ -105,7 +105,7 @@ inline Hook hooks[]={
  // Screen-wide progress strips share the currency function, but are not counters.
  {0x40f886,0x488eb0,-1,128},{0x40f9b3,0x488eb0,-1,128},{0x40fae4,0x489660,-1,120},
  // Local skill readiness and only its icon draw (not health/background).
- {0x412deb,0x96cfb0,-4,0},{0x413557,0x48a600,-5,80,false,false,false,0x28},
+ {0x412deb,0x96d1a0,-4,0},{0x413557,0x48a600,-5,80,false,false,false,0x28},
  // Build-list presentation only: preserve native side effects and layout returns.
  {0x3bef87,0x409c40,-6,128,false,false,false,0,24,true,true},
  {0x3dc3f9,0x409c40,-6,128,false,false,false,0,24,false,true},
@@ -196,7 +196,7 @@ inline float __cdecl fade_hook(uintptr_t object,float alpha,float x,float y,floa
 using Ready=bool(__cdecl*)(uintptr_t,uintptr_t);
 template<class T> inline T native_field(uintptr_t object,size_t offset){T v;std::memcpy(&v,reinterpret_cast<const void*>(object+offset),sizeof(v));return v;}
 inline bool __cdecl skill_ready_hook(uintptr_t skill,uintptr_t actor){
-    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96cfb0))(skill,actor);
+    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96d1a0))(skill,actor);
     skill_pulse=0;skill_icon=-1;
     if(!ssc_cooldown::settings.enabled){ssc_cooldown::tracker.clear();return ready;}
     // Arguments are native-owned records at a fingerprint-validated HUD call site.

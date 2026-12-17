@@ -9,7 +9,7 @@ namespace ssc_achievements::airborne {
 inline constexpr ssc_planned_native::Guard guards[]={
  {0x230160,62,0x4ab84134471b82e3ULL},
  {0x2ef2e3,60,0xe75dfd3aa1a2902aULL},
- {0x801890,8776,0x52b6cbc2dec2c8f5ULL},
+ {0x801890,8776,0xbce5f39bd7d1bb16ULL},
  {0x7be759,179,0xaac6030c1020642aULL},
  {0x7aaef0,317,0x117c64ba0c70f50eULL},
  {0x584fa0,566,0x7a2cf13ffe075780ULL}

@@ -38,7 +38,7 @@ inline void sample_weapon(uintptr_t record,Values& values){
 }
 
 // Fingerprint both producers/consumers of world+6aa0 and the native send route.
-inline constexpr uint32_t native_dependencies[][3]={{0x896640,0x2b0330,0},{0x2ec420,0x2252f0,0},{0x8374b0,0x808d73,0},{0x22dea0,0x89ff30,0}};
+inline constexpr uint32_t native_dependencies[][3]={{0x896700,0x2b0330,0},{0x2ec420,0x2252f0,0},{0x837570,0x808d6b,0},{0x22dea0,0x89fff0,0}};
 inline bool supported(){return ssc_compat::supports(32)&&ssc_compat::supports(4)&&ssc_compat::supports(8);}
 // HUD survival timer (mode 6): 3b9d69 uses ceil(world+3bc) while positive,
 // then switches to -world+3cc for overtime. The gameplay countdown at +3bc
@@ -46,7 +46,7 @@ inline bool supported(){return ssc_compat::supports(32)&&ssc_compat::supports(4)
 // Guard the HUD selector/formatter as well as the nominal-duration helper.
 inline bool recording_clock_supported(uintptr_t base){
  static uintptr_t checked=0;static bool valid=false;if(checked==base)return valid;checked=base;valid=false;
- struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x2444b0,335,0xbe927892becd16acULL},{0x233018,36,0x43866648d7308347ULL},{0x3bdea4,91,0xdee402aae0840abbULL},{0x3c06ad,71,0x9a3a73901376770dULL}};
+ struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x2444b0,335,0xbe927892becd16acULL},{0x233018,36,0x43866648d7308347ULL},{0x3bdea4,91,0x58e1fca311b21be9ULL},{0x3c06ad,71,0x9a3a73901376770dULL}};
  for(const auto& span:spans){uint64_t hash=14695981039346656037ULL;for(uint32_t i=0;i<span.length;++i){unsigned char byte=0;if(!ssc_names::read(base+span.rva+i,byte))return false;hash=(hash^byte)*1099511628211ULL;}if(hash!=span.hash)return false;}
  float minimum=0,step=0,sign=0;double half=0;
  valid=ssc_names::read(base+0xc85788,minimum)&&minimum==20&&ssc_names::read(base+0xc8566c,step)&&step==5&&ssc_names::read(base+0xc84bd8,half)&&half==.5&&ssc_names::read(base+0xc8616c,sign)&&sign==-1;return valid;

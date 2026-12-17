@@ -10,7 +10,7 @@ inline constexpr Guard guards[]={
 {0x3dc573,17,0x009bc34023c50fc3ULL},
 {0x4134d6,17,0x99b7d560ed526775ULL},
 {0x413550,7,0xccb119e8c9375910ULL},
-{0x409c40,12832,0xe07abf987c3f2381ULL},
+{0x409c40,12832,0x3909ac29d69560c8ULL},
 };
 template<class Read> bool validate(uintptr_t base,Read read){for(const auto& g:guards){uint64_t h=14695981039346656037ULL;for(uint32_t i=0;i<g.size;++i){unsigned char b=0;if(!read(base+g.rva+i,b))return false;h=(h^b)*1099511628211ULL;}if(h!=g.hash)return false;}return true;}
 }

@@ -6,7 +6,7 @@ namespace ssc_achievements::jumps {
 // Verified on Steam build 26820987. The queue call runs only after the
 // simulation accepts the launch. R15d is the pad index, or -1 for Jump.
 inline constexpr ssc_planned_native::Guard guards[]={
- {0x804fb4,1055,0x19924943be776718ULL},
+ {0x804fb4,1055,0x2a5e3f979d508fe6ULL},
  {0x805552,98,0xa870507877d0953eULL},
  {0x805b0c,43,0x6093e8a544478c92ULL},
  {0x1b1a70,152,0xcac8932c3d3dbeb3ULL},

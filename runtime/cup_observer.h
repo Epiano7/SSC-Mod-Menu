@@ -27,16 +27,16 @@ inline void initialize_player_hud(uintptr_t base) {
         for(auto byte:bytes) hash=(hash^byte)*1099511628211ULL;
         return hash==expected;
     };
-    mission_layout=exact(0x41ada0,0x1ea8,0xe5853fa7b6651b97ULL)&&
+    mission_layout=exact(0x41ada0,0x1ea8,0xca99fd2ecf4b9e23ULL)&&
                    exact(0x1dc990,0x29,0xa20921dbd8c097d6ULL)&&
                    exact(0x1e2c70,0xca,0x2b97e0392191fe63ULL)&&
                    exact(0x3af060,0x56c,0xd3661bfeb9aa8759ULL);
-    draft_layout=exact(0x3e3290,0x3960,0x6fb520baddec56baULL)&&
-                 exact(0x40f3e0,0x315e,0x1520787b184235f9ULL);
-    ammo_layout=exact(0x41e930,0x2bd2,0x04ab0473765d962dULL);
-    wanted_layout=exact(0x41def0,0xa40,0x2b5963305cb58aeaULL)&&
+    draft_layout=exact(0x3e3290,0x3960,0x9e88a466b32e7801ULL)&&
+                 exact(0x40f3e0,0x315e,0xc2fa2e028961cbb6ULL);
+    ammo_layout=exact(0x41e930,0x2bd2,0x69c5ff2d7dfb4b33ULL);
+    wanted_layout=exact(0x41def0,0xa40,0x456aeb2ebed55f02ULL)&&
                   exact(0x42e0cb,0x5,0x4724efc9056402e6ULL);
-    hearts_layout=exact(0x4217d0,0x69dd,0x6cbb10b1a5052021ULL)&&
+    hearts_layout=exact(0x4217d0,0x69dd,0x95bcea9a5a2e2f25ULL)&&
                   exact(0x3bd33d,0x5,0xc1ca9ff8762d5b03ULL);
 }
 
@@ -201,7 +201,7 @@ inline uintptr_t eligible_native_world=0;
 inline int watched_slot=-1;
 inline std::string watched_alias;
 
-// Exact 27439263 spans cover the followed-slot banner, the alias table
+// Exact 27462386 spans cover the followed-slot banner, the alias table
 // consumer, pool XP HUD and drain update, and the health/shield codec.
 inline bool perspective_supported(uintptr_t base) {
     static uintptr_t checked=0;
@@ -218,9 +218,9 @@ inline bool perspective_supported(uintptr_t base) {
         {0x7e2614,126,0xac44e184a9831d05ULL},
         {0x7e26cd,127,0x3c8936649a8731fdULL},
         {0x7e274c,97,0xeff6734d2fb6d551ULL},
-        {0x8cf3b2,107,0x48f2ae1bb24f1aaeULL},
-        {0x8cf41d,140,0x0e8f32a0d4ed0194ULL},
-        {0x8cfdf8,49,0x7280e305d4b5135eULL}
+        {0x8cf472,107,0x48f2ae1bb24f1aaeULL},
+        {0x8cf4dd,140,0x26f46b65cc752b4fULL},
+        {0x8cfeb8,49,0x7280e305d4b5135eULL}
     };
     for(const auto& span:spans) {
         unsigned char bytes[140]{};

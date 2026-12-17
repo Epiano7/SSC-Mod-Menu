@@ -161,13 +161,13 @@ inline void refresh(){
     if(!ssc_compat::initialized||!ssc_compat::supports(8)){status=L"Unavailable on this game version.";return;}
     auto base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
     // All consumer functions are fingerprinted, including field layout and formula.
-    const uintptr_t dependencies[]={base+ssc_compat::resolve(0xa0ed10),base+ssc_compat::resolve(0x1d3170),base+ssc_compat::resolve(0x5c7480),base+ssc_compat::resolve(0x5f5980),base+ssc_compat::resolve(0x3b04a0),base+ssc_compat::resolve(0x41e930),base+ssc_compat::resolve(0x808893)};
+    const uintptr_t dependencies[]={base+ssc_compat::resolve(0xa0ef00),base+ssc_compat::resolve(0x1d3170),base+ssc_compat::resolve(0x5c7480),base+ssc_compat::resolve(0x5f5980),base+ssc_compat::resolve(0x3b04a0),base+ssc_compat::resolve(0x41e930),base+ssc_compat::resolve(0x808897)};
     for(auto address:dependencies)if(address==base){status=L"Weapon definitions unavailable.";return;}
     uintptr_t table=0;
     if(!ssc_names::read(base+ssc_compat::resolve(0xfbc138),table)||!read_catalog(table,weapons)){status=L"Weapon data not ready. Try Refresh at the main menu.";return;}
     // Read balance globals only when both the damage implementation and its
     // address bindings match. Never substitute guessed shield constants.
-    if(ssc_compat::resolve(0x808893)&&ssc_names::read(base+ssc_compat::resolve(0xfc045c),shield_rules.low)
+    if(ssc_compat::resolve(0x808897)&&ssc_names::read(base+ssc_compat::resolve(0xfc045c),shield_rules.low)
         &&ssc_names::read(base+ssc_compat::resolve(0xfc0460),shield_rules.high))
         shield_rules.ready=std::isfinite(shield_rules.low)&&std::isfinite(shield_rules.high)&&shield_rules.low>=0&&shield_rules.high>=0&&shield_rules.low<=100&&shield_rules.high<=100;
     for(int i=0;i<4;++i)column(i)=std::min(column(i),weapons.size()-1);

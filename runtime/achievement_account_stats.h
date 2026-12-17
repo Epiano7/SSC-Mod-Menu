@@ -10,8 +10,8 @@ inline void attach(uintptr_t base=reinterpret_cast<uintptr_t>(GetModuleHandleW(n
  // The native account-totals consumer and profile XP update on build 26992189.
  profile_supported=check(base,{0x632894,37,0x620b00c910e2aab3ULL})&&check(base,{0x2b13cc,47,0xcd4ee7a787f9112dULL});
  // The native XP bar uses cumulative round XP. Cash is the replicated gross earned counter.
- xp_supported=check(base,{0x40f4ff,70,0xfcec465d035ada3aULL});
- cash_supported=check(base,{0x26de04,27,0xa9f91e52c79523bfULL})&&check(base,{0x8a1813,6,0x197d729cc78433dbULL});
+ xp_supported=check(base,{0x40f4ff,70,0x2a710b0f459441e0ULL});
+ cash_supported=check(base,{0x26de04,27,0xa9f91e52c79523bfULL})&&check(base,{0x8a18d3,6,0x197d729cc78433dbULL});
 }
 inline int player_id(uintptr_t base){
  uintptr_t loaded=0;
