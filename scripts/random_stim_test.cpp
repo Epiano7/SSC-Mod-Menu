@@ -14,7 +14,7 @@ namespace ssc_auto {struct Observation{bool valid=true,active=true,ending=false;
 namespace fixture {
 using namespace ssc_challenge;
 using ssc_names::put;
-inline std::vector<unsigned char> image(0xfc0000), actor_bytes(0x34c0), world_bytes(0xb000);
+inline std::vector<unsigned char> image(0x1000000), actor_bytes(0x34c0), world_bytes(0xb000);
 inline std::array<uintptr_t,1> context{};
 inline std::array<int,54> profile_mutations{};
 inline std::array<int,9> draft_offers{};
@@ -38,14 +38,14 @@ void populate_profile(){
  put<int>(profile+0x830,available);
 }
 void setup(){
- game=reinterpret_cast<uintptr_t>(image.data());profile=game+0xe0fe98;
+ game=reinterpret_cast<uintptr_t>(image.data());profile=game+0xe10e98;
  actor=reinterpret_cast<uintptr_t>(actor_bytes.data());world=reinterpret_cast<uintptr_t>(world_bytes.data());
  context[0]=actor;panel_context=reinterpret_cast<uintptr_t>(context.data());
  ssc_auto::tracking_observation={true,true,false,actor,world,1,3};
  random={true,true,false};choices_supported=true;picker.reset();commit={};prepared={};reroller.reset();
  rank=2;rarity=1;bonus=registered=submissions=prepares=0;blocked=false;buy_accepted=true;
- put<unsigned char>(game+0xfbfbd4,1);put<int>(game+0xfbfbd8,2);put<int>(game+0xfc03e8,4);
- put<int>(game+0xe29698,0);put<uintptr_t>(world+0xa660,actor);put<uintptr_t>(world+0xa668,actor+0x34c0);
+ put<unsigned char>(game+0xfc0bd4,1);put<int>(game+0xfc0bd8,2);put<int>(game+0xfc13f8,4);
+ put<int>(game+0xe2a698,0);put<uintptr_t>(world+0xa660,actor);put<uintptr_t>(world+0xa668,actor+0x34c0);
  put<int>(actor+0x350,2);put<int>(actor+0x1240,0);put<int>(actor+0x8d0,2);
  put<int>(actor+0x1300,-1);put<int>(actor+0x3384,-1);
  put<int>(actor+0x7dc,0);put<unsigned char>(actor+0x84,0);put<float>(actor+0x88,-1.f);
@@ -104,7 +104,7 @@ int main(){
  setup();buy_accepted=false;select(offer(),100);
  assert(queued()==-1&&submissions==0&&prepares==1&&draft_offers[1]==1&&!native_is_mutated(profile,7));
  int restored=-1;assert(ssc_names::read(profile+0x830,restored)&&restored==2);
- setup();put<unsigned char>(game+0xfbfbd4,0);select(offer(),100);
+ setup();put<unsigned char>(game+0xfc0bd4,0);select(offer(),100);
  assert(queued()==7&&bonus==0&&registered==0&&submissions==0);
  std::cout<<"PASS native syringe bonus, capped levels, split confirmations, no duplicate spends, profile recovery, and legacy queued mutation\n";
 }

@@ -5,17 +5,17 @@
 #include "auto_messages.h"
 #include "combat_stats.h"
 namespace ssc_auto {
-// Native weapon HUD reads +4b0 as a category, not a displayed slot number.
+// Native weapon HUD reads +4c0 as a category, not a displayed slot number.
 // Its bottom-up row traversal is 0,2,3 (melee, second gun, first gun);
 // category 1 is the separately placed throwable. Inventory array order is unstable.
 inline void sample_inventory_slots(uintptr_t begin,uintptr_t end,Values& values){
  using ssc_names::read;
- if(end<begin||(end-begin)%0x748||(end-begin)/0x748>16||(!begin&&end))return;
+ if(end<begin||(end-begin)%0x758||(end-begin)/0x758>16||(!begin&&end))return;
  const int native_slots[]={3,2,0};
  for(int i=0;i<3;++i){
   auto key="weapon"+std::to_string(i+1);values.erase(key);uintptr_t match=0;bool valid=true;
-  for(auto record=begin;record<end;record+=0x748){
-   int slot=-1;if(!read(record+0x4b0,slot)||slot<0||slot>3){valid=false;break;}
+  for(auto record=begin;record<end;record+=0x758){
+   int slot=-1;if(!read(record+0x4c0,slot)||slot<0||slot>3){valid=false;break;}
    if(slot==native_slots[i]){if(match){valid=false;break;}match=record;}
   }
   if(!valid)continue;
@@ -29,16 +29,16 @@ inline void sample_weapon(uintptr_t record,Values& values){
  using ssc_names::read;
  int tier=-1,type=-1,ammo=-1,mag=-1,rpm=-1,projectiles=-1,extra=-1;float reload=-1;
  static const char* types[]={"Melee","Explosive","Pistol","SMG","Shotgun","Rifle","LMG","Sniper","Misc"};
- if(read(record+0x218,type)&&type>=0&&type<int(std::size(types))){values["weaponType"]=types[type];if(type<2)values["weaponTier"]="0";else if(read(record+0x214,tier)&&tier>=0&&tier<=2)values["weaponTier"]=std::to_string(tier+1);}
- if(read(record+0x278,ammo)&&ammo>=0&&ammo<=1000000)values["ammoRemaining"]=std::to_string(ammo);
- if(read(record+0x4f0,mag)&&mag>=0&&mag<=10000)values["weaponMagazineSize"]=std::to_string(mag);
- if(read(record+0x458,rpm)&&rpm>=0&&rpm<=100000)values["weaponFireRate"]=std::to_string(rpm);
- if(read(record+0x454,reload)&&std::isfinite(reload)&&reload>=0&&reload<=3600){char text[32];std::snprintf(text,sizeof(text),"%.2f",double(reload));values["weaponReloadSeconds"]=text;}
- if(read(record+0x448,projectiles)&&read(record+0x44c,extra)&&projectiles>=0&&extra>=0&&int64_t(projectiles)*(int64_t(extra)+1)<=10000)values["weaponProjectilesPerShot"]=std::to_string(int64_t(projectiles)*(int64_t(extra)+1));
+ if(read(record+0x228,type)&&type>=0&&type<int(std::size(types))){values["weaponType"]=types[type];if(type<2)values["weaponTier"]="0";else if(read(record+0x224,tier)&&tier>=0&&tier<=2)values["weaponTier"]=std::to_string(tier+1);}
+ if(read(record+0x288,ammo)&&ammo>=0&&ammo<=1000000)values["ammoRemaining"]=std::to_string(ammo);
+ if(read(record+0x500,mag)&&mag>=0&&mag<=10000)values["weaponMagazineSize"]=std::to_string(mag);
+ if(read(record+0x468,rpm)&&rpm>=0&&rpm<=100000)values["weaponFireRate"]=std::to_string(rpm);
+ if(read(record+0x464,reload)&&std::isfinite(reload)&&reload>=0&&reload<=3600){char text[32];std::snprintf(text,sizeof(text),"%.2f",double(reload));values["weaponReloadSeconds"]=text;}
+ if(read(record+0x458,projectiles)&&read(record+0x45c,extra)&&projectiles>=0&&extra>=0&&int64_t(projectiles)*(int64_t(extra)+1)<=10000)values["weaponProjectilesPerShot"]=std::to_string(int64_t(projectiles)*(int64_t(extra)+1));
 }
 
 // Fingerprint both producers/consumers of world+6aa0 and the native send route.
-inline constexpr uint32_t native_dependencies[][3]={{0x896700,0x2b0330,0},{0x2ec420,0x2252f0,0},{0x837570,0x808d6b,0},{0x22dea0,0x89fff0,0}};
+inline constexpr uint32_t native_dependencies[][3]={{0x896bd0,0x2afb70,0},{0x2ebc00,0x2254e0,0},{0x8379d9,0x8091d5,0},{0x22e0b0,0x8a04c0,0}};
 inline bool supported(){return ssc_compat::supports(32)&&ssc_compat::supports(4)&&ssc_compat::supports(8);}
 // HUD survival timer (mode 6): 3b9d69 uses ceil(world+3bc) while positive,
 // then switches to -world+3cc for overtime. The gameplay countdown at +3bc
@@ -46,10 +46,10 @@ inline bool supported(){return ssc_compat::supports(32)&&ssc_compat::supports(4)
 // Guard the HUD selector/formatter as well as the nominal-duration helper.
 inline bool recording_clock_supported(uintptr_t base){
  static uintptr_t checked=0;static bool valid=false;if(checked==base)return valid;checked=base;valid=false;
- struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x2444b0,335,0xbe927892becd16acULL},{0x233018,36,0x43866648d7308347ULL},{0x3bdea4,91,0x58e1fca311b21be9ULL},{0x3c06ad,71,0x9a3a73901376770dULL}};
+ struct Span{uint32_t rva,length;uint64_t hash;};const Span spans[]={{0x2446c0,335,0x56a171a13e3e9459ULL},{0x233238,36,0xebeb41f5be04d906ULL},{0x3bd724,91,0xa73863d9517bef3fULL},{0x3bff3d,71,0x79eaf0c4c923f5deULL}};
  for(const auto& span:spans){uint64_t hash=14695981039346656037ULL;for(uint32_t i=0;i<span.length;++i){unsigned char byte=0;if(!ssc_names::read(base+span.rva+i,byte))return false;hash=(hash^byte)*1099511628211ULL;}if(hash!=span.hash)return false;}
  float minimum=0,step=0,sign=0;double half=0;
- valid=ssc_names::read(base+0xc85788,minimum)&&minimum==20&&ssc_names::read(base+0xc8566c,step)&&step==5&&ssc_names::read(base+0xc84bd8,half)&&half==.5&&ssc_names::read(base+0xc8616c,sign)&&sign==-1;return valid;
+ valid=ssc_names::read(base+0xc86740,minimum)&&minimum==20&&ssc_names::read(base+0xc86624,step)&&step==5&&ssc_names::read(base+0xc85ba8,half)&&half==.5&&ssc_names::read(base+0xc87114,sign)&&sign==-1;return valid;
 }
 inline double recording_hud_countdown(float remaining,float overtime){
  if(!std::isfinite(remaining)||remaining>7200||remaining<-14400)return NAN;
@@ -64,11 +64,11 @@ inline double recording_round_seconds(float duration,double remaining){
 inline Observation sample(uintptr_t base,uintptr_t& actor,uintptr_t& world,bool detailed=true){
  Observation o;actor=world=0;if(!supported())return o;using ssc_names::read;
  int session=0,mode=-1,raw_round=0,last=0,local=-1,slot=-1,kind=-1;double joining=0;float countdown=0,ending=0;uintptr_t first=0,end=0,steam=0;unsigned char active=0,survival=0;
- if(!read(base+ssc_compat::resolve(0xfbd8cc),session)||session!=2||!read(base+ssc_compat::resolve(0xfbd8e0),joining)||!std::isfinite(joining)||joining>0)return o;
+ if(!read(base+ssc_compat::resolve(0xfbe8cc),session)||session!=2||!read(base+ssc_compat::resolve(0xfbe8e0),joining)||!std::isfinite(joining)||joining>0)return o;
  o.connected=true;
- if(!read(base+ssc_compat::resolve(0xdf55d0),world)||!world)return o;
+ if(!read(base+ssc_compat::resolve(0xdf65d0),world)||!world)return o;
  if(!read(world+0x128,mode)||mode!=6||!read(world+0x485,survival)||survival||!read(world+0x3e0,raw_round)||raw_round<1||raw_round>100||!read(world+0x46c,last)||last<raw_round-1||last>100||!read(world+0x3c0,countdown)||!std::isfinite(countdown)||!read(world+0x6ae8,ending)||!std::isfinite(ending))return o;
- if(!read(world+0xa660,first)||!read(world+0xa668,end)||!first||end<first||(end-first)%0x34c0||(end-first)/0x34c0>2048||!read(base+ssc_compat::resolve(0xe2d160),steam)||first!=steam||!read(base+ssc_compat::resolve(0xe29698),local)||local<0||uintptr_t(local)>=(end-first)/0x34c0)return o;
+ if(!read(world+0xa660,first)||!read(world+0xa668,end)||!first||end<first||(end-first)%0x34c0||(end-first)/0x34c0>2048||!read(base+ssc_compat::resolve(0xe2e160),steam)||first!=steam||!read(base+ssc_compat::resolve(0xe2a698),local)||local<0||uintptr_t(local)>=(end-first)/0x34c0)return o;
  actor=first+uintptr_t(local)*0x34c0;
  if(!read(actor+0x78,slot)||slot!=local||!read(actor+0x7dc,kind)||kind!=0||!read(actor+0x81,active)||!active)return o;
  o.actor=actor;o.valid=true;o.active=raw_round>=2&&countdown<=0&&ending<=0;o.ending=raw_round>=2&&(ending>0||countdown>0);o.preparing=countdown>0&&ending<=0;o.session=world;o.round=raw_round-1;o.last_round=last;o.values["roundNumber"]=std::to_string(o.round);
@@ -102,13 +102,13 @@ inline Observation sample(uintptr_t base,uintptr_t& actor,uintptr_t& world,bool 
  if(ssc_compat::supports(2)){float money=-1;int syringes=-1;if(read(actor+0x8c0,money)&&std::isfinite(money)&&money>=0&&money<=100000000)o.values["money"]=std::to_string(int(money));if(read(actor+0x8d0,syringes)&&syringes>=0&&syringes<=1000000)o.values["syringes"]=std::to_string(syringes);}
  if(!detailed)return o;
  uintptr_t weapons=0,weapons_end=0;int equipped=-1;
- if(read(actor+0x12a0,weapons)&&read(actor+0x12a8,weapons_end)&&weapons_end>=weapons&&(weapons_end-weapons)%0x748==0&&(weapons_end-weapons)/0x748<=16&&(weapons||!weapons_end)){
-  o.values["weaponCount"]=std::to_string((weapons_end-weapons)/0x748);
+ if(read(actor+0x12a0,weapons)&&read(actor+0x12a8,weapons_end)&&weapons_end>=weapons&&(weapons_end-weapons)%0x758==0&&(weapons_end-weapons)/0x758<=16&&(weapons||!weapons_end)){
+  o.values["weaponCount"]=std::to_string((weapons_end-weapons)/0x758);
   sample_inventory_slots(weapons,weapons_end,o.values);
-  if(read(actor+0x29a8,equipped)&&equipped>=0)for(auto record=weapons;record<weapons_end;record+=0x748){int id=-1;if(read(record+0x20c,id)&&id==equipped){auto name=ssc_rpc::native_string(record+0x48);if(!name.empty()&&printable(name)){o.values["weaponName"]=name;sample_weapon(record,o.values);}break;}}
+  if(read(actor+0x29a8,equipped)&&equipped>=0)for(auto record=weapons;record<weapons_end;record+=0x758){int id=-1;if(read(record+0x21c,id)&&id==equipped){auto name=ssc_rpc::native_string(record+0x48);if(!name.empty()&&printable(name)){o.values["weaponName"]=name;sample_weapon(record,o.values);}break;}}
  }
  uintptr_t classes=0,classes_end=0;
- if(read(actor+0x350,class_id)&&class_id>=0&&read(base+ssc_compat::resolve(0xe22aa8),classes)&&read(base+ssc_compat::resolve(0xe22ab0),classes_end)&&classes&&classes_end>=classes&&(classes_end-classes)%0x98==0&&(classes_end-classes)/0x98<=512&&uintptr_t(class_id)<(classes_end-classes)/0x98){auto name=ssc_rpc::native_string(classes+uintptr_t(class_id)*0x98+0x18);if(!name.empty())o.values["className"]=name;}
+ if(read(actor+0x350,class_id)&&class_id>=0&&read(base+ssc_compat::resolve(0xe23aa8),classes)&&read(base+ssc_compat::resolve(0xe23ab0),classes_end)&&classes&&classes_end>=classes&&(classes_end-classes)%0x98==0&&(classes_end-classes)/0x98<=512&&uintptr_t(class_id)<(classes_end-classes)/0x98){auto name=ssc_rpc::native_string(classes+uintptr_t(class_id)*0x98+0x18);if(!name.empty())o.values["className"]=name;}
  return o;
 }
 using NativeSender=void(*)(uintptr_t,unsigned char,uintptr_t,const void*);
@@ -119,7 +119,7 @@ inline bool send_native(uintptr_t base,uintptr_t world,uintptr_t actor,const std
  // The native client chat-input path calls this with flag=0. It deep-copies the
  // temporary native-layout string into its own outbound queue, then shows it locally.
  ssc_chat::NativeString message{reinterpret_cast<uintptr_t>(text.data()),0,text.size(),std::max(size_t(16),text.size())};
- if(!sender)sender=reinterpret_cast<NativeSender>(base+ssc_compat::resolve(0x225170));
+ if(!sender)sender=reinterpret_cast<NativeSender>(base+ssc_compat::resolve(0x225360));
  if(!ssc_chat::native_spam_available(actor))return false;
  sender(world,0,actor,&message);
  ssc_chat::charge_native_spam(actor,false);

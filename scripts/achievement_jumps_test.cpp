@@ -45,7 +45,7 @@ int main(int argc,char** argv){
 
  std::vector<unsigned char> world_data(0x10000),actors(stride*2);
  const auto world=reinterpret_cast<uintptr_t>(world_data.data()),actor=reinterpret_cast<uintptr_t>(actors.data());
- write(base+0xfbd8cc,2);write(base+0xfbd8e0,0.0);write(base+0xdf55d0,world);write(base+0xe2d160,actor);write(base+0xe29698,0);
+ write(base+0xfbe8cc,2);write(base+0xfbe8e0,0.0);write(base+0xdf65d0,world);write(base+0xe2e160,actor);write(base+0xe2a698,0);
  write(world+0x128,6);write(world+0x6a39,uint8_t(1));write(world+0x160,2);write(world+0x3e0,2);write(world+0x46c,3);write(world+0x3c0,-1.f);write(world+0xa660,actor);write(world+0xa668,actor+actors.size());
  write(actor+0x78,0);write(actor+0x81,uint8_t(1));write(actor+0x337d,uint8_t(1));write(actor+0x54,10.f);
  auto fire=[&](float frame,int pad=-1,uintptr_t other=0){

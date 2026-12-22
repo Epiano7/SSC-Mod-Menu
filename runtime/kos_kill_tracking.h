@@ -8,13 +8,13 @@ namespace ssc_kos {
 // resolving a credited local killer and ruling out self-kills and clones.
 // It is called from both the replicated death and game simulation paths.
 inline constexpr ssc_planned_native::Guard kill_guards[]={
- {0x31bef0,4350,0xaacd62142010e402ULL},
- {0x22e236,61,0xfba93fbddbf10f84ULL},
- {0x8d7307,164,0x81c7b73f89c0d3ebULL},
- {0x1db5f0,64,0xcd1f6e6110b6b1d3ULL}
+ {0x31b6e0,4353,0x23b05118f1b75020ULL},
+ {0x22e446,61,0x69fda289322f9ae2ULL},
+ {0x8d77d7,164,0x20f062030a45959eULL},
+ {0x1db620,64,0xcd1f6e6110b6b1d3ULL}
 };
-inline constexpr uintptr_t kill_cue_site=0x31c011;
-inline constexpr uintptr_t native_queue_cue=0x1db5f0;
+inline constexpr uintptr_t kill_cue_site=0x31b801;
+inline constexpr uintptr_t native_queue_cue=0x1db620;
 inline bool kill_tracking_supported=false;
 
 struct CreditedKill {
@@ -43,9 +43,9 @@ inline void collect_kill(uintptr_t killer,uintptr_t victim,uintptr_t world){
  const auto killer_slot=int((killer-range.first)/ssc_names::roster_stride);
  int local=-1,world_local=-1,round=0,kind=-1;
  uintptr_t registry=0;
- if(!read(base+ssc_compat::resolve(0xe29698),local)||local!=killer_slot||
+ if(!read(base+ssc_compat::resolve(0xe2a698),local)||local!=killer_slot||
     !read(world+0x6b98,world_local)||world_local!=local||
-    !read(base+ssc_compat::resolve(0xe2d160),registry)||registry!=range.first||
+    !read(base+ssc_compat::resolve(0xe2e160),registry)||registry!=range.first||
     !read(killer+0x7dc,kind)||kind!=0||!read(world+0x3e0,round))return;
  auto target=player(victim,range,false);
  if(!eligible(target.target.player))return;

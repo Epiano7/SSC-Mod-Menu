@@ -8,19 +8,19 @@ template<class T>void put(unsigned char* p,size_t at,T v){std::memcpy(p+at,&v,si
 int main(){
  using namespace ssc_combat;
  auto* base=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x1000000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));assert(base);
- std::vector<unsigned char> world(0xb0000),actor(0x34c0),weapon(0x748),foreign(0x34c0);
+ std::vector<unsigned char> world(0xb0000),actor(0x34c0),weapon(0x758),foreign(0x34c0);
  auto w=reinterpret_cast<uintptr_t>(world.data()),a=reinterpret_cast<uintptr_t>(actor.data()),gun=reinterpret_cast<uintptr_t>(weapon.data());
- put(base,0xfbd8cc,2);put(base,0xfbd8e0,0.0);put(base,0xdf55d0,w);put(base,0xe2d160,a);put(base,0xe29698,0);
+ put(base,0xfbe8cc,2);put(base,0xfbe8e0,0.0);put(base,0xdf65d0,w);put(base,0xe2e160,a);put(base,0xe2a698,0);
  put(world.data(),0x128,6);put(world.data(),0x6a39,uint8_t(1));put(world.data(),0x160,2);put(world.data(),0x3e0,2);put(world.data(),0x46c,3);put(world.data(),0x3c0,-1.f);put(world.data(),0x6ae8,0.f);
  put(world.data(),0xa660,a);put(world.data(),0xa668,a+0x34c0);put(actor.data(),0x78,0);put(actor.data(),0x7dc,0);put(actor.data(),0x81,static_cast<unsigned char>(1));
- put(actor.data(),0x12a0,gun);put(actor.data(),0x12a8,gun+0x748);put(weapon.data(),0x218,2);
+ put(actor.data(),0x12a0,gun);put(actor.data(),0x12a8,gun+0x758);put(weapon.data(),0x228,2);
  put(actor.data(),0x870,5);put(actor.data(),0x13a4,100.f);put(actor.data(),0x858,100.f);
  uintptr_t observed_actor=0,observed_world=0;auto basic=ssc_auto::sample(reinterpret_cast<uintptr_t>(base),observed_actor,observed_world,false);auto rich=ssc_auto::sample(reinterpret_cast<uintptr_t>(base),observed_actor,observed_world,true);assert(basic.valid&&rich.valid&&basic.values.at("level")==rich.values.at("level")&&!basic.values.count("weaponCount")&&rich.values.at("weaponCount")=="1");
  image_base=reinterpret_cast<uintptr_t>(base);original_spawn=native_spawn;enabled=false;achievement_bullets_enabled=true;
  auto fire=[&](uintptr_t who=0,uintptr_t what=0){return spawn(who?who:a,0,what?what:gun,0,0,0,0,0,0,0,0);};
  assert(fire()==1&&achievement_bullets.exchange(0)==1);
- for(int type:{0,1,8,9,-1}){put(weapon.data(),0x218,type);fire();assert(!achievement_bullets.exchange(0));}
- for(int type=2;type<=7;++type){put(weapon.data(),0x218,type);result=8;assert(fire()==8&&achievement_bullets.exchange(0)==8);}
+ for(int type:{0,1,8,9,-1}){put(weapon.data(),0x228,type);fire();assert(!achievement_bullets.exchange(0));}
+ for(int type=2;type<=7;++type){put(weapon.data(),0x228,type);result=8;assert(fire()==8&&achievement_bullets.exchange(0)==8);}
  result=1;fire(reinterpret_cast<uintptr_t>(foreign.data()));assert(!achievement_bullets.exchange(0));
  fire(a,gun+4);assert(!achievement_bullets.exchange(0));
  put(world.data(),0x3e0,1);fire();assert(!achievement_bullets.exchange(0));put(world.data(),0x3e0,2);

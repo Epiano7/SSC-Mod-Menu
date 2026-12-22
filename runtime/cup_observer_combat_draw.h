@@ -38,7 +38,7 @@ inline uintptr_t set_combat_context(CombatDrawObject& draw,uintptr_t context) {
 inline bool build_ammo_draw(const combat_hud::Weapons& state) {
     uintptr_t table=0,first=0,last=0;
     using ssc_names::read;
-    if(!read(sampled_base+0xfbc138,table)||!table||!read(table,first)||!read(table+8,last)||!first||
+    if(!read(sampled_base+0xfbd138,table)||!table||!read(table,first)||!read(table+8,last)||!first||
        last<=first||(last-first)%combat_hud::weapon_size||(last-first)/combat_hud::weapon_size>512) return false;
     if(first!=ammo_catalog||ammo_count!=state.count||ammo_slots!=state.slots) {
         ammo_catalog=0;
@@ -47,22 +47,22 @@ inline bool build_ammo_draw(const combat_hud::Weapons& state) {
             uintptr_t match=0;
             for(auto record=first;record<last;record+=combat_hud::weapon_size) {
                 int id=-1,slot=-1;
-                if(!read(record+0x20c,id)||id!=w.id||
-                   !read(record+0x4b0,slot)||slot!=w.slot) continue;
+                if(!read(record+0x21c,id)||id!=w.id||
+                   !read(record+0x4c0,slot)||slot!=w.slot) continue;
                 match=record;
                 break;
             }
             if(!match||!ssc_names::read_bytes(match,ammo_records[i].data(),combat_hud::weapon_size)) return false;
             auto& record=ammo_records[i];
-            hud_field(record,0x278,w.loaded);
-            hud_field(record,0x280,0.f);
-            hud_field(record,0x284,w.clips);
-            hud_field(record,0x298,w.reserve);
-            hud_field(record,0x4f0,w.capacity);
-            hud_field(record,0x28c,w.stage);
+            hud_field(record,0x288,w.loaded);
+            hud_field(record,0x290,0.f);
+            hud_field(record,0x294,w.clips);
+            hud_field(record,0x2a8,w.reserve);
+            hud_field(record,0x500,w.capacity);
+            hud_field(record,0x29c,w.stage);
             int limit=0;
-            std::memcpy(&limit,record.data()+0x4f4,sizeof limit);
-            hud_field(record,0x4f4,std::max(limit,w.clips));
+            std::memcpy(&limit,record.data()+0x504,sizeof limit);
+            hud_field(record,0x504,std::max(limit,w.clips));
         }
         ammo_catalog=first;
         ammo_count=state.count;
@@ -83,14 +83,14 @@ inline void draw_vanilla_ammo(uintptr_t context,const NativeView& view) {
     const auto state=wire_weapons(visible["weapons"]);
     if(!state||!build_ammo_draw(*state)) return;
     const auto object=set_combat_context(combat_ammo,context);
-    if(object) reinterpret_cast<native_hud::Draw>(sampled_base+0x41e930)(object);
+    if(object) reinterpret_cast<native_hud::Draw>(sampled_base+0x41e210)(object);
 }
 
 inline void draw_vanilla_wanted(uintptr_t context,float alpha,float* inset) {
-    auto original=reinterpret_cast<WantedDraw>(sampled_base+0x41def0);
+    auto original=reinterpret_cast<WantedDraw>(sampled_base+0x41d7d0);
     const auto view=native_view();
     if(!view) {
-        reinterpret_cast<WantedDraw>(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr))+0x41def0)(context,alpha,inset);
+        reinterpret_cast<WantedDraw>(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr))+0x41d7d0)(context,alpha,inset);
         return;
     }
     if(!has_stats(*view)||!visible.contains("wanted")) return;
@@ -108,13 +108,13 @@ inline void draw_vanilla_wanted(uintptr_t context,float alpha,float* inset) {
 
 inline void draw_vanilla_status(uintptr_t context,unsigned char match_type,unsigned char extra) {
     const auto base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
-    auto original=reinterpret_cast<StatusDraw>(base+0x4217d0);
+    auto original=reinterpret_cast<StatusDraw>(base+0x421080);
     const auto view=native_view();
     const auto h=hearts_draw_supported&&spectator_labels_supported&&match_type==0&&extra==0&&
         view&&has_stats(*view)&&visible.contains("hearts")?wire_hearts(visible["hearts"]):std::nullopt;
     int maximum=0,unit=0;
-    if(!h||!ssc_names::read(base+0xfbfcd0,maximum)||maximum<=0||
-       !ssc_names::read(base+0xfbfca0,unit)||unit<=0) {
+    if(!h||!ssc_names::read(base+0xfc0cd0,maximum)||maximum<=0||
+       !ssc_names::read(base+0xfc0ca0,unit)||unit<=0) {
         original(context,match_type,extra);
         return;
     }
@@ -131,12 +131,12 @@ inline void draw_vanilla_status(uintptr_t context,unsigned char match_type,unsig
 }
 
 inline bool attach_hearts_draw(uintptr_t base) {
-    if(!hearts_layout||!native_hud::fingerprint(base+0x422ee4,7,0xa742d468e0596c5fULL)||
-       !native_hud::fingerprint(base+0x42810e,55,0x131564e823e9d13cULL)) return false;
+    if(!hearts_layout||!native_hud::fingerprint(base+0x422794,7,0xa742d468e0596c5fULL)||
+       !native_hud::fingerprint(base+0x4279be,55,0x360ce18ef6ea7890ULL)) return false;
     ssc_cup_hearts_context=reinterpret_cast<uintptr_t>(combat_hearts.context.data());
-    ssc_cup_hearts_resume=base+0x422eeb;
-    ssc_cup_hearts_cleanup=base+0x42810e;
-    const PerspectiveSite sites[]={{base+0x422ee4,reinterpret_cast<uintptr_t>(ssc_cup_hearts_tail),7}};
+    ssc_cup_hearts_resume=base+0x42279b;
+    ssc_cup_hearts_cleanup=base+0x4279be;
+    const PerspectiveSite sites[]={{base+0x422794,reinterpret_cast<uintptr_t>(ssc_cup_hearts_tail),7}};
     return attach_projection_sites(base,sites);
 }
 }

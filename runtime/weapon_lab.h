@@ -131,25 +131,25 @@ inline std::wstring status=L"Open the lab to read current game definitions.";
 inline bool read_weapon(uintptr_t record,Weapon& w){
     using ssc_names::read;
     int damage=0,extra=0;float multiplier=0;
-    if(!read(record+0x214,w.tier)||!read(record+0x218,w.category)||w.tier<0||w.tier>2||w.category<0||w.category>8)return false;
+    if(!read(record+0x224,w.tier)||!read(record+0x228,w.category)||w.tier<0||w.tier>2||w.category<0||w.category>8)return false;
     w.name=ssc_rpc::native_string(record+0x48);
-    if(!read(record+0x448,damage)||!read(record+0x44c,extra)||!read(record+0x3f0,multiplier)
+    if(!read(record+0x458,damage)||!read(record+0x45c,extra)||!read(record+0x400,multiplier)
         ||damage<0||damage>1000000||extra<0||extra>10000||!std::isfinite(multiplier)||multiplier<0||multiplier>10000)return false;
     w.hit=float(damage)*multiplier*float(extra+1);
     if(int64_t(damage)*(extra+1)>10000)return false;
     w.projectiles=damage*(extra+1);
-    return read(record+0x458,w.rpm)&&read(record+0x4f0,w.magazine)&&read(record+0x454,w.reload)
-        &&read(record+0x410,w.guard)&&read(record+0x480,w.burst_size)&&read(record+0x484,w.burst_delay)
-        &&read(record+0x400,w.extra_dps)&&valid(w);
+    return read(record+0x468,w.rpm)&&read(record+0x500,w.magazine)&&read(record+0x464,w.reload)
+        &&read(record+0x420,w.guard)&&read(record+0x490,w.burst_size)&&read(record+0x494,w.burst_delay)
+        &&read(record+0x410,w.extra_dps)&&valid(w);
 }
 inline bool read_catalog(uintptr_t table,std::vector<Weapon>& out){
     using ssc_names::read;uintptr_t first=0,last=0;
     out.clear();
-    if(!table||!read(table,first)||!read(table+8,last)||!first||last<first||(last-first)%0x748||(last-first)/0x748>512)return false;
+    if(!table||!read(table,first)||!read(table+8,last)||!first||last<first||(last-first)%0x758||(last-first)/0x758>512)return false;
     // Native browser displays the first 25 records with nonnegative grid coordinates.
-    for(size_t i=0;i<std::min<size_t>(25,(last-first)/0x748);++i){
-        auto record=first+i*0x748;int x=-1,y=-1;
-        if(!read(record+0x2a8,x)||!read(record+0x2ac,y)){out.clear();return false;}
+    for(size_t i=0;i<std::min<size_t>(25,(last-first)/0x758);++i){
+        auto record=first+i*0x758;int x=-1,y=-1;
+        if(!read(record+0x2b8,x)||!read(record+0x2bc,y)){out.clear();return false;}
         if(x<0||y<0)continue;
         Weapon w;if(!read_weapon(record,w)){out.clear();return false;}out.push_back(std::move(w));
     }
@@ -161,14 +161,14 @@ inline void refresh(){
     if(!ssc_compat::initialized||!ssc_compat::supports(8)){status=L"Unavailable on this game version.";return;}
     auto base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
     // All consumer functions are fingerprinted, including field layout and formula.
-    const uintptr_t dependencies[]={base+ssc_compat::resolve(0xa0ef00),base+ssc_compat::resolve(0x1d3170),base+ssc_compat::resolve(0x5c7480),base+ssc_compat::resolve(0x5f5980),base+ssc_compat::resolve(0x3b04a0),base+ssc_compat::resolve(0x41e930),base+ssc_compat::resolve(0x808897)};
+    const uintptr_t dependencies[]={base+ssc_compat::resolve(0xa0f880),base+ssc_compat::resolve(0x1d3190),base+ssc_compat::resolve(0x5c6ce0),base+ssc_compat::resolve(0x5f51f0),base+ssc_compat::resolve(0x3afd20),base+ssc_compat::resolve(0x41e210),base+ssc_compat::resolve(0x808ce7)};
     for(auto address:dependencies)if(address==base){status=L"Weapon definitions unavailable.";return;}
     uintptr_t table=0;
-    if(!ssc_names::read(base+ssc_compat::resolve(0xfbc138),table)||!read_catalog(table,weapons)){status=L"Weapon data not ready. Try Refresh at the main menu.";return;}
+    if(!ssc_names::read(base+ssc_compat::resolve(0xfbd138),table)||!read_catalog(table,weapons)){status=L"Weapon data not ready. Try Refresh at the main menu.";return;}
     // Read balance globals only when both the damage implementation and its
     // address bindings match. Never substitute guessed shield constants.
-    if(ssc_compat::resolve(0x808897)&&ssc_names::read(base+ssc_compat::resolve(0xfc045c),shield_rules.low)
-        &&ssc_names::read(base+ssc_compat::resolve(0xfc0460),shield_rules.high))
+    if(ssc_compat::resolve(0x808ce7)&&ssc_names::read(base+ssc_compat::resolve(0xfc146c),shield_rules.low)
+        &&ssc_names::read(base+ssc_compat::resolve(0xfc1470),shield_rules.high))
         shield_rules.ready=std::isfinite(shield_rules.low)&&std::isfinite(shield_rules.high)&&shield_rules.low>=0&&shield_rules.high>=0&&shield_rules.low<=100&&shield_rules.high<=100;
     for(int i=0;i<4;++i)column(i)=std::min(column(i),weapons.size()-1);
     if(left==0&&right==1){auto a=std::find_if(weapons.begin(),weapons.end(),[](const Weapon& w){return w.name=="USP Tactical";});auto b=std::find_if(weapons.begin(),weapons.end(),[](const Weapon& w){return w.name=="Deagle";});if(a!=weapons.end())left=size_t(a-weapons.begin());if(b!=weapons.end())right=size_t(b-weapons.begin());}

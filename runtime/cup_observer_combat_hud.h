@@ -5,7 +5,7 @@
 #include <optional>
 
 namespace ssc_cup_observer::combat_hud {
-constexpr size_t weapon_size=0x748;
+constexpr size_t weapon_size=0x758;
 constexpr size_t slot_limit=4;
 struct Weapon {
     int id=0, slot=0, loaded=0, capacity=0, clips=0, reserve=0, stage=0;
@@ -61,9 +61,9 @@ template<class Read> std::optional<Weapons> read_weapons(uintptr_t actor,Read re
         const auto p=first+i*weapon_size;
         auto& w=result.slots[i];
         int max_clips=0;
-        if(!read(p+0x20c,w.id)||!read(p+0x4b0,w.slot)||!read(p+0x278,w.loaded)||
-           !read(p+0x4f0,w.capacity)||!read(p+0x284,w.clips)||!read(p+0x4f4,max_clips)||
-           !read(p+0x298,w.reserve)||!read(p+0x28c,w.stage)||max_clips<0) return {};
+        if(!read(p+0x21c,w.id)||!read(p+0x4c0,w.slot)||!read(p+0x288,w.loaded)||
+           !read(p+0x500,w.capacity)||!read(p+0x294,w.clips)||!read(p+0x504,max_clips)||
+           !read(p+0x2a8,w.reserve)||!read(p+0x29c,w.stage)||max_clips<0) return {};
         w.clips=std::clamp(w.clips,0,max_clips);
         if(!valid(w)||found[w.slot]) return {};
         found[w.slot]=true;

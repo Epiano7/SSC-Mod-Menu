@@ -88,19 +88,19 @@ inline void attach(uintptr_t base=reinterpret_cast<uintptr_t>(GetModuleHandleW(n
  if(!ssc_compat::supports(2)||!ssc_compat::supports(4))return;
  image=base;
  using ssc_planned_native::Guard;
- constexpr Guard award_guards[]={{0x904a60,139,0xbb5c8e48ab971db8ULL},{0x31918e,116,0x02ee8e8bc107370cULL},{0x1af960,96,0x0edf6d7e216dfd42ULL}};
- constexpr Guard death_guards[]={{0x8d7307,164,0x81c7b73f89c0d3ebULL},{0x7fd490,160,0x65bcf8d47c87b9a9ULL},
-  {0x3bdea4,91,0x58e1fca311b21be9ULL},{0x3c06ad,71,0x9a3a73901376770dULL}};
+ constexpr Guard award_guards[]={{0x904f90,139,0x4df863c80360ee78ULL},{0x31897e,116,0x7ff406de86616e6cULL},{0x1af980,96,0xab051e55eb731412ULL}};
+ constexpr Guard death_guards[]={{0x8d77d7,164,0x20f062030a45959eULL},{0x7fd880,160,0x602963156f4fc52dULL},
+  {0x3bd724,91,0xa73863d9517bef3fULL},{0x3bff3d,71,0x79eaf0c4c923f5deULL}};
  auto valid=[base](const auto& g){return ssc_planned_native::check(base,g);};
  if(!award_attached&&std::all_of(std::begin(award_guards),std::end(award_guards),valid)){
-  original_award=reinterpret_cast<Award>(base+0x1af960);
-  const Site sites[]={{0x904ae8,0xe9},{0x3191fb,0xe8}};
-  award_attached=attach_calls(base,sites,0x1af960,reinterpret_cast<uintptr_t>(award));
+  original_award=reinterpret_cast<Award>(base+0x1af980);
+  const Site sites[]={{0x905018,0xe9},{0x3189eb,0xe8}};
+  award_attached=attach_calls(base,sites,0x1af980,reinterpret_cast<uintptr_t>(award));
  }
  if(!death_attached&&std::all_of(std::begin(death_guards),std::end(death_guards),valid)){
-  original_death=reinterpret_cast<Death>(base+0x7fd490);
-  const Site site[]={{0x8d73a6,0xe8}};
-  death_attached=attach_calls(base,site,0x7fd490,reinterpret_cast<uintptr_t>(death));
+  original_death=reinterpret_cast<Death>(base+0x7fd880);
+  const Site site[]={{0x8d7876,0xe8}};
+  death_attached=attach_calls(base,site,0x7fd880,reinterpret_cast<uintptr_t>(death));
  }
 }
 }
