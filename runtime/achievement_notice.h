@@ -1,4 +1,5 @@
 #pragma once
+#include "holiday.h"
 #include "achievement_audio.h"
 #include "achievements.h"
 #include "hud_editor.h"
@@ -115,7 +116,10 @@ inline NoticeRaster raster_notice(size_t item,bool preview,NoticeSize size={noti
  SelectObject(dc,small);
  SetTextColor(dc,RGB(74,211,255));
  const wchar_t* header=preview?L"NOTIFICATION PREVIEW":L"ACHIEVEMENT UNLOCKED";
- TextOutW(dc,x(16),y(10),header,lstrlenW(header));
+ const bool festive=ssc_holiday::text_active();
+ const float phase=ssc_holiday::text_phase();
+ if(festive)ssc_holiday::text_out(dc,x(16),y(10),{header,size_t(lstrlenW(header)),phase});
+ else TextOutW(dc,x(16),y(10),header,lstrlenW(header));
 
  // One cached texture carries the card and a separate alpha-masked title strip.
  SelectObject(dc,large);
@@ -127,6 +131,7 @@ inline NoticeRaster raster_notice(size_t item,bool preview,NoticeSize size={noti
   for(int column=0;column<body.width;++column)rgba[(size_t(row)*texture.width+column)*4+3]=245;
  for(size_t i=body_bytes;i<total_bytes;i+=4){
   rgba[i+3]=rgba[i];rgba[i]=255;rgba[i+1]=245;rgba[i+2]=238;
+  if(festive&&rgba[i+3])ssc_holiday::tint_mask(rgba+i,int((i/4)%texture.width)/notice_raster_scale,true,phase);
  }
  NoticeRaster result{{texture,body,title,title_width},std::vector<unsigned char>(rgba,rgba+total_bytes)};
  SelectObject(dc,original_bitmap);DeleteObject(bitmap);
@@ -151,9 +156,10 @@ inline void draw_notice(int screen_width,int screen_height,uint64_t now,bool obs
  static GLuint texture=0;if(context!=current){context=current;texture=0;}
  static size_t cached=catalog.size();static bool preview=false;static NoticeSize cached_size{};
  static NoticeLayout layout{};
- if(!texture||cached!=notice->item||preview!=notice->preview||cached_size.width!=size.width||cached_size.height!=size.height){
+ static bool cached_festive=false;
+ if(!texture||cached_festive!=ssc_holiday::text_active()||cached!=notice->item||preview!=notice->preview||cached_size.width!=size.width||cached_size.height!=size.height){
   auto raster=raster_notice(notice->item,notice->preview,size);if(raster.pixels.empty())return;
-  cached=notice->item;preview=notice->preview;cached_size=size;layout=raster.layout;
+  cached_festive=ssc_holiday::text_active();cached=notice->item;preview=notice->preview;cached_size=size;layout=raster.layout;
   if(!texture)glGenTextures(1,&texture);
   glEnable(GL_TEXTURE_2D);glBindTexture(GL_TEXTURE_2D,texture);
   glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,0x812F);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,0x812F);

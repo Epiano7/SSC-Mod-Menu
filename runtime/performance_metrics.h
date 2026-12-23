@@ -6,7 +6,7 @@
 #include <cstdint>
 
 namespace ssc_perf {
-enum Kind {overlay,advisor,sharing,tracker,capture,scoring,present,kos,achievements,draft,overlay_gl,diagnostics_emit,count};
+enum Kind {overlay,advisor,sharing,tracker,capture,scoring,present,kos,achievements,draft,overlay_gl,diagnostics_emit,fp_world,fp_drive,fp_weapon,fp_mesh,count};
 inline bool recording=false;
 inline std::array<double,count> milliseconds{};
 inline std::array<unsigned,count> calls{};

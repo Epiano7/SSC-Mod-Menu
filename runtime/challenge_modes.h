@@ -44,7 +44,13 @@ inline void observe(uintptr_t world,bool valid,bool playing,bool ending,int roun
  if(random.enabled&&round>=1)blind_locked=true;
  if(ending&&round==final&&final>0)blind_locked=false;
 }
-template<class Next> bool uniform(size_t count,Next next,size_t& choice){if(!count||count>54)return false;uint32_t n=uint32_t(count),threshold=uint32_t(0-n)%n;for(int i=0;i<16;++i){uint32_t word=0;if(!next(word))return false;if(word>=threshold){choice=word%n;return true;}}return false;}
+template<size_t Limit,class Next> bool uniform_bounded(size_t count,Next next,size_t& choice){
+ static_assert(Limit>0 && Limit<=UINT32_MAX);
+ if(!count||count>Limit)return false;
+ uint32_t n=uint32_t(count),threshold=uint32_t(0-n)%n;for(int i=0;i<16;++i){uint32_t word=0;if(!next(word))return false;if(word>=threshold){choice=word%n;return true;}}return false;}
+template<class Next> bool uniform(size_t count,Next next,size_t& choice){
+ return uniform_bounded<54>(count,next,choice);
+}
 inline bool random_word(uint32_t& word){return BCryptGenRandom(nullptr,reinterpret_cast<PUCHAR>(&word),sizeof(word),BCRYPT_USE_SYSTEM_PREFERRED_RNG)>=0;}
 struct Offer {bool offline=false;uintptr_t actor=0,world=0;int round=0,points=0,syringes=0,generation=0;bool reroll_known=false,reroll_available=false;std::vector<int> skills;std::vector<uintptr_t> stims;std::array<int,54> acquired{};std::array<bool,54> mutated{};bool owned_known=false;int class_id=-1;std::array<bool,54> present{};std::array<int,54> allocated{};};
 struct Picker {

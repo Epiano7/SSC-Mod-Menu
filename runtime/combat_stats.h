@@ -1,6 +1,7 @@
 #pragma once
 #include "presence_source.h"
 #include <mutex>
+#include "first_person_feedback.h"
 namespace ssc_combat {
 struct Context {bool valid=false,active=false,ending=false,preparing=false;uintptr_t session=0,actor=0;int round=0;};
 template<class Read> bool multiplayer(uintptr_t world,Read read){
@@ -48,6 +49,10 @@ using Append=uintptr_t(*)(uintptr_t,const float*);
 inline Spawn original_spawn=nullptr;inline Append original_append=nullptr;
 inline int spawn(uintptr_t actor,unsigned char p2,uintptr_t weapon,unsigned char p4,uintptr_t p5,uintptr_t p6,float p7,float p8,unsigned char p9,unsigned char p10,unsigned char p11){
  const auto result=original_spawn(actor,p2,weapon,p4,p5,p6,p7,p8,p9,p10,p11);
+ if(result>0&&ssc_fp::feedback.accepts(actor)&&local_candidate(actor)&&owns_weapon(actor,weapon)){
+  int category=-1;
+  if(ssc_names::read(weapon+0x218,category))ssc_fp::feedback.fire(actor,result,category,GetTickCount64());
+ }
  const bool statistics=enabled.load(std::memory_order_relaxed),achievements=achievement_bullets_enabled.load(std::memory_order_relaxed);
  if((statistics||achievements)&&result>0&&result<=10000&&local_candidate(actor)){try{auto c=context(image_base);if(c.valid&&actor==c.actor&&owns_weapon(actor,weapon)){
   if(statistics){std::lock_guard<std::mutex> lock(mutex);counter.fired(c,result);}
@@ -59,6 +64,11 @@ inline int spawn(uintptr_t actor,unsigned char p2,uintptr_t weapon,unsigned char
 }
 extern "C" __attribute__((used,noinline)) inline uintptr_t ssc_combat_hit(uintptr_t vector,const float* values,uintptr_t shooter,uintptr_t victim,uintptr_t projectile){
  const auto result=original_append(vector,values);
+ if(projectile&&victim&&victim!=shooter&&values&&ssc_fp::feedback.accepts(shooter)&&local_candidate(shooter)){
+  int kind=-1;float damage=0;
+  if(ssc_names::read(victim+0x7dc,kind)&&ssc_names::read(reinterpret_cast<uintptr_t>(values)+4,damage))
+   ssc_fp::feedback.hit(shooter,victim,kind,damage,GetTickCount64());
+ }
  if(enabled.load(std::memory_order_relaxed)&&victim!=shooter&&projectile&&local_candidate(shooter)){try{auto c=context(image_base);if(c.valid&&shooter==c.actor&&victim!=shooter&&projectile){int kind=-1;float damage=0;if(ssc_names::read(victim+0x7dc,kind)&&ssc_names::read(reinterpret_cast<uintptr_t>(values)+4,damage)){std::lock_guard<std::mutex> lock(mutex);counter.hit(c,kind,damage);}}}catch(...){enabled=false;}}
  return result;
 }

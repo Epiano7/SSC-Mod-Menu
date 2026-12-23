@@ -1,5 +1,8 @@
 #pragma once
+#include "first_person_core.h"
+#include <GL/gl.h>
 #include "privacy.h"
+#include "holiday.h"
 #include "cosmetic_animation.h"
 #include "compatibility.h"
 #include "roster_sweep.h"
@@ -49,10 +52,16 @@ struct ColorScope {
 };
 using Palette=float*(*)(uintptr_t,float*,float,float,unsigned char,unsigned char);
 inline Palette native_palette=nullptr;
+inline thread_local ssc_holiday::WordWave* holiday_run=nullptr;
 inline float* palette(uintptr_t context,float* output,float position,float lift,unsigned char gray,unsigned char balance){
+ if(holiday_run){
+    const auto rgb=holiday_run->native(position);
+    std::copy(rgb.begin(),rgb.end(),output);
+    return output;
+ }
  if(!color_scope||((color_scope==3||color_scope==4)&&ssc_privacy::blocked()))return native_palette(context,output,position,lift,gray,balance);
  if(color_scope==5){auto result=native_palette(context,output,position,lift,gray,balance);const float factor=local_brightness();for(int k=0;k<3;++k)output[k]*=factor;return result;}
- auto color=gradient_rgb(position/255.f);
+ auto color=color_scope==7?ssc_holiday::gradient(position/255.f):gradient_rgb(position/255.f);
  if(color_scope==6){for(int k=0;k<3;++k)output[k]=float((shared_style.colors[0]>>(16-8*k))&255)/255;return output;}
  if(color_scope==1)for(int k=0;k<3;++k)color[k]=float((solid_rgb>>(16-8*k))&255)/255;
  if(color_scope==3||color_scope==4){
@@ -89,6 +98,23 @@ inline bool read_bytes(uintptr_t address,void* result,size_t size){
     std::memcpy(result,reinterpret_cast<void*>(address),size);return true;
 }
 template<class T> bool read(uintptr_t address,T& result){return read_bytes(address,&result,sizeof(T));}
+// Use the same current session fields as native presence. A cached Steam
+// presence string can lag behind the start of a match.
+inline bool holiday_menu(){
+    if(!ssc_holiday::active()||!ssc_compat::supports(4))return false;
+    const auto base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+    int session=0;double joining=0;
+    return read(base+ssc_compat::resolve(0xfbe8cc),session) &&
+        read(base+ssc_compat::resolve(0xfbe8e0),joining) &&
+        ssc_holiday::menu_scene(true,session,joining);
+}
+inline bool holiday_name(float& phase){
+    if(!ssc_holiday::decorated()||!holiday_menu())return false;
+    // ColorScope restores the incoming palette after this one name.
+    color_scope=7;
+    phase=float(GetTickCount64()%7000)/7000.f;
+    return true;
+}
 inline unsigned bot_rgb=0xffbc41,bot_alpha=255;
 inline bool parse_bot_color(const std::wstring& text,unsigned& rgb,unsigned& alpha){
  const size_t start=!text.empty()&&text[0]==L'#'?1:0,n=text.size()-start;
@@ -129,7 +155,7 @@ inline bool render_private_active(){auto now=GetTickCount64();return attached&&b
 inline bool (*local_effect_active)()=nullptr;
 inline bool (*local_actor_tint)(uintptr_t,unsigned&)=nullptr;
 inline void (*score_observer)(uintptr_t,float,float,float,float)=nullptr;
-inline bool appearance_enabled(){return local_cosmetics()||receive_colors||render_private_active()||(local_effect_active&&local_effect_active());}
+inline bool appearance_enabled(){return ssc_holiday::decorated()||local_cosmetics()||receive_colors||render_private_active()||(local_effect_active&&local_effect_active());}
 
 struct Identity {bool local=false,bot=false;std::string account;uintptr_t actor=0,style_actor=0;};
 struct CloneSpan {uint32_t rva,size;uint64_t hash;};
@@ -276,7 +302,9 @@ inline bool shared_account(uintptr_t string,ssc_shared::Style& style){
  return receive_colors&&attached&&account_string(string,key)&&shared_account(key,style);
 }
 inline void shared_tint(ColorScope& scope,const ssc_shared::Style& value,float& r,float& g,float& b,float& phase){
- scope.remote(value);if(value.mode==ssc_shared::Mode::solid){auto c=value.colors[0];r=float((c>>16)&255)/255;g=float((c>>8)&255)/255;b=float(c&255)/255;phase=0;}
+ scope.remote(value);
+ if(!ssc_privacy::blocked()&&holiday_name(phase))return;
+ if(value.mode==ssc_shared::Mode::solid){auto c=value.colors[0];r=float((c>>16)&255)/255;g=float((c>>8)&255)/255;b=float(c&255)/255;phase=0;}
  else if(!native_phase(phase))phase=0;
 }
 inline void shared_actor_tint(ColorScope& scope,const Identity& identity,float& r,float& g,float& b,float& phase){
@@ -472,7 +500,7 @@ inline unsigned char native_pass_probe(void* context,int id,void* owned_string){
 }
 inline unsigned char __cdecl predicate(void* context,int id,void* owned_string){
     const bool own=local_account(reinterpret_cast<uintptr_t>(owned_string));
-    ssc_shared::Style remote;bool apply=(local_cosmetics()&&own)||shared_account(reinterpret_cast<uintptr_t>(owned_string),remote)||bot_narrow_text(reinterpret_cast<uintptr_t>(owned_string));
+    ssc_shared::Style remote;bool apply=(own&&(local_cosmetics()||holiday_menu()))||shared_account(reinterpret_cast<uintptr_t>(owned_string),remote)||bot_narrow_text(reinterpret_cast<uintptr_t>(owned_string));
     unsigned char result=native_predicate(context,id,owned_string); // original consumes this copy
     observe_native_pass(own,result);
     if(apply)++cosmetic_draws;
@@ -522,12 +550,12 @@ inline void __cdecl local_widget(uintptr_t widget,float p2,void* p3,void* p4,cha
 inline float __cdecl widget_draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase){
  if(!appearance_enabled())return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
     const bool own=drawing_local_widget&&local_account(reinterpret_cast<uintptr_t>(name));ColorScope scope(own,drawing_local_widget);
-    if(own&&local_cosmetics()){++cosmetic_draws;if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
+    if(own&&!holiday_name(phase)&&local_cosmetics()){++cosmetic_draws;if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
     return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
 }
 inline void __cdecl overhead(uintptr_t actor,float alpha,unsigned char p3,uintptr_t p4,unsigned char p5,unsigned char p6){
     struct Scope{uintptr_t previous;Scope(uintptr_t p):previous(drawing_actor){drawing_actor=p;}~Scope(){drawing_actor=previous;}} scope(actor);
-    native_overhead(actor,alpha,p3,p4,p5,p6);
+    if(!ssc_fp::local_label(actor))native_overhead(actor,alpha,p3,p4,p5,p6);
 }
 inline float __cdecl overhead_name(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase,bool native_styled){
  // Native Acid Pass styles are already resolved by the game for this draw.
@@ -577,7 +605,7 @@ inline float __cdecl account_draw(void* renderer,float x,float y,void* name,floa
     ColorScope scope(own);
     if(valid&&!own&&render_private_active()&&bot_text(label))bot_tint(r,g,b,alpha,phase);
     ssc_shared::Style remote;if(valid&&!own&&receive_colors&&shared_text(label,remote))shared_tint(scope,remote,r,g,b,phase);
-    if(local_cosmetics()&&own){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
+    if(own&&!holiday_name(phase)&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
     return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
 }
 // These call sites pass the canonical account string from a leaderboard row,
@@ -589,11 +617,17 @@ inline float canonical_account_draw(void* renderer,float x,float y,void* name,fl
  const bool own=valid&&local_account_key(key);
  ColorScope scope(own);
  ssc_shared::Style remote;if(valid&&!own&&shared_account(key,remote))shared_tint(scope,remote,r,g,b,phase);
- if(own&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
+ if(own&&!holiday_name(phase)&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
  return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
 }
 extern "C" void ssc_vehicle_name_bridge();
 extern "C" float ssc_vehicle_name_draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase,uintptr_t vehicle){
+ // SSC pushes its occupant label matrix at 9ebf74 and pops it at 9ec5f9.
+ // Suppress our car's text and following badges together inside that scope.
+ if(ssc_fp::own_vehicle_label(vehicle,ssc_fp::live,ssc_fp::vehicle)){
+    glScalef(0,0,0);
+    return native_draw(renderer,x,y,name,size,r,g,b,0,align,width,depth,shadow,phase);
+ }
  const bool color_active=appearance_enabled();
  if(!color_active&&!ssc_cup_observer::name_color)
     return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
@@ -630,11 +664,12 @@ extern "C" float ssc_chat_name_draw(void* renderer,float x,float y,void* name,fl
  const bool own=valid&&(local_account_key(key)||generated_label_identity(key).local);
  ColorScope scope(own);
  ssc_shared::Style remote;if(valid&&!own&&shared_account(key,remote))shared_tint(scope,remote,r,g,b,phase);
- if(own&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
+ if(own&&!holiday_name(phase)&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
  return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
 }
 // Actor-attached name labels have a separate render path from overhead names.
 extern "C" float ssc_actor_name_draw(void* renderer,float x,float y,void* name,float size,float r,float g,float b,float alpha,int align,float width,unsigned char depth,unsigned char shadow,float phase,uintptr_t actor){
+ if(ssc_fp::local_label(actor))alpha=0;
  if(!appearance_enabled())return native_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
  const auto identity=identify(actor);const bool own=identity.local;ColorScope scope(own);
  shared_actor_tint(scope,identity,r,g,b,phase);
@@ -659,7 +694,7 @@ inline Wrapped native_wrapped=nullptr;
 inline int widget_wrapped(uintptr_t renderer,float x,float y,float width,float height,void* name,float size,float r,float g,float b,float alpha,int align,int vertical,int first,unsigned char flags,int limit,float start,float end,float phase){
  if(!appearance_enabled())return native_wrapped(renderer,x,y,width,height,name,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
  const bool own=drawing_local_widget&&local_account(reinterpret_cast<uintptr_t>(name));ColorScope scope(own,drawing_local_widget);
- if(own&&local_cosmetics()){++cosmetic_draws;if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
+ if(own&&!holiday_name(phase)&&local_cosmetics()){++cosmetic_draws;if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);}
  return native_wrapped(renderer,x,y,width,height,name,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
 }
 // Shared native text adapters cover cached list/profile/leaderboard widgets as
@@ -673,7 +708,7 @@ struct WideAppearance {
 };
 inline WideAppearance wide_appearance(uintptr_t text){
  WideAppearance value;
- const bool own_enabled=local_cosmetics();
+ const bool own_enabled=local_cosmetics()||ssc_holiday::decorated();
  if(identity_scope>=0){
   value.own=own_enabled&&identity_scope==1;
   return value;
@@ -697,7 +732,7 @@ inline float wide_draw(void* renderer,float x,float y,void* name,float size,floa
  scope.inherit_remote();
  if(appearance.remote)shared_tint(scope,appearance.style,r,g,b,phase);
  if(appearance.bot)bot_tint(r,g,b,alpha,phase);
- if(appearance.own){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
+ if(appearance.own&&!holiday_name(phase)&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
  // The native callee consumes this MSVC string. Inspect before calling and
  // forward exactly once; do not free it or substitute a MinGW string object.
  return native_wide_draw(renderer,x,y,name,size,r,g,b,alpha,align,width,depth,shadow,phase);
@@ -709,7 +744,7 @@ inline int wide_wrapped(uintptr_t renderer,float x,float y,float width,float hei
  scope.inherit_remote();
  if(appearance.remote)shared_tint(scope,appearance.style,r,g,b,phase);
  if(appearance.bot)bot_tint(r,g,b,alpha,phase);
- if(appearance.own){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
+ if(appearance.own&&!holiday_name(phase)&&local_cosmetics()){if(rainbow||gradient){if(!local_phase(phase))phase=0;}solid(r,g,b,phase);++cosmetic_draws;}
  return native_wide_wrapped(renderer,x,y,width,height,name,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
 }
 // Updated modifier panel no longer retains the actor in RBX. Its native
@@ -755,6 +790,53 @@ inline bool account_surfaces_supported(){
   crypto_hash_sha256(actual.data(),bytes.data(),bytes.size());if(sodium_memcmp(actual.data(),expected.data(),32))return false;
  }
  return true;
+}
+struct Foreground {
+    ssc_holiday::WordWave wave{nullptr,0,0};
+    ssc_holiday::WordWave* previous=holiday_run;
+    Foreground(const void* label,float& phase){
+        holiday_run=nullptr;
+        if(!ssc_holiday::text_active()||!label)return;
+        // Both pinned font routines use the same MSVC wide-string layout.
+        auto bytes=static_cast<const unsigned char*>(label);
+        size_t capacity=0;
+        std::memcpy(&wave.count,bytes+16,sizeof(size_t));
+        std::memcpy(&capacity,bytes+24,sizeof(size_t));
+        if(!wave.count||wave.count>capacity||wave.count>65535)return;
+        if(capacity<8)wave.data=reinterpret_cast<const wchar_t*>(label);
+        else std::memcpy(&wave.data,label,sizeof(wave.data));
+        if(!wave.data)return;
+        phase=0.f;
+        wave.phase=ssc_holiday::text_phase();
+        holiday_run=&wave;
+    }
+    ~Foreground(){holiday_run=previous;}
+};
+inline void font_regular(void* self,const void* label,float x,float y,unsigned char render,
+    float* limit,float scale,void* batch,float phase,float opacity,const void* colors,float r,float g,float b){
+    Foreground scope(label,phase);
+    reinterpret_cast<decltype(&font_regular)>(image_base+0x48c620)(
+        self,label,x,y,render,limit,scale,batch,phase,opacity,colors,r,g,b);
+}
+inline void font_clipped(void* self,const void* label,float x,float y,unsigned char render,
+    float* left,float* right,float r,float g,float b,float opacity,float scale,const void* colors,float phase){
+    Foreground scope(label,phase);
+    reinterpret_cast<decltype(&font_clipped)>(image_base+0x48ce70)(
+        self,label,x,y,render,left,right,r,g,b,opacity,scale,colors,phase);
+}
+
+inline bool font_layout_supported(){
+    const auto matches=[](uintptr_t offset,size_t length,const char* hex){
+        std::vector<unsigned char> bytes(length);
+        std::array<unsigned char,32> expected{},actual{};
+        if(!read_bytes(image_base+offset,bytes.data(),length)||
+           sodium_hex2bin(expected.data(),32,hex,64,nullptr,nullptr,nullptr))return false;
+        crypto_hash_sha256(actual.data(),bytes.data(),length);
+        return sodium_memcmp(actual.data(),expected.data(),32)==0;
+    };
+    return ssc_compat::resolve(0x483c50)==0x483c50&&ssc_compat::resolve(0x484570)==0x484570&&
+        matches(0x48c620,0x84f,"88d6b11a5f7a133f8297020b74bfca864603cab1957810c26e106fcb73c4bd5e")&&
+        matches(0x48ce70,0x590,"006d8134becad270d30fc0d8b437d1e13a92e66610e8b6c623b190efb98ad7af");
 }
 inline bool attach(){
     if(!ssc_compat::supports(1))return false;
@@ -896,19 +978,35 @@ inline bool attach(){
         {0x85227a,0x483930,reinterpret_cast<uintptr_t>(draw_styled)},
         {0x852306,0x483930,reinterpret_cast<uintptr_t>(draw)},
         {0x43a32e,0x483930,reinterpret_cast<uintptr_t>(ssc_score_styled_bridge)},
-        {0x43a3b3,0x483930,reinterpret_cast<uintptr_t>(ssc_score_bridge)}};
+        {0x43a3b3,0x483930,reinterpret_cast<uintptr_t>(ssc_score_bridge)},
+        // Foreground passes only. Keep black drop shadows and geometry unchanged.
+        {0x48402a,0x48c620,reinterpret_cast<uintptr_t>(font_regular),true},
+        {0x484126,0x48c620,reinterpret_cast<uintptr_t>(font_regular),true},
+        {0x484221,0x48ce70,reinterpret_cast<uintptr_t>(font_clipped),true},
+        {0x484909,0x48c620,reinterpret_cast<uintptr_t>(font_regular),true},
+        {0x484aa2,0x48c620,reinterpret_cast<uintptr_t>(font_regular),true}};
+    static_assert(sizeof(sites)/sizeof(Site)<=4096/16);
+    constexpr size_t foreground_count=5;
+    const auto valid_call=[](Site site){
+        auto p=reinterpret_cast<unsigned char*>(image_base+site.call);
+        int32_t relative;std::memcpy(&relative,p+1,4);
+        return p[0]==0xe8&&image_base+site.call+5+relative==image_base+site.target;
+    };
+    const bool fonts=font_layout_supported()&&std::all_of(std::end(sites)-foreground_count,std::end(sites),valid_call);
+    const size_t count=std::size(sites)-(fonts?0:foreground_count);
     for(auto& site:sites){if(site.exact)continue;site.call=ssc_compat::resolve(uint32_t(site.call));site.target=ssc_compat::resolve(uint32_t(site.target));}
-    for(auto site:sites){auto p=reinterpret_cast<unsigned char*>(image_base+site.call);int32_t relative;std::memcpy(&relative,p+1,4);if(p[0]!=0xe8||image_base+site.call+5+relative!=image_base+site.target)return false;}
+    if(!std::all_of(sites,sites+count,valid_call))return false;
     unsigned char* bridge=nullptr;
     for(uintptr_t distance=0x10000;distance<0x60000000&&!bridge;distance+=0x10000){uintptr_t address=(image_base+distance)&~uintptr_t(0xffff);bridge=static_cast<unsigned char*>(VirtualAlloc(reinterpret_cast<void*>(address),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));}
     if(!bridge)return false;
-    for(size_t i=0;i<std::size(sites);++i){const unsigned char jump[]={0xff,0x25,0,0,0,0};std::memcpy(bridge+i*16,jump,6);std::memcpy(bridge+i*16+6,&sites[i].hook,8);}
+    for(size_t i=0;i<count;++i){const unsigned char jump[]={0xff,0x25,0,0,0,0};std::memcpy(bridge+i*16,jump,6);std::memcpy(bridge+i*16+6,&sites[i].hook,8);}
     DWORD old;if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}FlushInstructionCache(GetCurrentProcess(),bridge,4096);
     std::array<DWORD,std::size(sites)> protections{};size_t prepared=0;
-    for(auto site:sites){if(!VirtualProtect(reinterpret_cast<void*>(image_base+site.call),5,PAGE_EXECUTE_READWRITE,&protections[prepared])){for(size_t i=prepared;i-->0;){DWORD unused;VirtualProtect(reinterpret_cast<void*>(image_base+sites[i].call),5,protections[i],&unused);}VirtualFree(bridge,0,MEM_RELEASE);return false;}++prepared;}
-    for(size_t i=0;i<std::size(sites);++i){auto p=reinterpret_cast<unsigned char*>(image_base+sites[i].call);int32_t relative=static_cast<int32_t>(reinterpret_cast<uintptr_t>(bridge+i*16)-(image_base+sites[i].call+5));std::memcpy(p+1,&relative,4);FlushInstructionCache(GetCurrentProcess(),p,5);}
+    for(size_t j=0;j<count;++j){const auto site=sites[j];if(!VirtualProtect(reinterpret_cast<void*>(image_base+site.call),5,PAGE_EXECUTE_READWRITE,&protections[prepared])){for(size_t i=prepared;i-->0;){DWORD unused;VirtualProtect(reinterpret_cast<void*>(image_base+sites[i].call),5,protections[i],&unused);}VirtualFree(bridge,0,MEM_RELEASE);return false;}++prepared;}
+    for(size_t i=0;i<count;++i){auto p=reinterpret_cast<unsigned char*>(image_base+sites[i].call);int32_t relative=static_cast<int32_t>(reinterpret_cast<uintptr_t>(bridge+i*16)-(image_base+sites[i].call+5));std::memcpy(p+1,&relative,4);FlushInstructionCache(GetCurrentProcess(),p,5);}
     // Sites share pages: write all first, then unwind protections in reverse order.
-    for(size_t i=std::size(sites);i-->0;){DWORD unused;VirtualProtect(reinterpret_cast<void*>(image_base+sites[i].call),5,protections[i],&unused);}
+    for(size_t i=count;i-->0;){DWORD unused;VirtualProtect(reinterpret_cast<void*>(image_base+sites[i].call),5,protections[i],&unused);}
+    ssc_holiday::text_ready=fonts;
     return true;
 }
 }

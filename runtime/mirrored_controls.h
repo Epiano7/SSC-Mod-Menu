@@ -1,5 +1,6 @@
 #pragma once
 #include "challenge_modes.h"
+#include "first_person_core.h"
 #include "movement_scramble.h"
 #include "mirrored_control_guards.h"
 #include <cstring>
@@ -25,8 +26,28 @@ inline bool write_flags(uintptr_t p,const std::array<unsigned char,4>& flags){
  std::memcpy(reinterpret_cast<void*>(p),flags.data(),flags.size());return true;
 }
 inline void movement(uintptr_t actor,unsigned char blocked){
+ auto& latch=ssc_fp::walk_latch;
+ bool walking=!blocked&&ssc_fp::live&&actor&&actor==ssc_fp::actor&&!ssc_fp::vehicle&&
+     ssc_freecam::state.actor==actor&&ssc_freecam::state.world==ssc_fp::world&&ssc_freecam::player_view::allowed();
+ if(walking&&latch.owner){
+  ssc_fp::Buttons pending{};
+  if(!ssc_names::read(actor+0x3374,pending))walking=false;
+  else if(latch.matches(actor,ssc_fp::world,pending))walking=write_flags(actor+0x3374,latch.input);
+ }
+ if(actor==latch.owner||!ssc_fp::live)latch={};
  original(actor,blocked);
- reverse(actor,blocked,[](uintptr_t p,auto& v){return ssc_names::read(p,v);},write_flags);
+ ssc_fp::Buttons flags{},sent{};
+ bool transformed=false;
+ if(walking&&ssc_names::read(actor+0x3374,flags)&&std::all_of(flags.begin(),flags.end(),[](auto v){return v<=1;})){
+   auto rotated=ssc_fp::view.walk(flags);
+   transformed=rotated==flags||write_flags(actor+0x3374,rotated);
+   sent=rotated;
+ }
+ bool mirrored=reverse(actor,blocked,[](uintptr_t p,auto& v){return ssc_names::read(p,v);},write_flags);
+ if(transformed){
+  if(mirrored)sent={sent[1],sent[0],sent[3],sent[2]};
+  latch.store(actor,ssc_fp::world,flags,sent);
+ }
 }
 template<class Read>bool validate(uintptr_t base,Read read){for(const auto& g:guards){uint64_t h=14695981039346656037ULL;uint32_t i=0;std::array<unsigned char,64> bytes{};for(;g.size-i>=bytes.size();i+=uint32_t(bytes.size())){if(!read(base+g.rva+i,bytes))return false;for(auto b:bytes)h=(h^b)*1099511628211ULL;}for(;i<g.size;++i){unsigned char b=0;if(!read(base+g.rva+i,b))return false;h=(h^b)*1099511628211ULL;}if(h!=g.hash)return false;}return true;}
 inline bool attach(){

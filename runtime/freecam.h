@@ -1,10 +1,16 @@
 #pragma once
 #include "challenge_modes.h"
+#include "performance_metrics.h"
 #include "creator_controls.h"
+#include "first_person_core.h"
+#include "first_person_presentation.h"
+#include "render_dispatch.h"
 #include "freecam_state.h"
 #include "freecam_camera.h"
 #include "freecam_capture.h"
 #include "freecam_ground.h"
+#include <future>
+#include <chrono>
 namespace ssc_freecam {
 inline State state;
 inline bool hide_shadows=false;
@@ -49,7 +55,16 @@ template<class T> bool read(uintptr_t p,T& value){MEMORY_BASIC_INFORMATION m{};i
 inline std::optional<capture::Surface> floor_at(float x,float y){uintptr_t map=0;if(!ground_supported||!read(base+0xdf65d8,map))return std::nullopt;return capture::terrain(map,x,y,[](uintptr_t address,auto& value){return read(address,value);});}
 inline void limit_floor(){auto surface=floor_at(camera.eye.x,camera.eye.y);if(surface)camera.eye.z=std::max(camera.eye.z,surface->z+eye_height);}
 inline void wheel(float steps,bool fine){if(capture::session.active())return;if(fps){capture_fov=std::clamp(capture_fov-steps*(fine?1.f:5.f),20.f,100.f);}else camera.wheel(steps,fine,fly);}
-inline void mouse_look(float dx,float dy){if(!capture::session.active())camera.look(dx,dy);}
+inline void mouse_look(float dx,float dy){
+ if(!ssc_fp::live){if(!capture::session.active())camera.look(dx,dy);return;}
+ if(ssc_fp::selecting||(!dx&&!dy))return;
+ const float rate=ssc_fp::aim.speed();
+ ssc_fp::view.look(dx*rate,dy*rate,ssc_fp::settings);
+ if(ssc_fp::vehicle){
+  ssc_fp::chase.looked=ssc_perf::clock_ms();
+  ssc_fp::Chase::limit(ssc_fp::view);
+ }
+}
 inline bool spectator(){int mode=-1;return read(state.actor+0x8a0,mode)&&mode==3;}
 // +6a39 means a transport exists, not that the session has other players.
 // Native pause logic also uses local authority (+6a38), dedicated-server
@@ -104,11 +119,11 @@ inline bool select_mode(int mode){
 }
 
 inline void capture_mouse(HWND window,bool menu){
- if(!state.active||!fly||menu||!window||GetForegroundWindow()!=window){release_mouse();return;}
+ if(((!state.active||!fly)&&!ssc_fp::live)||menu||!window||GetForegroundWindow()!=window){release_mouse();return;}
  RECT r{};if(!GetClientRect(window,&r)||r.right<=0||r.bottom<=0){stop();return;}
  POINT origin{0,0};ClientToScreen(window,&origin);RECT clip{origin.x,origin.y,origin.x+r.right,origin.y+r.bottom};
  if(!mouse_window){if(!GetCursorPos(&saved_cursor)||!GetClipCursor(&saved_clip)||!register_mouse(window)){stop();return;}saved_shape=GetCursor();mouse_window=window;mouse_center={r.right/2,r.bottom/2};SetCursorPos(origin.x+mouse_center.x,origin.y+mouse_center.y);}
- mouse_center={r.right/2,r.bottom/2};ClipCursor(&clip);SetCursor(nullptr);
+ mouse_center={r.right/2,r.bottom/2};if(!ssc_fp::live)ClipCursor(&clip);SetCursor(nullptr);
 }
 inline void raw_motion(LPARAM lp){
  if(!raw_mouse||!mouse_window||capture::session.active())return;
@@ -120,10 +135,48 @@ inline void raw_motion(LPARAM lp){
   absolute_x=x;absolute_y=y;absolute_seen=true;
  }else {absolute_seen=false;mouse_look(float(input.data.mouse.lLastX),float(input.data.mouse.lLastY));}
 }
+// Use the current game-owned OpenAL context only, with no device or mixer changes.
+struct Ear {
+    using Current=void*(*)();
+    using Get=void(*)(int,float*);
+    using Set=void(*)(int,const float*);
+    Current current=nullptr;Get get=nullptr;Set set=nullptr;
+    void* saved=nullptr;
+    std::array<float,6> prior{};
+    void sync(bool active){
+        if(!active&&!saved)return;
+        if(!current){
+            auto al=GetModuleHandleW(L"openal32_x64.dll");if(!al)return;
+            get=reinterpret_cast<Get>(GetProcAddress(al,"alGetListenerfv"));
+            set=reinterpret_cast<Set>(GetProcAddress(al,"alListenerfv"));
+            current=reinterpret_cast<Current>(GetProcAddress(al,"alcGetCurrentContext"));
+        }
+        if(!current||!get||!set)return;
+        auto ctx=current();if(!ctx)return;
+        if(saved!=ctx)saved=nullptr;
+        if(!active){
+            if(saved)set(0x100f,prior.data());
+            saved=nullptr;return;
+        }
+        if(!saved){
+            get(0x100f,prior.data());
+            for(float k:prior)if(!std::isfinite(k))return;
+            if((prior[0]==0&&prior[1]==0&&prior[2]==0)||(prior[3]==0&&prior[4]==0&&prior[5]==0))return;
+            saved=ctx;
+        }
+        const auto direction=ssc_fp::orientation(ssc_fp::view);
+        set(0x100f,direction.data());
+    }
+};
+inline Ear ear;
+#include "first_person_horizon.h"
+#include "first_person_runtime.h"
 // Called at the final translation of each world render pass, before native
 // inverse-view caches are calculated. Never affects menu/portrait transforms.
-inline void APIENTRY view(float x,float y,float z){
- glTranslatef(x,y,z);if(!state.active){ssc_challenge::world_view();return;}
+// Paint in the map pass (1f38b1). The later actor pass may already have cleared depth.
+inline void apply_view(float x,float y,float z,bool mainWorld){
+ glTranslatef(x,y,z);if(player_view::render(mainWorld))return;
+ if(!state.active){ssc_challenge::world_view();return;}
  GLfloat m[16]{},projection[16]{};glGetFloatv(GL_MODELVIEW_MATRIX,m);glGetFloatv(GL_PROJECTION_MATRIX,projection);camera.projection(projection[0],projection[5]);
  if(!camera.seeded){if(!camera.seed(m)){stop();return;}if(fps)limit_floor();pan_origin=camera.eye;pan_x=state.x;pan_y=state.y;std::copy(projection,projection+16,saved_projection.begin());}
  // A followed player can jump or change the native zoom. Both view and
@@ -156,11 +209,14 @@ inline float* center(uintptr_t context,float* output){
  if(focus_suspended&&actor==state.actor&&world==state.world)state.seen=GetTickCount64();
  state.observe(valid?actor:0,valid?world:0,output[0],output[1],float(width)*32,float(height)*32,GetTickCount64());
  if(state.active&&!permitted())stop();
- if(!state.active){photo_frozen=false;slow_latched=false;camera.reset();release_mouse();}
- ssc_creator::freecam_hide=state.active;
+ if(!state.active){photo_frozen=false;slow_latched=false;camera.reset();if(!ssc_fp::live)release_mouse();}
+ ssc_creator::freecam_hide=state.active||(ssc_fp::live&&!ssc_fp::selecting);
  if(state.active){output[0]=fly&&camera.seeded?camera.eye.x:state.x;output[1]=fly&&camera.seeded?camera.eye.y:state.y;}return result;
 }
-inline void hud(uintptr_t context){restore_bounds();if(clean_view()||(state.active&&hide_hud)){ssc_creator::WriteMask mask;original_hud(context);}else original_hud(context);}
+inline void APIENTRY view(float x,float y,float z){apply_view(x,y,z,false);}
+inline void APIENTRY world_view(float x,float y,float z){apply_view(x,y,z,true);}
+inline void (*first_person_pass)()=nullptr;
+inline void hud(uintptr_t context){restore_bounds();if(ssc_fp::live&&first_person_pass)first_person_pass();if(clean_view()||(state.active&&hide_hud)){ssc_creator::WriteMask mask;original_hud(context);}else original_hud(context);}
 inline void poll_entry(uint64_t now){
  if(pending_since){
   if(state.actor!=pending_actor||state.world!=pending_world||!state.ready||now<state.seen||now-state.seen>500||now<pending_since||now-pending_since>5000){pending_since=0;entry_status=L"Spectator switch was not confirmed. Try the game menu.";}
@@ -178,12 +234,13 @@ inline void tick(uint64_t now,bool menu,HWND window=nullptr,float precise_dt=-1)
  if(fps)capture::floor_flight(camera,side,forward,rise,fly_speed*scale*dt,eye_height,[](float x,float y){return floor_at(x,y);});
  else camera.move(side,forward,rise,fly_speed*scale*dt);}
 
- if(!state.active){photo_frozen=false;slow_latched=false;camera.reset();release_mouse();restore_bounds();}capture_mouse(window,menu);
+ if(!state.active){photo_frozen=false;slow_latched=false;camera.reset();restore_bounds();}
+ if(!ssc_fp::live)capture_mouse(window,menu);
  ssc_creator::freecam_hide=state.active;
 }
-inline void suspend_focus(){capture::session.cancel();focus_suspended=true;release_mouse();slow_latched=false;std::fill(std::begin(keys),std::end(keys),false);}
+inline void suspend_focus(){player_view::pause();capture::session.cancel();focus_suspended=true;release_mouse();slow_latched=false;std::fill(std::begin(keys),std::end(keys),false);}
 inline void resume_focus(){focus_suspended=false;state.last=GetTickCount64();if(state.ready)state.seen=state.last;}
-inline void lose_focus(){stop();std::fill(std::begin(keys),std::end(keys),false);}
+inline void lose_focus(){player_view::end();stop();std::fill(std::begin(keys),std::end(keys),false);}
 inline bool key(UINT message,WPARAM key,bool menu){
  if(key>=256)return false;
  bool down=message==WM_KEYDOWN||message==WM_SYSKEYDOWN,up=message==WM_KEYUP||message==WM_SYSKEYUP;
@@ -195,7 +252,7 @@ inline bool key(UINT message,WPARAM key,bool menu){
 }
 // Replace only the paired billboard rotations, retaining native translation,
 // scale, visibility decisions and matrix push/pop. Pan remains entirely native.
-inline bool billboard_active(){return state.active&&fly&&camera.seeded;}
+inline bool billboard_active(){return ssc_fp::live||(state.active&&fly&&camera.seeded);}
 inline void APIENTRY billboard_yaw(float angle,float x,float y,float z){if(!billboard_active())glRotatef(angle,x,y,z);}
 inline void APIENTRY billboard_pitch(float angle,float x,float y,float z){
  // Native callers push a matrix around each label assembly. Collapse only
@@ -206,11 +263,34 @@ inline void APIENTRY billboard_pitch(float angle,float x,float y,float z){
  // Parent objects can add their own tilt. Remove the complete current
  // rotation, not just the camera's rotation, keeping the anchor and scale.
  float m[16];glGetFloatv(GL_MODELVIEW_MATRIX,m);
- for(int col=0;col<3;++col){float scale=std::sqrt(m[col*4]*m[col*4]+m[col*4+1]*m[col*4+1]+m[col*4+2]*m[col*4+2]);for(int row=0;row<3;++row)m[col*4+row]=col==row?scale:0;}
+ const float size=ssc_fp::live?ssc_fp::label_scale(m[14]/ssc_fp::aim.magnification(),float(ssc_fp::settings.fov)):1.f;
+ for(int col=0;col<3;++col){float scale=size*std::sqrt(m[col*4]*m[col*4]+m[col*4+1]*m[col*4+1]+m[col*4+2]*m[col*4+2]);for(int row=0;row<3;++row)m[col*4+row]=col==row?scale:0;}
  glLoadMatrixf(m);
+}
+// Only the local actor's no-world-target notifications should follow the view.
+// SSC also uses these passes for other actors and for explicit impact points.
+inline bool actor_origin=false;
+inline int notice_row=0,reward_row=0;
+inline void APIENTRY notice_place(float x,float y,float z){
+    actor_origin=false;
+    if(ssc_fp::live&&ssc_fp::actor){
+        Vec3 point{};
+        actor_origin=read(ssc_fp::actor+0x2ca0,point)&&point.x==x&&point.y==y;
+    }
+    glTranslatef(x,y,z);
+}
+template<bool Reward> inline void APIENTRY notice_pitch(float angle,float x,float y,float z){
+    bool local=actor_origin;actor_origin=false;
+    if(local&&ssc_fp::live){
+        float m[16],p[16];glGetFloatv(GL_MODELVIEW_MATRIX,m);glGetFloatv(GL_PROJECTION_MATRIX,p);
+        auto& row=Reward?reward_row:notice_row;
+        if(ssc_fp::status_plane(m,p,row,Reward)){++row;glLoadMatrixf(m);return;}
+    }
+    billboard_pitch(angle,x,y,z);
 }
 using Listener3f=void(*)(int,float,float,float);inline Listener3f native_listener=nullptr;
 inline Vec3 listening_position(float x,float y,float z){
+ if(ssc_fp::live)return player_view::anchor;
  if(!state.active)return{x,y,z};
  if(fly&&camera.seeded)return camera.eye;
  return{state.x,state.y,z};
@@ -221,25 +301,160 @@ inline void listener(int property,float x,float y,float z){
   float position[]={x,y,z};std::memcpy(reinterpret_cast<void*>(base+0xe13508),position,sizeof position);
  }
  native_listener(property,x,y,z);
+ if(property==0x1004)ear.sync(ssc_fp::live);
 }
 using Scene=void(*)();inline Scene native_scene=nullptr;
 inline void scene(){
+ notice_row=reward_row=0;actor_origin=false;
  // This is the native render-only Shadows switch, scoped to one world draw.
  // Restore it even when Freecam stops during that draw; never save game config.
  auto flag=reinterpret_cast<unsigned char*>(base+0xfbdb9d);
  const unsigned char previous=*flag;
- const bool chaos_view=!state.active&&ssc_challenge::active()&&ssc_challenge::view_supported&&(ssc_challenge::chaos.effects[5]||ssc_challenge::chaos.effects[6]);
- std::array<float,16> prior_projection{};if(chaos_view){glGetFloatv(GL_PROJECTION_MATRIX,prior_projection.data());ssc_challenge::view_output_valid=false;}
- const bool hidden=state.active&&hide_shadows;
+ const bool chaos_view=!ssc_fp::live&&!state.active&&ssc_challenge::active()&&ssc_challenge::view_supported&&(ssc_challenge::chaos.effects[5]||ssc_challenge::chaos.effects[6]);
+ std::array<float,16> prior_projection{};const bool restore_projection=chaos_view||ssc_fp::live;
+ if(restore_projection){glGetFloatv(GL_PROJECTION_MATRIX,prior_projection.data());ssc_challenge::view_output_valid=false;}
+ const bool hidden=(state.active&&hide_shadows)||(ssc_fp::live&&ssc_fp::settings.hide_shadows);
  if(hidden)*flag=0;
- native_scene();
- if(chaos_view){GLint mode=GL_MODELVIEW;glGetIntegerv(GL_MATRIX_MODE,&mode);glMatrixMode(GL_PROJECTION);glLoadMatrixf(prior_projection.data());glMatrixMode(mode);ssc_challenge::view_output_valid=false;}
+ {
+  ssc_perf::Scope world_time(ssc_perf::fp_world,ssc_fp::live);
+  ssc_perf::Scope drive_time(ssc_perf::fp_drive,ssc_fp::live&&ssc_fp::vehicle);
+  native_scene();
+ }
+ if(restore_projection){GLint mode=GL_MODELVIEW;glGetIntegerv(GL_MATRIX_MODE,&mode);glMatrixMode(GL_PROJECTION);glLoadMatrixf(prior_projection.data());glMatrixMode(mode);ssc_challenge::view_output_valid=false;}
  if(hidden)*flag=previous;
 }
 using DebugDraw=void(*)(uintptr_t,uintptr_t,uintptr_t,int);inline DebugDraw native_debug=nullptr;
 inline void debug_draw(uintptr_t a,uintptr_t b,uintptr_t c,int d){if(clean_view()||(state.active&&hide_diagnostics)){ssc_creator::WriteMask mask;native_debug(a,b,c,d);}else native_debug(a,b,c,d);}
+// The native navigation layer calculates a screen-space angle from two projections.
+// Keep the original radius so normal visibility thresholds and distance formatting
+// still apply. This call is scoped to the destination, never the aiming projection.
+struct ScreenPoint{float x,y;};
+using ProjectPoint=ScreenPoint*(*)(uintptr_t,ScreenPoint*,float,float,float,unsigned char);
+inline ProjectPoint project_point=nullptr;
+inline ScreenPoint* objective(uintptr_t scene_ptr,ScreenPoint* dst,float x,float y,float z,unsigned char mode){
+    auto result=project_point(scene_ptr,dst,x,y,z,mode);
+    if(!ssc_fp::live||!dst||dst!=result)return result;
+    int width=0,height=0;
+    if(!read(base+0xfbdc80,width)||!read(base+0xfbdc84,height)||width<100||height<100||width>32768||height>32768)return result;
+    const auto pos=player_view::anchor;
+    float right=0,down=0;
+    if(!ssc_fp::bearing(ssc_fp::view,x-pos.x,y-pos.y,right,down))return result;
+    float radius=std::hypot(dst->x-width*.5f,dst->y-height*.5f);
+    if(!std::isfinite(radius)||radius>1.e7f)return result;
+    dst->x=width*.5f+right*radius;dst->y=height*.5f+down*radius;
+    return result;
+}
+// Let SSC advance its model and attachments even when drawing inside the
+// local mesh. Mask only that actor, with no near-plane change to scenery.
+using BodyPass=void(*)(uintptr_t,uintptr_t,float,float,float,unsigned char,unsigned char,unsigned char,float,float);
+inline void player_body(uintptr_t actor,uintptr_t scene,float x,float y,float z,
+                        unsigned char a,unsigned char b,unsigned char c,float u,float v){
+    auto render_body=reinterpret_cast<BodyPass>(base+0x839770);
+    if(ssc_fp::live&&!ssc_fp::vehicle&&actor&&actor==ssc_fp::actor&&actor==state.actor&&
+       ssc_fp::world==state.world&&player_view::allowed()){
+        ssc_creator::WriteMask mask;
+        render_body(actor,scene,x,y,z,a,b,c,u,v);
+    }else render_body(actor,scene,x,y,z,a,b,c,u,v);
+}
+// All added transforms are local to an SSC matrix push/pop pair. Preserve
+// the original camera rotations for top-down play and the separate Freecam.
+inline void APIENTRY panel_yaw(float a,float x,float y,float z){
+ if(!ssc_fp::live)glRotatef(a,x,y,z);
+}
+inline void APIENTRY panel_pitch(float a,float x,float y,float z){
+ if(ssc_fp::live)billboard_pitch(a,x,y,z);else glRotatef(a,x,y,z);
+}
+// Overhead vitals use a separate call from the local bottom HUD. Retain the
+// native pass and suppress just its billboard, including airborne frames.
+inline bool local_vitals=false;
+using VitalsPass=void(*)(uintptr_t,float,unsigned char,uintptr_t,unsigned char);
+inline void vitals_pass(uintptr_t who,float alpha,unsigned char flag,uintptr_t ctx,unsigned char opt){
+ const bool saved=local_vitals;
+ local_vitals=ssc_fp::local_label(who)&&who==state.actor&&ssc_fp::world==state.world;
+ reinterpret_cast<VitalsPass>(base+0x859220)(who,alpha,flag,ctx,opt);
+ local_vitals=saved;
+}
+inline void APIENTRY vitals_pitch(float a,float x,float y,float z){
+ if(local_vitals&&ssc_fp::live){glScalef(0,0,0);return;}
+ billboard_pitch(a,x,y,z);
+}
+// SSC takes a snapshot of a plain shot's local cursor here. For other
+// players, explicit skill targets, throws and the overhead camera the
+// original value is always passed through. Never write to the actor.
+inline void copy_local_cursor(uintptr_t queue,const Vec3* source){
+    using Copy=void(*)(uintptr_t,const Vec3*);
+    auto actor=ssc_fp::actor;
+    float target[3]{};
+    if(ssc_fp::live&&actor&&queue==actor+0x2a10&&reinterpret_cast<uintptr_t>(source)==actor+0x292c){
+        uintptr_t begin=0,end=0;int slot=-1;
+        if(read(actor+0x12a0,begin)&&read(actor+0x12a8,end)&&begin&&end>=begin&&
+           (end-begin)%0x758==0&&(end-begin)/0x758<=16&&read(actor+0x28fc,slot)&&
+           slot>=0&&uintptr_t(slot)<(end-begin)/0x758&&
+           player_view::shot_point(actor,begin+uintptr_t(slot)*0x758,target)){
+            const Vec3 cursor{target[0],target[1],target[2]};
+            reinterpret_cast<Copy>(base+0x1ec40)(queue,&cursor);
+            return;
+        }
+    }
+    reinterpret_cast<Copy>(base+0x1ec40)(queue,source);
+}
+#include "first_person_world.h"
 inline bool matches(const unsigned char* b,size_t size){
- if(size<0x86e70c)return false;
+ if(size<0xa139f5)return false;
+ // World light sprites and their shared quad writer, including all seven direct calls.
+ if(ssc_creator::hash(b+0x31fe40,0x2148)!=0x7e216319cca25669ULL)return false;
+ if(ssc_creator::hash(b+0x1c51e0,0x24d)!=0x8492f1e35785b69fULL)return false;
+ if(ssc_creator::hash(b+0x7c2f60,0x50)!=0x4331324a7a71655aULL||
+    ssc_creator::hash(b+0x84fdd5,0x718)!=0xe8c4b953a9a1b4faULL||
+    ssc_creator::hash(b+0x7d9c10,0xc6)!=0x578a4a950e190fceULL)return false;
+ if(ssc_creator::hash(b+0x33a9cf,0x22)!=0xd2dcb36442d6e694ULL)return false;
+ if(ssc_creator::hash(b+0x782980,0x2e5)!=0xc2e4078e4f19b584ULL)return false;
+ if(ssc_creator::hash(b+0x5941aa,0x2c)!=0x29951eccc6adb3caULL)return false;
+ if(ssc_creator::hash(b+0x594430,0x2b)!=0xb9b258248d1ba63aULL)return false;
+ if(ssc_creator::hash(b+0x596d1a,0x32)!=0xca5ac799b4bb270aULL)return false;
+ if(ssc_creator::hash(b+0xa132eb,0x4d)!=0xcdddd9bf04369bf5ULL)return false;
+ if(ssc_creator::hash(b+0x7fc27f,0x13)!=0xbe31b0b18e07050cULL||
+    ssc_creator::hash(b+0x1ec40,0x98)!=0xd4ec9db224b1c9c5ULL)return false;
+ struct Panel{uint32_t yaw,pitch;uint64_t expected;};
+ static constexpr Panel panels[]={
+  {0x59463d,0x594654,0x458b30a188819ef6ULL},
+  {0x595286,0x5952a0,0x2e56aa709a0500ULL},
+  {0x598c66,0x598c7d,0xade5764d95726a4bULL},
+  {0x598fd7,0x598fef,0x632dfed244976f8fULL},
+  {0x5993a0,0x5993b8,0xda237bbb39328802ULL},
+  {0x850f13,0x850f2c,0x637550820d91fe18ULL},
+  {0x854108,0x854120,0xd0515f5b2e041753ULL},
+  {0x85442e,0x854446,0x31d5a7610e7096dcULL},
+  {0x8548c4,0x8548db,0x9b53d6689d1256adULL},
+  {0x854d86,0x854d9e,0x97396d117d66fbbdULL},
+  {0x85ddbf,0x85ddd7,0x6623687252039ee3ULL},
+  {0x9ed31e,0x9ed338,0x96af901c8a4bbdd5ULL},
+  {0x9ed6ad,0x9ed6c6,0xa8e8417373e00e09ULL},
+  {0x9ed9ed,0x9eda06,0xdeb4847ab0985a86ULL},
+  {0x9edd05,0x9edd1f,0xcfb0bf2ad2e4a908ULL},
+  {0xa139d8,0xa139ef,0x7fc8a575ee31c3fbULL},
+ };
+ for(auto p:panels){
+  if(ssc_creator::hash(b+p.yaw-12,p.pitch-p.yaw+18)!=p.expected)return false;
+  for(auto site:{p.yaw,p.pitch}){
+   int32_t d=0;std::memcpy(&d,b+site+2,4);
+   if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdfc878)return false;
+  }
+ }
+ for(uint32_t site:{0x34019eu,0x3401e5u}){
+  int32_t d=0;std::memcpy(&d,b+site+1,4);
+  if(b[site]!=0xe8||int64_t(site)+5+d!=0x859220)return false;
+ }
+ if(ssc_creator::hash(b+0x839770,0x6c9f)!=0x41c403b75ad1f067ULL)return false;
+ for(uint32_t site:{0x838cb3u,0x839268u}){
+    int32_t rel=0;std::memcpy(&rel,b+site+1,4);
+    if(b[site]!=0xe8||int64_t(site)+5+rel!=0x839770)return false;
+ }
+ if(ssc_creator::hash(b+0x834e70,0xdfd)!=0x28ad27e407e121fdULL||
+    ssc_creator::hash(b+0x1d25e0,0x48f)!=0x22794d7fb33b6af7ULL||
+    ssc_creator::hash(b+0x1d3020,0xd4)!=0xa944b632a017dabbULL)return false;
+ if(ssc_creator::hash(b+0x3ccd20,0xb74)!=0xacbc943351faa6ddULL||
+    ssc_creator::hash(b+0x1d2a70,0x5aa)!=0x876bd2a436232c24ULL)return false;
  const unsigned char caller[]={0x0,0xf,0x28,0xc2,0xf2,0xf,0x59,0xd8,0xf2,0xf,0x11,0x1d,0x84,0x55,0x75,0x0,0xe8,0x2f,0x31,0x98,0xff,0x40,0x32,0xff,0xf2,0xf,0x11,0x35,0x74,0x55,0x75,0x0};
  if(std::memcmp(b+0x86e6ec,caller,sizeof caller)!=0)return false;
  if(ssc_creator::hash(b+0x85e030,0x1b36)!=0xcd7e1c04d1a73519ULL)return false;
@@ -259,19 +474,95 @@ inline bool attach(){
  auto b=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));if(!b)return false;auto dos=reinterpret_cast<IMAGE_DOS_HEADER*>(b);if(dos->e_magic!=IMAGE_DOS_SIGNATURE)return false;auto nt=reinterpret_cast<IMAGE_NT_HEADERS*>(b+dos->e_lfanew);if(nt->Signature!=IMAGE_NT_SIGNATURE||!matches(b,nt->OptionalHeader.SizeOfImage))return false;
  base=reinterpret_cast<uintptr_t>(b);ground_supported=ssc_creator::hash(b+0x584ad0,0x229)==0xc19ec573c33fb8c6ULL;unsigned char* bridge=nullptr;
  native_time_scale=reinterpret_cast<TimeScale>(b+0x2b9520);
+ project_point=reinterpret_cast<ProjectPoint>(b+0x1d2a70);
  native_scene=reinterpret_cast<Scene>(b+0x1f1830);
  native_debug=reinterpret_cast<DebugDraw>(b+0x1aca80);
  native_listener=*reinterpret_cast<Listener3f*>(b+0xb91b30);
  native_spectator_request=reinterpret_cast<SpectatorRequest>(b+0x434a90);
  for(uintptr_t d=0x10000;d<0x60000000&&!bridge;d+=0x10000)bridge=static_cast<unsigned char*>(VirtualAlloc(reinterpret_cast<void*>((base+d)&~uintptr_t(0xffff)),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
  if(!bridge)return false;
- uintptr_t hooks[]={reinterpret_cast<uintptr_t>(center),reinterpret_cast<uintptr_t>(hud),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(view),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(time_scale),reinterpret_cast<uintptr_t>(listener),reinterpret_cast<uintptr_t>(billboard_yaw),reinterpret_cast<uintptr_t>(billboard_pitch),reinterpret_cast<uintptr_t>(scene)};const unsigned char jump[]={0xff,0x25,0,0,0,0};
- for(int i=0;i<22;++i){std::memcpy(bridge+16*i,jump,6);std::memcpy(bridge+16*i+6,&hooks[i],8);}DWORD old=0;
- if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}FlushInstructionCache(GetCurrentProcess(),bridge,352);
- unsigned char* sites[]={b+0x1f1fce,b+0x1f3110,b+0x1f2b98,b+0x1f2e3c,b+0x1f3a61,b+0x58bfda,b+0x58bff4,b+0x5915ff,b+0x591618,b+0x85205e,b+0x852078,b+0x859903,b+0x85991d,b+0x858dd5,b+0x858dee,b+0x8529a8,b+0x8529c2,b+0x217630,b+0x1f19cc,b+0x85e4a6,b+0x85e4c0,b+0x86e6fc};DWORD protection[22]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5};
- for(int i=0;i<22;++i)if(!VirtualProtect(sites[i],lengths[i],PAGE_EXECUTE_READWRITE,&protection[i])){for(int j=0;j<i;++j){DWORD ignored;VirtualProtect(sites[j],lengths[j],protection[j],&ignored);}VirtualFree(bridge,0,MEM_RELEASE);return false;}
+ uintptr_t hooks[]={
+  reinterpret_cast<uintptr_t>(center),
+  reinterpret_cast<uintptr_t>(hud),
+  reinterpret_cast<uintptr_t>(view),
+  reinterpret_cast<uintptr_t>(view),
+  reinterpret_cast<uintptr_t>(world_view),
+  reinterpret_cast<uintptr_t>(billboard_yaw),
+  reinterpret_cast<uintptr_t>(billboard_pitch),
+  reinterpret_cast<uintptr_t>(billboard_yaw),
+  reinterpret_cast<uintptr_t>(billboard_pitch),
+  reinterpret_cast<uintptr_t>(billboard_yaw),
+  reinterpret_cast<uintptr_t>(billboard_pitch),
+  reinterpret_cast<uintptr_t>(billboard_yaw),
+  reinterpret_cast<uintptr_t>(vitals_pitch),
+  reinterpret_cast<uintptr_t>(billboard_yaw),
+  reinterpret_cast<uintptr_t>(billboard_pitch),
+  reinterpret_cast<uintptr_t>(billboard_yaw),
+  reinterpret_cast<uintptr_t>(notice_pitch<true>),
+  reinterpret_cast<uintptr_t>(time_scale),
+  reinterpret_cast<uintptr_t>(listener),
+  reinterpret_cast<uintptr_t>(billboard_yaw),
+  reinterpret_cast<uintptr_t>(notice_pitch<false>),
+  reinterpret_cast<uintptr_t>(scene),
+  reinterpret_cast<uintptr_t>(objective),
+  reinterpret_cast<uintptr_t>(notice_place),
+  reinterpret_cast<uintptr_t>(notice_place),
+  reinterpret_cast<uintptr_t>(player_view::cursor_point),
+  reinterpret_cast<uintptr_t>(player_view::cursor_origin),
+  reinterpret_cast<uintptr_t>(player_view::cursor_point),
+  reinterpret_cast<uintptr_t>(player_body),
+  reinterpret_cast<uintptr_t>(player_body),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(panel_yaw),
+  reinterpret_cast<uintptr_t>(panel_pitch),
+  reinterpret_cast<uintptr_t>(vitals_pass),
+  reinterpret_cast<uintptr_t>(vitals_pass),reinterpret_cast<uintptr_t>(copy_local_cursor),
+  reinterpret_cast<uintptr_t>(render_shot),
+  reinterpret_cast<uintptr_t>(ground_icon<19>),reinterpret_cast<uintptr_t>(ground_icon<0>),
+  reinterpret_cast<uintptr_t>(ground_icon<19>),reinterpret_cast<uintptr_t>(ground_icon<20>),
+  reinterpret_cast<uintptr_t>(light_sprite),
+  reinterpret_cast<uintptr_t>(light_sprite),
+  reinterpret_cast<uintptr_t>(light_sprite),
+  reinterpret_cast<uintptr_t>(light_sprite),
+  reinterpret_cast<uintptr_t>(light_sprite),
+  reinterpret_cast<uintptr_t>(light_sprite),
+  reinterpret_cast<uintptr_t>(light_sprite)};const unsigned char jump[]={0xff,0x25,0,0,0,0};
+ for(int i=0;i<int(std::size(hooks));++i){std::memcpy(bridge+16*i,jump,6);std::memcpy(bridge+16*i+6,&hooks[i],8);}DWORD old=0;
+ if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}FlushInstructionCache(GetCurrentProcess(),bridge,sizeof(hooks)/sizeof(hooks[0])*16);
+ unsigned char* sites[]={b+0x1f1fce,b+0x1f3110,b+0x1f2b98,b+0x1f2e3c,b+0x1f3a61,b+0x58bfda,b+0x58bff4,b+0x5915ff,b+0x591618,b+0x85205e,b+0x852078,b+0x859903,b+0x85991d,b+0x858dd5,b+0x858dee,b+0x8529a8,b+0x8529c2,b+0x217630,b+0x1f19cc,b+0x85e4a6,b+0x85e4c0,b+0x86e6fc,b+0x3ccdec,b+0x85e43b,b+0x85298f,b+0x834f9a,b+0x834faa,b+0x8355de,b+0x838cb3,b+0x839268,b+0x59463d,b+0x594654,b+0x595286,b+0x5952a0,b+0x598c66,b+0x598c7d,b+0x598fd7,b+0x598fef,b+0x5993a0,b+0x5993b8,b+0x850f13,b+0x850f2c,b+0x854108,b+0x854120,b+0x85442e,b+0x854446,b+0x8548c4,b+0x8548db,b+0x854d86,b+0x854d9e,b+0x85ddbf,b+0x85ddd7,b+0x9ed31e,b+0x9ed338,b+0x9ed6ad,b+0x9ed6c6,b+0x9ed9ed,b+0x9eda06,b+0x9edd05,b+0x9edd1f,b+0xa139d8,b+0xa139ef,b+0x34019e,b+0x3401e5,b+0x7fc28d,b+0x33a9ec,b+0x5941d0,b+0x594455,b+0x596d46,b+0xa13332,b+0x3205a2,b+0x320665,b+0x320d60,b+0x321251,b+0x3218eb,b+0x321bc7,b+0x321c87};DWORD protection[std::size(hooks)]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5,5,6,6,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,6,6,6,6,5,5,5,5,5,5,5};
+ static_assert(std::size(hooks)==std::size(sites)&&std::size(sites)==std::size(lengths)&&sizeof(hooks)/sizeof(hooks[0])*16<=4096);
+ for(int i=0;i<int(std::size(hooks));++i)if(!VirtualProtect(sites[i],lengths[i],PAGE_EXECUTE_READWRITE,&protection[i])){for(int j=0;j<i;++j){DWORD ignored;VirtualProtect(sites[j],lengths[j],protection[j],&ignored);}VirtualFree(bridge,0,MEM_RELEASE);return false;}
  original_center=reinterpret_cast<Center>(b+0x453770);original_hud=reinterpret_cast<Hud>(b+0x3bb680);
- for(int i=0;i<22;++i){int32_t d=int32_t(reinterpret_cast<uintptr_t>(bridge+16*i)-reinterpret_cast<uintptr_t>(sites[i]+5));sites[i][0]=0xe8;std::memcpy(sites[i]+1,&d,4);if(lengths[i]==6)sites[i][5]=0x90;FlushInstructionCache(GetCurrentProcess(),sites[i],lengths[i]);}
- for(int i=21;i>=0;--i){DWORD ignored;VirtualProtect(sites[i],lengths[i],protection[i],&ignored);}return true;
+ for(int i=0;i<int(std::size(hooks));++i){int32_t d=int32_t(reinterpret_cast<uintptr_t>(bridge+16*i)-reinterpret_cast<uintptr_t>(sites[i]+5));sites[i][0]=0xe8;std::memcpy(sites[i]+1,&d,4);if(lengths[i]==6)sites[i][5]=0x90;FlushInstructionCache(GetCurrentProcess(),sites[i],lengths[i]);}
+ for(int i=int(std::size(hooks))-1;i>=0;--i){DWORD ignored;VirtualProtect(sites[i],lengths[i],protection[i],&ignored);}return true;
 }
 }

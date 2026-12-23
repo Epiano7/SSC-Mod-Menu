@@ -3,6 +3,7 @@
 #include "audio_codec.h"
 #include "sound_pool_playback.h"
 #include "music_stream.h"
+#include "music_catalog.h"
 #include "third_party/json.hpp"
 #include <map>
 #include <set>
@@ -52,17 +53,7 @@ inline std::wstring readable(const std::filesystem::path& path){
     if(!result.empty())result[0]=towupper(result[0]);
     return result;
 }
-// Verified against the v0.992 native playlist builder (RVA 0x97d480),
-// not against files merely left in data/sounds. Other name references in the
-// music selector are legacy comparisons, not playlist registrations.
-inline std::string music_family(const std::filesystem::path& path){
- auto name=path.stem().wstring();
- for(const auto* base:{L"stabBeat",L"skyCity",L"grooveRide",L"outRunner",L"acidSpray",L"nitrogen",L"onAWire",L"darkTension",L"cyberneticIndustry",L"sonicWarfare",L"epicAssault"}){
-  if(name==base||name==std::wstring(base)+L"Intense"){std::wstring stem(base);return "music:"+std::string(stem.begin(),stem.end());}
- }
- return "";
-}
-inline bool used_music(const std::filesystem::path& path){return path.stem()==L"nightDrive"||!music_family(path).empty();}
+
 // Explicit related clips, including state-dependent alternatives. Do not infer
 // families by stripping digits: weapon names such as AK47 are independent clips.
 inline std::string family(const Entry& e){

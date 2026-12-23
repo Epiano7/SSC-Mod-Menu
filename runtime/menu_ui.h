@@ -101,7 +101,7 @@ int color_popup=-2,picker_drag=0;unsigned picker_original=0;bool picker_old_grad
 ssc_color::HSV picker_hsv;std::wstring picker_hex;
 void close_color_picker(bool cancel=false);
 unsigned quick_mask=127;
-constexpr int quick_module_count=15;int quick_scroll=0;
+constexpr int quick_module_count=16;int quick_scroll=0;
 int quick_count(){int n=0;for(int i=0;i<quick_module_count;++i)n+=(quick_mask>>i)&1;return n;}
 int quick_height(){return 186+64*std::min(7,quick_count())+(quick_count()>7?36:0);}
 bool auto_rule_editor=false,auto_guide=false;int auto_list_page=0,auto_guide_page=0;
@@ -178,7 +178,31 @@ void log(const char* message) {
 void activate(int id);
 void commit_text(){if(color_editing&&settings_page==4&&color_buffer.size()==6)activate(189);if(chat_editing)activate(321);if(color_editing&&settings_page==18&&ssc_names::private_visible()){unsigned rgb,alpha;if(ssc_names::parse_bot_color(color_buffer,rgb,alpha))activate(537);}}
 std::string kos_handle;bool kos_handle_editing=false;bool command_sender_editing=false;std::string command_sender_buffer;
-void cancel_edit(){kos_handle_editing=false;command_sender_editing=false;postgame_binding=false;capture_binding=false;photo_binding=false;slow_binding=false;speed_dragging=false;close_color_picker();private_editing=false;private_label_editing=false;credits_popup=false;commit_text();dropdown=-1;chat_editing=false;sound_search_editing=false;color_editing=false;rpc_editing=false;rpc_error=false;dirty=true;}
+int fp_drag=0,fp_release=0;
+bool fp_binding=false;
+bool fp_key_ok(int k){
+    return k>=VK_F1&&k<=VK_F12&&k!=VK_F3&&k!=VK_F4&&k!=VK_F10&&k!=VK_F12&&
+        k!=menu_hotkey&&k!=postgame_hotkey&&k!=ssc_freecam::photo_key&&
+        k!=ssc_freecam::capture_key&&k!=ssc_freecam::slow_key;
+}
+struct FpSlider {int& value;int lo,hi;};
+FpSlider fp_slider(int id){
+    auto& s=ssc_fp::settings;
+    switch(id){
+        case 2210:return {s.fov,60,120};
+        case 2211:return {s.sensitivity,5,300};
+        case 2212:return {s.vertical,5,300};
+        case 2213:return {s.size,1,18};
+        case 2215:return {s.range,55,120};
+        default:return {s.gap,0,12};
+    }
+}
+void fp_move(int x){
+    auto s=fp_slider(fp_drag);
+    float t=std::clamp(((x-panel_x)/draw_scale-560)/350.f,0.f,1.f);
+    s.value=s.lo+int(std::lround((s.hi-s.lo)*t));dirty=true;
+}
+void cancel_edit(){fp_binding=false;fp_drag=0;kos_handle_editing=false;command_sender_editing=false;postgame_binding=false;capture_binding=false;photo_binding=false;slow_binding=false;speed_dragging=false;close_color_picker();private_editing=false;private_label_editing=false;credits_popup=false;commit_text();dropdown=-1;chat_editing=false;sound_search_editing=false;color_editing=false;rpc_editing=false;rpc_error=false;dirty=true;}
 void save() {
     ssc_names::cosmetics=cosmetic_requested&&ssc_compat::supports(1);
     ssc_rpc::submit(rpc_requested&&presence_supported,rpc_id,rpc_timer,rpc_preview);
@@ -193,8 +217,17 @@ void save() {
     out<<"ignored_update_version="<<ssc_update::ignored_version<<"\n";
     out<<"cosmetics_policy_seen="<<cosmetics_notice_account<<"\n";
     out<<"cosmetics_notice_migration="<<cosmetics_policy.existing_users<<"\ncosmetics_notice_accounts="<<cosmetics_policy.encode()<<"\n";
+    out<<"holiday_all_text="<<ssc_holiday::all_text.load()<<"\n";
+    out<<"holiday_menu="<<ssc_holiday::enabled.load()<<"\n";
     out<<"show_update_notes="<<show_update_notes<<"\nseen_release_notes="<<seen_release_notes<<"\n";
     out<<"camera_relative_driving="<<ssc_vehicle::enabled.load()<<"\n";
+    {const auto& s=ssc_fp::settings;
+     out<<"fp_smooth_walk="<<s.smooth_walk<<"\n";
+     out<<"fp_horizon="<<s.horizon<<"\n";
+     out<<"fp_hide_shadows="<<s.hide_shadows<<"\n";
+     out<<"fp_distance="<<s.range<<"\nfp_fov="<<s.fov<<"\nfp_sens="<<s.sensitivity<<"\nfp_vertical="<<s.vertical
+        <<"\nfp_separate="<<s.separate<<"\nfp_key="<<s.key<<"\nfp_size="<<s.size
+        <<"\nfp_gap="<<s.gap<<"\nfp_color="<<s.color<<"\nfp_show_item="<<s.show_item<<"\nfp_show_hits="<<s.show_hits<<"\nfp_animate="<<s.animate<<"\nfp_soften="<<s.soften<<"\nfp_ads="<<s.ads<<"\nfp_dynamic="<<s.dynamic<<"\n";}
     out<<"freecam_hide_shadows="<<ssc_freecam::hide_shadows<<"\n";
     out<<"freecam_hide_diagnostics="<<ssc_freecam::hide_diagnostics<<"\n";
     out<<"freecam_hide_all_gui="<<ssc_freecam::hide_all_gui<<"\n";
@@ -281,8 +314,28 @@ void load_settings() {
         if(key=="cosmetics_notice_accounts"){cosmetics_policy.parse(value);continue;}
         if(key=="cosmetics_policy_seen"){if(ssc_shared::account_valid(value))cosmetics_notice_account=value;continue;}
         try {size_t used=0;number=std::stoi(value,&used);if(used!=value.size())continue;}catch(...){continue;}
-        if(key=="quick_modules"&&number>=0&&number<(1<<quick_module_count))quick_mask=unsigned(number);
+        if(key=="fp_smooth_walk")ssc_fp::settings.smooth_walk=number==1;
+        if(key=="fp_horizon")ssc_fp::settings.horizon=number==1;
+        else if(key=="fp_hide_shadows")ssc_fp::settings.hide_shadows=number==1;
+        else if(key=="fp_distance")ssc_fp::settings.range=number;
+        else if(key=="fp_fov")ssc_fp::settings.fov=number;
+        else if(key=="fp_sens")ssc_fp::settings.sensitivity=number;
+        else if(key=="fp_vertical")ssc_fp::settings.vertical=number;
+        else if(key=="fp_separate")ssc_fp::settings.separate=number==1;
+        else if(key=="fp_key")ssc_fp::settings.key=number;
+        else if(key=="fp_size")ssc_fp::settings.size=number;
+        else if(key=="fp_gap")ssc_fp::settings.gap=number;
+        else if(key=="fp_color")ssc_fp::settings.color=number;
+        else if(key=="fp_show_item")ssc_fp::settings.show_item=number==1;
+        else if(key=="fp_show_hits")ssc_fp::settings.show_hits=number==1;
+        else if(key=="fp_animate")ssc_fp::settings.animate=number==1;
+        else if(key=="fp_ads")ssc_fp::settings.ads=number;
+        else if(key=="fp_dynamic")ssc_fp::settings.dynamic=number==1;
+        else if(key=="fp_soften")ssc_fp::settings.soften=number==1;
+        else if(key=="quick_modules"&&number>=0&&number<(1<<quick_module_count))quick_mask=unsigned(number);
         else if(key=="quick_freecam_known")quick_freecam_known=number==1;
+        else if(key=="holiday_all_text")ssc_holiday::all_text=number!=0;
+        else if(key=="holiday_menu")ssc_holiday::enabled=number!=0;
         else if(key=="show_update_notes")show_update_notes=number!=0;
         else if(key=="seen_release_notes")seen_release_notes=number;
         else if(key=="camera_relative_driving")ssc_vehicle::enabled=number!=0;
@@ -350,6 +403,7 @@ void load_settings() {
     if(!notice_known)cosmetics_policy.migrate(had_settings,welcome_seen,!cosmetics_notice_account.empty());
     bool migrate_sharing=!shared_defaults_applied;
     if(migrate_sharing){shared_receive=shared_publish=true;shared_defaults_applied=true;}
+    ssc_fp::settings.sanitize();
     if(!quick_freecam_known)quick_mask|=64;
     if(ssc_freecam::photo_key==ssc_freecam::slow_key)ssc_freecam::photo_key=ssc_freecam::slow_key==VK_F8?VK_F9:VK_F8;
     if(!version2||!developer_tools)clock_enabled=false;
@@ -370,6 +424,8 @@ void advance_animation(float seconds) {
     else {float delta=std::max(0.f,std::min(seconds,.05f))/(opened?.18f:.14f);visibility=std::max(0.f,std::min(1.f,visibility+(opened?delta:-delta)));float modal_goal=manager&&opened?1.f:0.f;modal_visibility=modal_goal>modal_visibility?std::min(modal_goal,modal_visibility+delta):std::max(modal_goal,modal_visibility-delta);}
 }
 void refresh_dynamic_panel(ULONGLONG now,bool presence_tick=false) {
+    static ULONGLONG holiday_tick=0;
+    if(opened&&ssc_holiday::text_active()&&now-holiday_tick>=66){holiday_tick=now;dirty=true;}
     if(opened&&cosmetics_popup){static ULONGLONG notice_at=0;if(now-notice_at>=50){notice_at=now;dirty=true;}return;}
     if(!opened||!manager||ssc_hud::editing)return;
     if(settings_page==34||settings_page==35){static uint64_t assets_revision=0,speech_revision=0;auto asset=ssc_piper::assets().snapshot();auto voice=ssc_chat_tts::speech().revision();if(asset.revision!=assets_revision||voice!=speech_revision){assets_revision=asset.revision;speech_revision=voice;dirty=true;}}
@@ -444,6 +500,9 @@ void live_hud_wheel(int delta,int hovered_item){
  constrain_hud_item(ssc_hud::selected);save();
 }
 bool module_ready(int id){
+    if(id==285)return ssc_holiday::text_ready.load();
+    if(id==2225)return ssc_combat::attached;
+    if(id==2227)return ssc_render::dispatch.equation!=nullptr;
     if(id==1950)return ssc_loading_tips::attached;
     if(id==1945||id==1946)return ssc_challenge::view_supported;
     if(id==1948)return ssc_challenge::input_supported;
@@ -480,6 +539,20 @@ void move_color_picker(int x,int y){float px=(x-panel_x)/draw_scale,py=(y-panel_
  picker_apply();
 }
 void activate(int id) {
+    if(id==2228){auto& v=ssc_fp::settings.ads;v=(v+1)%3;dirty=true;save();return;}
+    if(id==2231){auto& v=ssc_fp::settings.smooth_walk;v=!v;ssc_fp::foot={};dirty=true;save();return;}
+    if(id==2232){auto& v=ssc_fp::settings.horizon;v=!v;dirty=true;save();return;}
+    if(id==2230){auto& v=ssc_fp::settings.hide_shadows;v=!v;dirty=true;save();return;}
+    if(id==2229){auto& v=ssc_fp::settings.dynamic;v=!v;dirty=true;save();return;}
+    if(id==2200){ssc_freecam::player_view::toggle();dirty=true;return;}
+    if(id==2201){show_manager(45);return;}
+    if(id==2202){auto& s=ssc_fp::settings;s.separate=!s.separate;save();return;}
+    if(id==2224){auto& v=ssc_fp::settings.show_item;v=!v;dirty=true;save();return;}
+    if(id==2225){auto& v=ssc_fp::settings.show_hits;v=!v;dirty=true;save();return;}
+    if(id==2226){auto& v=ssc_fp::settings.animate;v=!v;dirty=true;save();return;}
+    if(id==2227){auto& v=ssc_fp::settings.soften;v=!v;dirty=true;save();return;}
+    if(id==2203){fp_binding=!fp_binding;dirty=true;return;}
+    if(id>=2220&&id<=2223){ssc_fp::settings.color=id-2220;save();return;}
     if(id==1980)id=1982;
     if(id==1981){achievement_wheel_remainder=0;ssc_achievements::request_statistics();show_manager(40);return;}
     if(id==1982){ssc_achievements::engine.ledger.notifications=!ssc_achievements::engine.ledger.notifications;ssc_achievements::options_changed();dirty=true;return;}
@@ -636,7 +709,7 @@ void activate(int id) {
     else if(id==981){if(ssc_vehicle::attached){ssc_vehicle::enabled=!ssc_vehicle::enabled.load();save();}}
     else if(id==586){if(ssc_creator::attached){ssc_creator::hide_crosshair=!ssc_creator::hide_crosshair.load();save();}}
     else if(id==587){show_manager(9);}
-    else if(id==588){if(ssc_freecam::state.active||ssc_freecam::pending_since){ssc_freecam::stop();dirty=true;}else {if(ssc_freecam::request_start(GetTickCount64()))finish_freecam_entry();dirty=true;}}
+    else if(id==588){ssc_freecam::player_view::end();if(ssc_freecam::state.active||ssc_freecam::pending_since){ssc_freecam::stop();dirty=true;}else {if(ssc_freecam::request_start(GetTickCount64()))finish_freecam_entry();dirty=true;}}
     else if(id==592||id==593||id==993){ssc_freecam::select_mode(id==592?0:id==593?1:2);save();}
     else if(id==994||id==995){float old=ssc_freecam::eye_height;ssc_freecam::eye_height=std::clamp(old+(id==994?-1.f:1.f),8.f,64.f);if(ssc_freecam::fps&&ssc_freecam::camera.seeded)ssc_freecam::limit_floor();save();}
     else if(id==962){show_manager(25);}
@@ -773,13 +846,15 @@ void activate(int id) {
     else if(id==189){if(color_buffer.size()==6){auto value=std::stoul(color_buffer,nullptr,16);if(cosmetic_stop>=0){ssc_names::gradient_colors[cosmetic_stop]=value;ssc_names::gradient=true;}else {ssc_names::solid_rgb=value;ssc_names::rainbow=false;ssc_names::gradient=false;}color_editing=false;save();}}
     else if(id==170){opened=true;show_manager(8);}
     else if(id==171){close_menu();}
+    else if(id==285){ssc_holiday::all_text=!ssc_holiday::all_text.load();dirty=true;save();}
+    else if(id==284){ssc_holiday::enabled=!ssc_holiday::enabled.load();dirty=true;save();}
     else if(id==280){show_update_notes=!show_update_notes;save();}
     else if(id==281){opened=true;show_manager(14);}
     else if(id==282){close_menu();}
     else if(id==105){ssc_sound::preview_original();dirty=true;}
     else if(id==1)close_menu();
     else if(id==3)show_manager();
-    else if(id==4){ssc_challenge::stop();ssc_kos::enabled=false;ssc_commands::router.enabled=false;ssc_commands::router.channel=ssc_commands::Channel::unchanged;ssc_chat_tts::settings.enabled=false;ssc_chat_tts::speech().configure(ssc_chat_tts::settings);ssc_capture_upload::enabled=false;ssc_dark_flash::enabled=false;ssc_vehicle::enabled=false;ssc_freecam::stop();ssc_creator::hide_crosshair=false;ssc_geri::enabled=false;ssc_auth::service().enable(false);ssc_auto::enabled=false;ssc_auto::engine.reset();ssc_chat::enabled=false;ssc_hud::enabled=false;sound_requested=false;ssc_sound::set_enabled(false);cosmetic_requested=false;rpc_requested=false;clock_enabled=false;save();}
+    else if(id==4){ssc_freecam::player_view::end();ssc_challenge::stop();ssc_kos::enabled=false;ssc_commands::router.enabled=false;ssc_commands::router.channel=ssc_commands::Channel::unchanged;ssc_chat_tts::settings.enabled=false;ssc_chat_tts::speech().configure(ssc_chat_tts::settings);ssc_capture_upload::enabled=false;ssc_dark_flash::enabled=false;ssc_vehicle::enabled=false;ssc_freecam::stop();ssc_creator::hide_crosshair=false;ssc_geri::enabled=false;ssc_auth::service().enable(false);ssc_auto::enabled=false;ssc_auto::engine.reset();ssc_chat::enabled=false;ssc_hud::enabled=false;sound_requested=false;ssc_sound::set_enabled(false);cosmetic_requested=false;rpc_requested=false;clock_enabled=false;save();}
     else if(id==5)show_quick();
     else if(id>=10&&id<=12){show_manager(id==10?-1:id-10);}
     else if(id==40){animations=!animations;visibility=opened?1.f:0.f;modal_visibility=opened&&manager?1.f:0.f;save();}
@@ -991,6 +1066,56 @@ LRESULT CALLBACK window_proc(HWND window,UINT message,WPARAM wp,LPARAM lp) {
     const bool key_down=message==WM_KEYDOWN||message==WM_SYSKEYDOWN;
     const bool key_up=message==WM_KEYUP||message==WM_SYSKEYUP;
     if(message==WM_KILLFOCUS||(message==WM_ACTIVATEAPP&&!wp)){menu_binding=false;menu_binding_release=0;}
+    if(message==WM_KILLFOCUS||message==WM_DESTROY||(message==WM_ACTIVATEAPP&&!wp)){
+        fp_binding=false;fp_release=0;ssc_freecam::player_view::captured=0;ssc_freecam::player_view::ground_aim=false;
+    }
+    if(fp_drag&&(message==WM_CAPTURECHANGED||message==WM_KILLFOCUS)){fp_drag=0;save();}
+    if(window==game_window){
+        using ssc_freecam::player_view::button;
+        if(message==WM_RBUTTONUP&&button(1,false))return 0;
+        if(message==WM_MBUTTONUP&&button(2,false))return 0;
+        if(!opened&&ssc_fp::live){
+            if((key_down&&wp==VK_MENU)||GetKeyState(VK_MENU)<0)
+                ssc_freecam::player_view::pause();
+            else if((key_down&&wp==VK_CONTROL)||GetKeyState(VK_CONTROL)<0)
+                ssc_freecam::player_view::skill_cursor();
+            else if((message==WM_RBUTTONDOWN||message==WM_RBUTTONDBLCLK)&&button(1,true))return 0;
+            else if((message==WM_MBUTTONDOWN||message==WM_MBUTTONDBLCLK)&&button(2,true))return 0;
+        }
+        if(message>=WM_MOUSEFIRST&&message<=WM_MOUSELAST&&ssc_freecam::player_view::captured)
+            wp&=~WPARAM(ssc_freecam::player_view::captured==1?MK_RBUTTON:MK_MBUTTON);
+    }
+    if(key_up&&fp_release&&physical_key==fp_release){fp_release=0;return 0;}
+    if(key_down&&fp_release&&physical_key==fp_release&&(lp&(1LL<<30)))return 0;
+    if(opened&&manager&&settings_page==45){
+        if(fp_binding&&key_down){
+            if(wp==VK_ESCAPE){fp_binding=false;suppress_escape_up=true;dirty=true;}
+            else if(fp_key_ok(physical_key)){ssc_fp::settings.key=physical_key;fp_binding=false;fp_release=physical_key;save();}
+            return 0;
+        }
+        if(message==WM_LBUTTONDOWN){
+            int id=hit(GET_X_LPARAM(lp),GET_Y_LPARAM(lp));
+            if(id>=2210&&id<=2215){keyboard_focus=fp_drag=id;fp_move(GET_X_LPARAM(lp));SetCapture(window);return 0;}
+        }
+        if(message==WM_MOUSEMOVE&&fp_drag){fp_move(GET_X_LPARAM(lp));return 0;}
+        if(message==WM_LBUTTONUP&&fp_drag){fp_move(GET_X_LPARAM(lp));fp_drag=0;save();ReleaseCapture();return 0;}
+        if(message==WM_KEYDOWN&&keyboard_focus>=2210&&keyboard_focus<=2215&&(wp==VK_LEFT||wp==VK_RIGHT)){
+            auto s=fp_slider(keyboard_focus);s.value=std::clamp(s.value+(wp==VK_RIGHT?1:-1),s.lo,s.hi);save();return 0;
+        }
+    }
+    if(!opened&&window==game_window){
+        if(message==WM_KEYDOWN&&physical_key==ssc_fp::settings.key&&fp_key_ok(physical_key)&&
+           !(GetKeyState(VK_CONTROL)&0x8000)&&!(GetKeyState(VK_SHIFT)&0x8000)&&
+           (ssc_fp::enabled||(!ssc_freecam::state.active&&ssc_freecam::state.ready&&ssc_freecam::player_view::allowed()))){
+            if(!(lp&(1LL<<30))){ssc_freecam::player_view::toggle();fp_release=physical_key;dirty=true;}
+            return 0;
+        }
+        if(ssc_fp::live&&!ssc_fp::selecting){
+            if(message==WM_INPUT){ssc_freecam::raw_motion(lp);return DefWindowProcW(window,message,wp,lp);}
+            if(message==WM_SETCURSOR){SetCursor(nullptr);return TRUE;}
+            if(message==WM_KEYDOWN&&wp==VK_ESCAPE){ssc_freecam::player_view::end();suppress_escape_up=true;dirty=true;return 0;}
+        }
+    }
     if(menu_binding_release){
      if(message==WM_CHAR||message==WM_SYSCHAR)return 0;
      if(physical_key==menu_binding_release&&(key_down||key_up)){if(key_up)menu_binding_release=0;return 0;}
@@ -1004,7 +1129,7 @@ LRESULT CALLBACK window_proc(HWND window,UINT message,WPARAM wp,LPARAM lp) {
         if(!(lp&(1LL<<30))) {
             if(opened)close_menu(ssc_hud::editing);
             else {
-                opened=true;manager=false;dirty=true;hovered=pressed=keyboard_focus=0;controls.clear();
+                ssc_freecam::player_view::pause();opened=true;manager=false;dirty=true;hovered=pressed=keyboard_focus=0;controls.clear();
                 for(int key=8;key<256;++key)if(GetKeyState(key)&0x8000)
                     CallWindowProcW(previous_proc,window,WM_KEYUP,key,(1LL<<31)|(1LL<<30)|1);
                 CallWindowProcW(previous_proc,window,WM_LBUTTONUP,0,0);CallWindowProcW(previous_proc,window,WM_RBUTTONUP,0,0);
@@ -1317,16 +1442,25 @@ const TextMask& cached_text_mask(const LocalFont& f,int x,int y,const wchar_t* v
 }
 void text(int x,int y,const wchar_t* value,COLORREF color=ink,bool title=false,int custom_size=0,float rainbow_phase=-1) {
     int size=custom_size?custom_size:title?22:15;auto& f=face(title||custom_size!=0);
-    if(f.atlas.empty()){SelectObject(canvas,title?title_font:font);SetTextColor(canvas,color);TextOutW(canvas,x,y,value,lstrlenW(value));return;}
+    const bool festive_text=ssc_holiday::text_active();
+    ssc_holiday::WordWave wave{value,size_t(lstrlenW(value)),ssc_holiday::text_phase()};
+    if(f.atlas.empty()){
+        SelectObject(canvas,title?title_font:font);SetTextColor(canvas,color);
+        if(festive_text)ssc_holiday::text_out(canvas,x,y,wave);
+        else TextOutW(canvas,x,y,value,int(wave.count));
+        return;
+    }
     GdiFlush();TextMask scratch;const auto& mask=cached_text_mask(f,x,y,value,size,scratch);auto dest=static_cast<unsigned char*>(pixels);
     const unsigned char rgb[]={GetBValue(color),GetGValue(color),GetRValue(color)};
-    const float n=float(lstrlenW(value));
+    const float n=float(wave.count);
     for(const auto& g:mask.glyphs){
-        std::array<float,3> left{},right{};if(rainbow_phase>=0){left=!cosmetics_popup&&(settings_page==4||settings_page==31)&&ssc_names::gradient?ssc_names::gradient_rgb(float(g.index)/n+rainbow_phase):rainbow_rgb(float(g.index)/n+rainbow_phase,.2f);right=!cosmetics_popup&&(settings_page==4||settings_page==31)&&ssc_names::gradient?ssc_names::gradient_rgb((float(g.index)+.75f)/n+rainbow_phase):rainbow_rgb((float(g.index)+.75f)/n+rainbow_phase,.1f);if(!cosmetics_popup&&(settings_page==4||settings_page==31)){const float factor=ssc_names::local_brightness();for(auto& c:left)c*=factor;for(auto& c:right)c*=factor;}}
+        std::array<float,3> left{},right{};
+        if(festive_text){left=wave.sample(g.index,0);right=wave.sample(g.index,.75f);}
+        else if(rainbow_phase>=0){left=!cosmetics_popup&&(settings_page==4||settings_page==31)&&ssc_names::gradient?ssc_names::gradient_rgb(float(g.index)/n+rainbow_phase):rainbow_rgb(float(g.index)/n+rainbow_phase,.2f);right=!cosmetics_popup&&(settings_page==4||settings_page==31)&&ssc_names::gradient?ssc_names::gradient_rgb((float(g.index)+.75f)/n+rainbow_phase):rainbow_rgb((float(g.index)+.75f)/n+rainbow_phase,.1f);if(!cosmetics_popup&&(settings_page==4||settings_page==31)){const float factor=ssc_names::local_brightness();for(auto& c:left)c*=factor;for(auto& c:right)c*=factor;}}
         size_t i=0;
         for(int dy=g.y;dy<g.y+g.h;++dy)for(int dx=g.x;dx<g.x+g.w;++dx){
             const float a=g.alpha[i++];auto pixel=dest+(dy*raster_w+dx)*4;
-            for(int k=0;k<3;++k){float channel=rgb[k];if(rainbow_phase>=0){float t=unit((dx+.5f-g.cursor)/g.width);channel=255*(left[2-k]*(1-t)+right[2-k]*t);}pixel[k]=static_cast<unsigned char>(pixel[k]*(1-a)+channel*a);}
+            for(int k=0;k<3;++k){float channel=rgb[k];if(festive_text||rainbow_phase>=0){float t=unit((dx+.5f-g.cursor)/g.width);channel=255*(left[2-k]*(1-t)+right[2-k]*t);}pixel[k]=static_cast<unsigned char>(pixel[k]*(1-a)+channel*a);}
             pixel[3]=255;
         }
     }
@@ -1339,6 +1473,11 @@ void button(int id,int x,int y,int w,int h,const wchar_t* label,bool selected=fa
     if(enabled&&pressed==id)base=RGB(26,81,133);
     if(!enabled)base=RGB(22,35,51);
     COLORREF edge=focus?cyan:RGB(63,91,132);
+    if(ssc_holiday::decorated()&&enabled){
+        if(selected){base=RGB(12,112,80);edge=RGB(86,222,150);}
+        if(focus){base=RGB(147,44,63);edge=RGB(255,196,123);}
+        if(pressed==id)base=RGB(109,32,45);
+    }
     if(grayscale){
         base=selected?RGB(65,69,76):RGB(43,46,51);
         if(focus)base=RGB(74,78,85);
@@ -1498,7 +1637,7 @@ void paint_manager_navigation(bool show_private_module){
         button(id,24,y,192,row_height,label,selected);
         y+=pitch;
     };
-    tab(10,L"MODULES",settings_page==-1||(settings_page>=3&&settings_page<=6));
+    tab(10,L"MODULES",settings_page==-1||settings_page==45||(settings_page>=3&&settings_page<=6));
     tab(11,L"INTERFACE",settings_page==1);
     tab(997,L"MATCH SUMMARY",settings_page==28);
     tab(13,L"MISC",settings_page==9||settings_page==44);
@@ -1512,6 +1651,37 @@ void paint_manager_navigation(bool show_private_module){
     rectangle(238,108,1,584,RGB(38,65,101));
 }
 
+void holiday_header() {
+    // Draw into the cached menu texture. No per-frame GDI allocations.
+    rectangle(4,4,panel_w-8,78,RGB(13,54,55));
+    rectangle(4,82,panel_w/2-4,2,RGB(245,74,83));
+    rectangle(panel_w/2,82,panel_w/2-4,2,RGB(62,214,137));
+    const int left=334,right=panel_w-92;
+    const int arcs=right-left>500?3:1;
+    const int count=arcs*6;
+    auto y=[&](float t){
+        const float f=t*arcs-std::floor(t*arcs);
+        return 9+int(100*f*(1-f));
+    };
+    auto wire=CreatePen(PS_SOLID,2,RGB(117,154,131));
+    auto pen=SelectObject(canvas,wire);
+    MoveToEx(canvas,left,9,nullptr);
+    for(int i=1;i<=72;++i)LineTo(canvas,left+(right-left)*i/72,y(i/72.f));
+    SelectObject(canvas,GetStockObject(NULL_PEN));
+    const auto prior=SelectObject(canvas,GetStockObject(DC_BRUSH));
+    const COLORREF lights[]={RGB(255,67,79),RGB(255,211,100),RGB(54,238,142)};
+    const COLORREF halos[]={RGB(77,57,60),RGB(73,88,65),RGB(20,100,78)};
+    for(int i=0;i<count;++i){
+        const float t=(i+.5f)/count;
+        const int px=left+int(t*(right-left)),py=y(t)+11;
+        SetDCBrushColor(canvas,halos[i%3]);Ellipse(canvas,px-9,py-10,px+9,py+11);
+        SetDCBrushColor(canvas,RGB(187,157,102));Rectangle(canvas,px-3,py-11,px+3,py-5);
+        SetDCBrushColor(canvas,lights[i%3]);Ellipse(canvas,px-5,py-7,px+5,py+7);
+        SetDCBrushColor(canvas,RGB(255,249,210));Ellipse(canvas,px-3,py-5,px,py);
+    }
+    SelectObject(canvas,prior);SelectObject(canvas,pen);DeleteObject(wire);
+}
+
 void paint_panel() {
     prepare_canvas();if(!pixels)return;controls.clear();wheel_hits.clear();
     if(postgame_visible()){paint_postgame();return;}
@@ -1520,7 +1690,8 @@ void paint_panel() {
     std::memset(pixels,0,raster_w*raster_h*4);
     rectangle(0,0,panel_w,panel_h,RGB(8,21,41));rectangle(4,4,panel_w-8,78,RGB(18,41,72));
     rectangle(4,82,panel_w-8,2,RGB(48,135,208));
-    text(26,24,L"SSC MOD MENU",ink,true);text(26,58,cosmetics_popup?L"COSMETICS UPDATE":update_popup?L"UPDATE AVAILABLE":manager?L"MODULE SETTINGS":L"QUICK MENU",muted);
+    if(ssc_holiday::decorated())holiday_header();
+    text(26,24,L"SSC MOD MENU",ssc_holiday::decorated()?RGB(255,238,193):ink,true);text(26,58,cosmetics_popup?L"COSMETICS UPDATE":update_popup?L"UPDATE AVAILABLE":manager?L"MODULE SETTINGS":L"QUICK MENU",muted);
     if(!(manager&&(settings_page==8||settings_page==14)))button(1,panel_w-60,23,36,36,L"X");
     if(cosmetics_popup){
         const auto& access=ssc_cosmetic_access::current;
@@ -1574,9 +1745,9 @@ void paint_panel() {
         text(50,585,L"Manage this popup in Interface > Show update notes",muted,false,14);
         button(282,410,624,300,48,L"GOT IT",true,true,true);
     } else if(!manager) {
-        const wchar_t* names[]={L"SOUND REPLACER",L"COSMETICS",L"DISCORD PRESENCE",L"HUD EDITOR",L"CUSTOM QUICK CHAT",L"AUTO MESSAGES",L"FREECAM",L"DRIVING",L"FLASHBANG",L"KOS",L"CHAT COMMANDS",L"CHAT SPEECH",L"RANDOM DRAFTS",L"CHAOS MODE",L"ACHIEVEMENT POPUPS"};
-        const bool enabled[]={sound_requested,cosmetic_requested,rpc_requested,ssc_hud::enabled,ssc_chat::enabled,ssc_auto::enabled,ssc_freecam::state.active,ssc_vehicle::enabled.load(),ssc_dark_flash::enabled.load(),ssc_kos::enabled,ssc_commands::router.enabled,ssc_chat_tts::settings.enabled,ssc_challenge::random.enabled,ssc_challenge::chaos.enabled,ssc_achievements::engine.ledger.notifications};
-        const int ids[]={80,81,83,86,300,330,588,981,1200,1600,1700,1800,1900,1910,1980},settings[]={91,92,93,94,301,302,585,980,1201,1601,1701,1801,1901,1911,1981};
+        const wchar_t* names[]={L"SOUND REPLACER",L"COSMETICS",L"DISCORD PRESENCE",L"HUD EDITOR",L"CUSTOM QUICK CHAT",L"AUTO MESSAGES",L"FREECAM",L"DRIVING",L"FLASHBANG",L"KOS",L"CHAT COMMANDS",L"CHAT SPEECH",L"RANDOM DRAFTS",L"CHAOS MODE",L"ACHIEVEMENT POPUPS",L"FIRST PERSON"};
+        const bool enabled[]={sound_requested,cosmetic_requested,rpc_requested,ssc_hud::enabled,ssc_chat::enabled,ssc_auto::enabled,ssc_freecam::state.active,ssc_vehicle::enabled.load(),ssc_dark_flash::enabled.load(),ssc_kos::enabled,ssc_commands::router.enabled,ssc_chat_tts::settings.enabled,ssc_challenge::random.enabled,ssc_challenge::chaos.enabled,ssc_achievements::engine.ledger.notifications,ssc_fp::enabled};
+        const int ids[]={80,81,83,86,300,330,588,981,1200,1600,1700,1800,1900,1910,1980,2200},settings[]={91,92,93,94,301,302,585,980,1201,1601,1701,1801,1901,1911,1981,2201};
         quick_scroll=std::clamp(quick_scroll,0,std::max(0,quick_count()-7));int row=0,selected=0;for(int i=0;i<quick_module_count;++i)if(quick_mask&(1u<<i)){if(selected++<quick_scroll||row>=7)continue;int y=100+row++*64;rectangle(20,y,600,56,RGB(16,37,62));text(32,y+20,names[i],ink,false,15);toggle(ids[i],350,y+10,enabled[i]);button(settings[i],456,y+10,146,36,L"SETTINGS");}
         if(quick_count()>7){button(2120,20,100+row*64,286,30,L"EARLIER",false,quick_scroll>0);button(2121,322,100+row*64,298,30,L"LATER",false,quick_scroll<quick_count()-7);}
         int bottom=118+row*64+(quick_count()>7?36:0);button(3,20,bottom,366,42,L"ALL MODULES",true,true,true);button(4,402,bottom,218,42,L"DISABLE ALL");
@@ -1732,14 +1903,14 @@ void paint_panel() {
             text(266,500,bot_color_error?L"Enter 6 or 8 hex digits":L"Applies to overhead names and the scoreboard",bot_color_error?RGB(255,120,100):muted,false,13);
         } else if(settings_page==17){
             text(266,111,L"QUICK MENU",ink,true);
-            const wchar_t* names[]={L"Sound replacer",L"Cosmetics",L"Discord presence",L"HUD editor",L"Custom quick chat",L"Auto messages",L"Freecam",L"Driving",L"Flashbang",L"KOS",L"Chat commands",L"Chat speech",L"Random Drafts",L"Chaos Mode",L"Achievements"};
+            const wchar_t* names[]={L"Sound replacer",L"Cosmetics",L"Discord presence",L"HUD editor",L"Custom quick chat",L"Auto messages",L"Freecam",L"Driving",L"Flashbang",L"KOS",L"Chat commands",L"Chat speech",L"Random Drafts",L"Chaos Mode",L"Achievements",L"First person"};
             int first=option_list(quick_module_count,7);for(int row=0;row<7&&first+row<quick_module_count;++row){int i=first+row,y=164+row*66;text(282,y+9,names[i]);toggle(2100+i,978,y,(quick_mask&(1u<<i))!=0);}
         } else if(settings_page==-1) {
             text(266,111,L"MODULES",ink,true);
-            const wchar_t* names[]={L"Sound replacer",L"Cosmetics",L"Discord presence",L"HUD editor",L"Custom quick chat",L"Auto messages",L"Freecam",L"Driving",L"Flashbang",L"KOS",L"Chat commands",L"Chat speech",L"Random Drafts",L"Chaos Mode",L"Achievements"};
-            const bool enabled[]={sound_requested,cosmetic_requested,rpc_requested,ssc_hud::enabled,ssc_chat::enabled,ssc_auto::enabled,ssc_freecam::state.active,ssc_vehicle::enabled.load(),ssc_dark_flash::enabled.load(),ssc_kos::enabled,ssc_commands::router.enabled,ssc_chat_tts::settings.enabled,ssc_challenge::random.enabled,ssc_challenge::chaos.enabled,ssc_achievements::enabled};
-            const int ids[]={80,81,83,86,300,330,588,981,1200,1600,1700,1800,1900,1910,1980},settings[]={91,92,93,94,301,302,585,980,1201,1601,1701,1801,1901,1911,1981};
-            button(1870,550,108,94,36,L"ALL",module_filter==0);button(1871,652,108,120,36,L"ON",module_filter==1);button(1872,780,108,120,36,L"OFF",module_filter==2);std::vector<int> visible;for(int i=0;i<quick_module_count-1;++i)if(!module_filter||(module_filter==1)==enabled[i])visible.push_back(i);int first=option_list(int(visible.size()),7);text(266,146,(std::to_wstring(visible.size())+L" modules").c_str(),muted,false,10);for(int row=0;row<7&&first+row<int(visible.size());++row){int i=visible[size_t(first+row)],y=164+row*66;rectangle(266,y,820,60,RGB(16,37,62));text(284,y+15,names[i],ink,true);toggle(ids[i],822,y+9,enabled[i]);button(settings[i],932,y+9,138,36,L"SETTINGS");}
+            const wchar_t* names[]={L"Sound replacer",L"Cosmetics",L"Discord presence",L"HUD editor",L"Custom quick chat",L"Auto messages",L"Freecam",L"Driving",L"Flashbang",L"KOS",L"Chat commands",L"Chat speech",L"Random Drafts",L"Chaos Mode",L"Achievements",L"First person"};
+            const bool enabled[]={sound_requested,cosmetic_requested,rpc_requested,ssc_hud::enabled,ssc_chat::enabled,ssc_auto::enabled,ssc_freecam::state.active,ssc_vehicle::enabled.load(),ssc_dark_flash::enabled.load(),ssc_kos::enabled,ssc_commands::router.enabled,ssc_chat_tts::settings.enabled,ssc_challenge::random.enabled,ssc_challenge::chaos.enabled,ssc_achievements::enabled,ssc_fp::enabled};
+            const int ids[]={80,81,83,86,300,330,588,981,1200,1600,1700,1800,1900,1910,1980,2200},settings[]={91,92,93,94,301,302,585,980,1201,1601,1701,1801,1901,1911,1981,2201};
+            button(1870,550,108,94,36,L"ALL",module_filter==0);button(1871,652,108,120,36,L"ON",module_filter==1);button(1872,780,108,120,36,L"OFF",module_filter==2);std::vector<int> visible;for(int i=0;i<quick_module_count;++i)if(i!=14&&(!module_filter||(module_filter==1)==enabled[i]))visible.push_back(i);int first=option_list(int(visible.size()),7);text(266,146,(std::to_wstring(visible.size())+L" modules").c_str(),muted,false,10);for(int row=0;row<7&&first+row<int(visible.size());++row){int i=visible[size_t(first+row)],y=164+row*66;rectangle(266,y,820,60,RGB(16,37,62));text(284,y+15,names[i],ink,true);toggle(ids[i],822,y+9,enabled[i]);button(settings[i],932,y+9,138,36,L"SETTINGS");}
             if(GetTickCount64()<ssc_freecam::notice_until){rectangle(266,636,820,26,RGB(50,37,53));text(276,640,ssc_freecam::entry_status,RGB(255,190,120),false,12);}
         } else if(settings_page==37){
             text(266,111,L"RANDOM DRAFTS",ink,true);toggle(1900,986,106,ssc_challenge::random.enabled);
@@ -1833,8 +2004,13 @@ void paint_panel() {
             controls.push_back({53,266,365,682,44,true});rectangle(282,384,650,6,muted);int knob=282+int(650*((scale_dragging?scale_preview:ui_scale)-50)/150.f);rectangle(282,384,knob-282,6,cyan);rectangle(knob-6,374,12,26,keyboard_focus==53?ink:cyan);
             text(266,414,L"50%",muted,false,12);text(890,414,L"200%",muted,false,12);button(54,966,368,120,40,L"RESET");
             button(55,266,444,610,40,menu_binding?L"PRESS A KEY (CLICK TO CANCEL)":(L"MENU KEY: "+menu_key_label()).c_str());button(56,900,444,186,40,L"RESET KEY");text(266,494,L"ESCAPE",cyan);text(450,494,L"Back to quick menu, then close");
-            text(266,550,L"TAB / ENTER",cyan);text(450,550,L"Focus controls / activate");
-            button(170,266,604,300,40,L"WELCOME GUIDE");button(281,584,604,250,40,L"WHAT'S NEW");
+            text(266,534,L"TAB / ENTER",cyan);text(450,534,L"Focus controls / activate");
+            rectangle(266,560,402,50,RGB(16,37,62));rectangle(678,560,408,50,RGB(16,37,62));
+            text(282,568,L"HOLIDAY MENU");text(282,590,L"Dec 20-30 lights, names and tips",muted,false,11);
+            toggle(284,560,567,ssc_holiday::enabled.load());
+            text(694,568,L"XMAS TEXT");text(694,590,L"All text in menus and matches",muted,false,11);
+            toggle(285,978,567,ssc_holiday::all_text.load());
+            button(170,266,615,300,40,L"WELCOME GUIDE");button(281,584,615,250,40,L"WHAT'S NEW");
             text(282,269,L"SHOW UPDATE NOTES");toggle(280,978,258,show_update_notes);
         } else if(settings_page==3) {
             text(266,111,L"SOUND REPLACER",ink,true);toggle(80,986,106,sound_requested);
@@ -2092,6 +2268,37 @@ void paint_panel() {
             text(282,564,L"Limit: 20 captures per day. Submissions are reviewed.",muted,false,12);
             button(3304,282,582,270,36,L"CLEAR UPLOAD CODE");
             text(282,634,(L"FLOOR CLEARANCE: "+std::to_wstring(int(ssc_freecam::eye_height))).c_str(),muted,false,13);button(994,850,620,80,36,L"-");button(995,950,620,80,36,L"+");
+        } else if(settings_page==45){
+            auto& s=ssc_fp::settings;
+            text(266,111,L"FIRST PERSON",ink,true);button(10,866,106,220,38,L"< MODULES");
+            text(274,177,L"Enabled",ink,false,16);toggle(2200,356,165,ssc_fp::enabled);
+            text(470,177,L"Smooth walk",ink,false,16);toggle(2231,598,165,s.smooth_walk);
+            text(710,177,L"Horizon",ink,false,16);toggle(2232,790,165,s.horizon);
+            button(2203,896,165,190,38,fp_binding?L"PRESS F-KEY / ESC":(L"TOGGLE    F"+std::to_wstring(s.key-VK_F1+1)).c_str());
+            auto slider=[&](int id,int y,const wchar_t* label,const wchar_t* suffix){
+                auto r=fp_slider(id);
+                text(280,y+12,label);controls.push_back({id,550,y,390,42,true});
+                int k=560+int(std::lround(350.f*(r.value-r.lo)/(r.hi-r.lo)));
+                rectangle(560,y+19,350,6,muted);if(k>560)rectangle(560,y+19,k-560,6,cyan);
+                rectangle(k-6,y+9,12,26,keyboard_focus==id?ink:cyan);
+                text(965,y+12,(std::to_wstring(r.value)+suffix).c_str(),cyan);
+            };
+            slider(2210,207,L"Horizontal FOV",L" deg");
+            slider(2215,247,L"Draw distance",L"%");
+            slider(2211,287,s.separate?L"Horizontal sens.":L"Mouse sensitivity",L"%");
+            text(280,339,L"Separate Y sensitivity",ink,false,16);toggle(2202,545,327,s.separate);
+            text(699,339,L"Hide shadows",ink,false,16);toggle(2230,977,327,s.hide_shadows);
+            if(s.separate)slider(2212,365,L"Vertical sens.",L"%");
+            slider(2213,405,L"Crosshair size",L" px");slider(2214,445,L"Center gap",L" px");
+            text(280,500,L"Crosshair color");const wchar_t* colors[]={L"WHITE",L"GREEN",L"CYAN",L"GOLD"};
+            for(int i=0;i<4;i++)button(2220+i,555+i*130,490,122,38,colors[i],s.color==i);
+            text(280,545,L"Held model",ink,false,16);toggle(2224,545,535,s.show_item);
+            text(699,545,L"Hitmarker",ink,false,16);toggle(2225,977,535,s.show_hits);
+            text(280,592,L"Shot motion",ink,false,16);toggle(2226,545,582,s.animate);
+            text(699,592,L"Soften glare",ink,false,16);toggle(2227,977,582,s.soften);
+            button(2228,280,624,358,36,s.ads==1?L"HOLD ADS   RIGHT MOUSE":s.ads==2?L"HOLD ADS   MIDDLE MOUSE":L"HOLD ADS   OFF");
+            text(699,633,L"Dynamic crosshair",ink,false,16);toggle(2229,977,622,s.dynamic);
+            text(280,148,L"Ctrl frees the skill cursor. Alt or throwable ADS switches to overhead aim.",muted,false,12);
         } else if(settings_page==24){
             text(266,111,L"FREECAM",ink,true);button(962,610,106,220,38,L"PHOTO SETTINGS");button(587,850,106,236,38,L"< MISC");
             button(592,282,190,230,38,L"PAN",!ssc_freecam::fly,!ssc_freecam::capture::session.active());button(593,528,190,250,38,L"3D FREECAM",ssc_freecam::fly&&!ssc_freecam::fps,!ssc_freecam::capture::session.active());button(993,794,190,236,38,L"3D + FLOOR",ssc_freecam::fps,!ssc_freecam::capture::session.active()&&ssc_freecam::ground_supported);

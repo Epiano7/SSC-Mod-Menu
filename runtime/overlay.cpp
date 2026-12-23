@@ -19,6 +19,7 @@
 #include "text_editor.h"
 #include "sound_module.h"
 #include "cosmetic_adapter.h"
+#include "holiday_lights.h"
 #include "beta_auth.h"
 #include "cosmetics_access.h"
 #include "presence_source.h"
@@ -51,11 +52,62 @@
 #include "kos_kill_tracking.h"
 #include "achievement_notice.h"
 #include "cup_observer.h"
+#include "first_person_visuals.h"
 
 namespace {
 bool native_supported=false;
 bool presence_supported=false;
 #include "menu_ui.h"
+
+void first_person_damage(int width,int height,uint64_t now){
+    const auto& loss=ssc_fp::loss;
+    float alpha=loss.opacity(now);
+    if(alpha<=0)return;
+    if(!canvas)prepare_canvas();
+    auto& f=face(true);
+    if(f.atlas.empty()||f.cap_height<=0)return;
+    static GLuint atlas=0;
+    static unsigned version=0;
+    static const LocalFont* source=nullptr;
+    if(!atlas)glGenTextures(1,&atlas);
+    if(!atlas)return;
+    glEnable(GL_TEXTURE_2D);glBindTexture(GL_TEXTURE_2D,atlas);
+    glTexEnvi(GL_TEXTURE_ENV,GL_TEXTURE_ENV_MODE,GL_MODULATE);
+    if(source!=&f||version!=f.revision){
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        glPixelStorei(GL_UNPACK_ALIGNMENT,1);glPixelStorei(GL_UNPACK_ROW_LENGTH,0);
+        glPixelStorei(GL_UNPACK_SKIP_PIXELS,0);glPixelStorei(GL_UNPACK_SKIP_ROWS,0);
+        glTexImage2D(GL_TEXTURE_2D,0,GL_ALPHA,f.w,f.h,0,GL_LUMINANCE_ALPHA,GL_UNSIGNED_BYTE,f.atlas.data());
+        source=&f;version=f.revision;
+    }
+    wchar_t label[32]{};swprintf(label,32,L"-%d HP",loss.amount);
+    int size=std::clamp(height/69,12,34);
+    float scale=size/f.cap_height,left=std::round((width-text_width(label,size))*.5f);
+    float top=std::round(height*.82f-f.cap_top*scale);
+    for(int shadow=1;shadow>=0;--shadow){
+        float x=left+shadow*2,y=top+shadow*2;
+        if(shadow)glColor4f(.05f,.01f,.04f,alpha);else glColor4f(1.f,.4f,.37f,alpha);
+        glBegin(GL_QUADS);
+        const bool tint=!shadow&&ssc_holiday::text_active();
+        ssc_holiday::WordWave wave{label,size_t(lstrlenW(label)),ssc_holiday::text_phase()};
+        size_t glyph_index=0;
+        for(int c:label){
+            auto index=glyph_index++;
+            if(tint&&c){const auto rgb=wave.sample(index,.375f);glColor4f(rgb[0],rgb[1],rgb[2],alpha);}
+            if(!c)break;
+            if(c==' '){x+=size*.4f;continue;}
+            if(c<f.start||c>f.end)continue;
+            const auto& g=f.glyphs[c-f.start];float end=x+g.width*f.w*scale,bottom=y+g.height*f.h*scale;
+            glTexCoord2f(g.u0,g.v0);glVertex2f(x,y);glTexCoord2f(g.u1,g.v0);glVertex2f(end,y);
+            glTexCoord2f(g.u1,g.v1);glVertex2f(end,bottom);glTexCoord2f(g.u0,g.v1);glVertex2f(x,bottom);
+            x=end;
+        }
+        glEnd();
+    }
+    glDisable(GL_TEXTURE_2D);
+}
+
 
 bool attach_sound() {
     auto base=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));auto dos=reinterpret_cast<IMAGE_DOS_HEADER*>(base);auto nt=reinterpret_cast<IMAGE_NT_HEADERS64*>(base+dos->e_lfanew);auto dir=nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];const auto size=nt->OptionalHeader.SizeOfImage;
@@ -165,6 +217,10 @@ void sample_performance(HWND window,ULONGLONG now){
         {"overlay_graphics_ms",phase[ssc_perf::overlay_gl]},{"advisor_prepare_ms",phase[ssc_perf::advisor]},{"shared_lookup_ms",phase[ssc_perf::sharing]},
         {"kos_tracking_ms",phase[ssc_perf::kos]},{"achievements_ms",phase[ssc_perf::achievements]},
         {"match_tracker_ms",phase[ssc_perf::tracker]},{"native_draft_ms",phase[ssc_perf::draft]},
+        {"fp_world_ms",phase[ssc_perf::fp_world]},{"fp_drive_ms",phase[ssc_perf::fp_drive]},
+        {"fp_weapon_ms",phase[ssc_perf::fp_weapon]},{"fp_mesh_ms",phase[ssc_perf::fp_mesh]},
+        {"fp_world_passes",sample.phase_calls[ssc_perf::fp_world]},{"fp_drive_passes",sample.phase_calls[ssc_perf::fp_drive]},
+        {"fp_weapon_passes",sample.phase_calls[ssc_perf::fp_weapon]},{"fp_mesh_redraws",sample.phase_calls[ssc_perf::fp_mesh]},
         {"timed_calls",sample.phase_calls},{"recorder_drops",dropped>=dropped_at?dropped-dropped_at:dropped},
         {"client_width",client.right-client.left},{"client_height",client.bottom-client.top},
         {"focused",prior_focus},{"menu_open",prior_menu},{"advisor_attached",ssc_advisor::attached},
@@ -188,6 +244,12 @@ void render(HDC dc) {
     }
     ULONGLONG now=GetTickCount64();float seconds=last_frame?float(now-last_frame)/1000.f:0.f;last_frame=now;
     if(window==game_window)sample_performance(window,now);
+    static ULONGLONG calendar_at=0;
+    if(now-calendar_at>=1000){calendar_at=now;ssc_holiday::refresh();}
+    static bool last_decorated=false;
+    const bool festive=window==game_window&&ssc_names::holiday_menu();
+    ssc_holiday::menu=festive;
+    if(last_decorated!=festive){last_decorated=festive;dirty=true;}
     using ssc_perf::OverlayPhase;
     ssc_perf::OverlayTimer timing(window==game_window);
     if(presence_supported)ssc_sound::tick_music_apply();
@@ -281,9 +343,10 @@ void render(HDC dc) {
     if(postgame_visible()&&animations&&postgame_score_started&&now>=postgame_score_started&&now-postgame_score_started<1000)dirty=true;
     timing.mark(OverlayPhase::camera);
     // Live advisor retired; recording collection remains separately gated.
-    if(rpc_preview.phase==1)ssc_freecam::stop();
+    if(rpc_preview.phase==1&&!ssc_fp::live)ssc_freecam::stop();
     bool was_freecam=ssc_freecam::state.active;auto pending_freecam=ssc_freecam::pending_since;
     ssc_freecam::tick(now,opened,game_window,ssc_freecam::frame_seconds());
+    ssc_freecam::player_view::update(now,opened||ssc_hud::editing,game_window);
     if(!was_freecam&&ssc_freecam::state.active)finish_freecam_entry();
     if(pending_freecam!=ssc_freecam::pending_since)dirty=true;
     ssc_vehicle::blocked=opened||ssc_freecam::state.active||GetForegroundWindow()!=game_window;
@@ -349,7 +412,7 @@ void render(HDC dc) {
     bool advisor_border=!blind&&(ssc_advisor::border_ready()||ssc_advisor::stim_ready());
     if(!advisor_border||opened){ssc_advisor::border.pending=false;ssc_advisor::stim_border.pending=false;}
     if(!achievement_notice&&!flash_picture&&!freecam_notice&&!opened&&visibility==0.f&&ssc_freecam::state.active&&(ssc_freecam::hide_hud||ssc_freecam::hide_all_gui))return;
-    if(window!=game_window||(!opened&&visibility==0.f&&modal_visibility==0.f&&!clock_enabled&&!freecam_notice&&!advisor_border&&!ssc_challenge::active()&&!flash_picture&&!achievement_notice&&!cup_frame))return;
+    if(window!=game_window||(!opened&&visibility==0.f&&modal_visibility==0.f&&!clock_enabled&&!freecam_notice&&!advisor_border&&!ssc_challenge::active()&&!flash_picture&&!achievement_notice&&!cup_frame&&!ssc_fp::live&&!festive))return;
     int width=hud_client.right,height=hud_client.bottom;
     if(width<=0||height<=0)return;
     timing.mark(OverlayPhase::graphics);
@@ -387,7 +450,18 @@ void render(HDC dc) {
     glMatrixMode(GL_MODELVIEW);glPushMatrix();glLoadIdentity();glMatrixMode(GL_TEXTURE);glPushMatrix();glLoadIdentity();
     glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
     if(ssc_challenge::active()&&ssc_challenge::chaos.effects[7])ssc_render::pixelation.apply(graphics,width,height);
+    if(festive){
+        ssc_holiday::scene_lights(width,height);
+        static bool reported=false;
+        if(!reported){reported=true;log("Holiday lights drawn in main menu");}
+    }
     ssc_challenge::draw_chaos(width,height);
+    if(!opened&&ssc_fp::live){
+        if(!flash_picture&&native_flash<=0&&ssc_fp::settings.show_hits&&!ssc_fp::vehicle)
+            ssc_fp::visuals::marker(width,height,ssc_fp::feedback.marker(now));
+        ssc_freecam::player_view::reticle(width,height);
+        if(!flash_picture&&native_flash<=0)first_person_damage(width,height,now);
+    }
     // Blind Drafts concealment is handled by the native HUD hooks.
     if(!blind){ssc_advisor::render_border();ssc_advisor::render_stim(width,height);}
     const float opacity=ease(visibility);
@@ -550,16 +624,21 @@ extern "C" __declspec(dllexport) void WINAPI SscModInitialize() {
     presence_supported=(supported&4)!=0;native_supported=true;
     log((supported&8)?"Weapon Lab definitions supported":"Weapon Lab unavailable on this game version");
     char result[128];std::snprintf(result,sizeof(result),"Compatibility: cosmetics=%d HUD=%d presence=%d scan=%llums",int((supported&1)!=0),int((supported&2)!=0),int(presence_supported),static_cast<unsigned long long>(GetTickCount64()-started));log(result);
+    load_settings();
+    ssc_holiday::directory=state_dir;
+    ssc_holiday::refresh();
     // Validate pristine text before Cosmetics patches its wrapped-text call.
     ssc_loading_tips::attached=ssc_loading_tips::attach();log(ssc_loading_tips::attached?"Custom loading tips attached":"Custom loading tips unavailable: native guards");
     ssc_vehicle::attached=ssc_vehicle::attach();log(ssc_vehicle::attached?"Driving adapter attached":"Driving adapter unavailable");
     ssc_freecam::attached=ssc_freecam::attach();ssc_challenge::view_supported=ssc_freecam::attached;log(ssc_freecam::attached?"Freecam adapter attached":"Freecam adapter unavailable");
-    load_settings();ssc_chat::chat_layout_diagnostic=log;ssc_chat::attached=ssc_chat::attach();log(ssc_chat::attached?"Custom quick chat adapter attached":"Custom quick chat unavailable");
+    ssc_chat::chat_layout_diagnostic=log;ssc_chat::attached=ssc_chat::attach();log(ssc_chat::attached?"Custom quick chat adapter attached":"Custom quick chat unavailable");
     ssc_commands::attached=ssc_commands::attach();log(ssc_local_chat::attach(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)))?"Native local chat replies attached":"Native local chat replies unavailable");ssc_commands::execute=local_command;ssc_commands::shortcut_supported=ssc_commands::attach_shortcut();log(ssc_commands::shortcut_supported?"Slash chat shortcut attached":"Slash chat shortcut unavailable");log(ssc_commands::attached?"Local typed command adapters attached":"Local commands unavailable");
     ssc_names::local_effect_active=+[](){return ssc_kos::enabled&&ssc_planned_native::kos;};ssc_names::local_actor_tint=ssc_kos::tint;ssc_names::score_observer=ssc_blind::scoreboard_row;
     ssc_names::cosmetics=cosmetic_requested&&ssc_compat::supports(1);
     ssc_combat::attached=ssc_combat::attach();log(ssc_combat::attached?"Combat event counters attached":"Combat event counters unavailable");
-    ssc_names::attached=ssc_names::attach();ssc_names::validate_bot_layout();log(ssc_names::bot_layout?"Private module compatibility supported":"Private module unavailable: native compatibility check failed");log(ssc_names::attached?"Tab and overhead name adapters attached":"Name adapters unavailable");
+    ssc_names::attached=ssc_names::attach();
+    log(ssc_holiday::text_ready?"Holiday text supported":"Holiday text unavailable");
+    ssc_names::validate_bot_layout();log(ssc_names::bot_layout?"Private module compatibility supported":"Private module unavailable: native compatibility check failed");log(ssc_names::attached?"Tab and overhead name adapters attached":"Name adapters unavailable");
     try {
         wchar_t executable[32768];DWORD length=GetModuleFileNameW(nullptr,executable,32768);
         if(length&&length<32768){const auto game_root=std::filesystem::path(executable).parent_path();ssc_achievements::audio::prepare_default(game_root/L"data"/L"sounds"/ssc_achievements::audio::default_name,state_dir);ssc_sound::initialize(game_root,state_dir,sound_requested);ssc_sound::attached=attach_sound();log(ssc_music::attach()?"Music file adapter attached":"Music file adapter unavailable");log(ssc_sound::attached?"Audio buffer adapter attached (WAV effects / OGG music; restart applies changes)":"Audio adapter unavailable");}
@@ -571,6 +650,9 @@ extern "C" __declspec(dllexport) void WINAPI SscModInitialize() {
     ssc_geri::attached=ssc_geri::attach();log(ssc_geri::attached?"Geri panel adapter attached":"Geri panel adapter unavailable");
     if(!ssc_geri::attached){ssc_challenge::attached=false;ssc_challenge::reroll_supported=false;}
     ssc_creator::attached=ssc_creator::attach();log(ssc_creator::attached?"Creator crosshair adapter attached":"Creator crosshair adapter unavailable");
+    ssc_freecam::first_person_pass=ssc_fp::visuals::before_hud;
+    ssc_freecam::player_view::supported=ssc_freecam::attached&&ssc_creator::attached&&ssc_names::attached&&ssc_challenge::input_supported;
+    log(ssc_freecam::player_view::supported?"First person preview ready":"First person unavailable");
     ssc_hud::diagnostics_draw=ssc_freecam::attached?reinterpret_cast<uintptr_t>(ssc_freecam::debug_draw):0;
     ssc_cup_observer::native_vitals_supported=ssc_cup_observer::native_hud::attach(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)));
     log(ssc_cup_observer::native_vitals_supported?"Vanilla spectator vitals renderer attached":"Vanilla spectator vitals unavailable: native guards");

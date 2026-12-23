@@ -1,5 +1,6 @@
 #pragma once
 #include "challenge_modes.h"
+#include "holiday.h"
 #include "loading_tip_guards.h"
 #include <atomic>
 #include <mutex>
@@ -28,13 +29,25 @@ inline constexpr const char* messages[]={
  "iOztnsBPrAA",
  "FIXING NEWS: sorry for the delay",
  "who is jix",
- "BREAKING NEWS: Chill quits SSC and uninstalls, then reinstalls within two hours"
+ "BREAKING NEWS: Chill quits SSC and uninstalls, then reinstalls within two hours",
+ "Fun fact: you read this!",
+ "\"Invis is cringe\" - John Skillshot",
+ "What if the real 15 trophy win is the friends we made along the way?",
+ "\"To confuse the enemy, you must first confuse yourself\" - Sun Tzu, The Art of War",
+ "You should check out skillshotcity.gg!"
 };
 
 inline constexpr size_t message_count=sizeof(messages)/sizeof(messages[0]);
 inline constexpr int long_tip=8; // Stable ID: new tips are appended after the long paragraph.
 inline std::once_flag selection;inline int selected=-1;
-template<class Next>int choose(size_t native_count,Next next){if(!native_count||native_count>50||native_count+message_count>54)return -1;size_t index=0;if(!ssc_challenge::uniform(native_count+message_count,next,index)||index<native_count)return -1;return int(index-native_count);}
+inline constexpr size_t max_native_tips=50;
+template<class Next>int choose(size_t native_count,Next next){
+ if(!native_count||native_count>max_native_tips)return -1;
+ size_t index=0;
+ if(!ssc_challenge::uniform_bounded<max_native_tips+message_count>(native_count+message_count,next,index)
+    ||index<native_count)return -1;
+ return int(index-native_count);
+}
 template<class Read>bool validate(uintptr_t base,Read read){for(const auto& g:guards){uint64_t h=14695981039346656037ULL;for(uint32_t i=0;i<g.size;++i){unsigned char b=0;if(!read(base+g.rva+i,b))return false;h=(h^b)*1099511628211ULL;}if(h!=g.hash)return false;}return true;}
 struct Layout {float x=0,y=0,width=0,height=0,size=0;int lines=0;float clip_y=0,clip_height=0;};
 template<class Measure> Layout fit_bottom(int w,int h,float base_size,Measure measure){
@@ -62,9 +75,21 @@ struct BottomClip {
 inline ssc_names::Wrapped original=nullptr;
 inline uintptr_t cached_renderer=0;inline int cached_w=0,cached_h=0;inline float cached_base=0;inline Layout cached_layout;
 inline int wrapped(uintptr_t renderer,float x,float y,float width,float height,void* name,float size,float r,float g,float b,float alpha,int align,int vertical,int first,unsigned char flags,int limit,float start,float end,float phase){
- std::call_once(selection,[]{uintptr_t begin=0,last=0;if(ssc_names::read(image+0xfbd778,begin)&&ssc_names::read(image+0xfbd780,last)&&begin&&last>=begin&&(last-begin)%4==0)selected=choose(size_t((last-begin)/4),ssc_challenge::random_word);});
- if(!enabled.load(std::memory_order_relaxed)||selected<0||size_t(selected)>=message_count)return original(renderer,x,y,width,height,name,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
- const char* text=messages[selected];const size_t n=std::strlen(text);ssc_chat::NativeString literal{reinterpret_cast<uintptr_t>(text),0,n,std::max(size_t(16),n)};
+ static const char* special=nullptr;
+ std::call_once(selection,[]{
+    uintptr_t begin=0,last=0;
+    if(!ssc_names::read(image+0xfbd778,begin)||!ssc_names::read(image+0xfbd780,last)||!begin||last<begin||(last-begin)%4)return;
+    const size_t count=(last-begin)/4;
+    if(!count||count>max_native_tips)return;
+    special=ssc_holiday::boot_hint(enabled.load(),[](size_t n,size_t& index){
+        return ssc_challenge::uniform(n,ssc_challenge::random_word,index);
+    });
+    if(!special)selected=choose(count,ssc_challenge::random_word);
+ });
+ const char* text=ssc_holiday::active()?special:nullptr;
+ if(!text&&selected>=0&&size_t(selected)<message_count)text=messages[selected];
+ if(!enabled.load()||!text)return original(renderer,x,y,width,height,name,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
+ const size_t n=std::strlen(text);ssc_chat::NativeString literal{reinterpret_cast<uintptr_t>(text),0,n,std::max(size_t(16),n)};
  if(selected!=long_tip)return original(renderer,x,y,width,height,&literal,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
  int w=0,h=0;if(!ssc_names::read(image+0xfbdc80,w)||!ssc_names::read(image+0xfbdc84,h)||w<320||h<240)return original(renderer,x,y,width,height,&literal,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
  if(cached_renderer!=renderer||cached_w!=w||cached_h!=h||cached_base!=size||cached_layout.size<=0){cached_layout=fit_bottom(w,h,size,[&](float line_width,float scale){return original(renderer,0,0,line_width,0,&literal,scale,r,g,b,0,0,0,0,1,9999,start,end,phase);});cached_renderer=renderer;cached_w=w;cached_h=h;cached_base=size;}

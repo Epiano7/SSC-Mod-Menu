@@ -1,4 +1,5 @@
 #pragma once
+#include "holiday.h"
 #include <winhttp.h>
 #include <mutex>
 #include <memory>
@@ -817,7 +818,9 @@ inline void draw(HDC device,int width,int height,const Frame& frame) {
     static HGLRC owner=nullptr;
     const auto context=wglGetCurrentContext();
     if(context!=owner){owner=context;texture=0;previous=nullptr;}
-    if(!texture||previous!=visible) {
+    static bool cached_festive=false;
+    const bool festive_text=ssc_holiday::text_active();
+    if(!texture||previous!=visible||cached_festive!=festive_text) {
         constexpr int bitmap_height=256;
         BITMAPINFO info{};info.bmiHeader.biSize=sizeof info.bmiHeader;
         info.bmiHeader.biWidth=panel_width;info.bmiHeader.biHeight=-bitmap_height;
@@ -838,10 +841,12 @@ inline void draw(HDC device,int width,int height,const Frame& frame) {
             DrawTextW(dc,lines[i].c_str(),-1,&rect,DT_LEFT|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);
         }
         GdiFlush();
+        const float phase=ssc_holiday::text_phase();
         auto* rgba=static_cast<unsigned char*>(pixels);
         for(size_t i=0;i<size_t(panel_width*bitmap_height);++i){
             const auto intensity=std::max({rgba[i*4],rgba[i*4+1],rgba[i*4+2]});
             rgba[i*4]=232;rgba[i*4+1]=243;rgba[i*4+2]=255;rgba[i*4+3]=intensity;
+            if(festive_text&&intensity)ssc_holiday::tint_mask(rgba+i*4,int(i%panel_width),false,phase);
         }
         if(!texture) glGenTextures(1,&texture);
         glEnable(GL_TEXTURE_2D);glBindTexture(GL_TEXTURE_2D,texture);
@@ -853,7 +858,7 @@ inline void draw(HDC device,int width,int height,const Frame& frame) {
         if(old_font) SelectObject(dc,old_font);
         if(font) DeleteObject(font);
         SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);
-        previous=visible;
+        cached_festive=festive_text;previous=visible;
     }
     glEnable(GL_TEXTURE_2D);glBindTexture(GL_TEXTURE_2D,texture);glColor4f(1,1,1,1);
     const float bottom=float(panel_height)/256.f;
