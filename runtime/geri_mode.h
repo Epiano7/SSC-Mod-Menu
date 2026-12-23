@@ -25,8 +25,8 @@ inline bool attach(){
  const auto base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
  struct Site {uint32_t call,target;uintptr_t hook;};
  const Site sites[]={
-  {0x3bcc75,0x3db930,reinterpret_cast<uintptr_t>(panel)},
-  {0x7d9f25,0x7fd230,reinterpret_cast<uintptr_t>(captures_input)}
+  {0x3bcda5,0x3dbad0,reinterpret_cast<uintptr_t>(panel)},
+  {0x7da2a5,0x7fd5e0,reinterpret_cast<uintptr_t>(captures_input)}
  };
  unsigned char* addresses[2]{};uintptr_t targets[2]{};int32_t saved[2]{};
  for(size_t i=0;i<2;++i){

@@ -12,10 +12,10 @@ int main(int argc,char** argv){
  HANDLE file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,0,nullptr);assert(file!=INVALID_HANDLE_VALUE);
  HANDLE mapping=CreateFileMappingW(file,nullptr,PAGE_READONLY|SEC_IMAGE_NO_EXECUTE,0,0,nullptr);assert(mapping);
  auto view=static_cast<const unsigned char*>(MapViewOfFile(mapping,FILE_MAP_READ,0,0,0));assert(view);
- assert(ssc_creator::matches(view,0x850348));assert(!ssc_creator::matches(view,0x84e607));
- std::vector<unsigned char> changed(view,view+0x850348);
+ assert(ssc_creator::matches(view,0x8506c8));assert(!ssc_creator::matches(view,0x84e607));
+ std::vector<unsigned char> changed(view,view+0x8506c8);
  // Tamper with each actual current guarded body and the guarded call opcode.
- for(auto at:{0x84c670,0x3bb3a0,0x3bb3f9}){changed[size_t(at)]^=1;assert(!ssc_creator::matches(changed.data(),changed.size()));changed[size_t(at)]^=1;assert(ssc_creator::matches(changed.data(),changed.size()));}
+ for(auto at:{0x84c9f0,0x3bb4d0,0x3bb529}){changed[size_t(at)]^=1;assert(!ssc_creator::matches(changed.data(),changed.size()));changed[size_t(at)]^=1;assert(ssc_creator::matches(changed.data(),changed.size()));}
  // An unrelated old test location is outside this feature guard.
  changed[0x3ba860]^=1;assert(ssc_creator::matches(changed.data(),changed.size()));
  UnmapViewOfFile(view);CloseHandle(mapping);CloseHandle(file);

@@ -8,10 +8,10 @@ inline void attach(uintptr_t base=reinterpret_cast<uintptr_t>(GetModuleHandleW(n
  if(!ssc_compat::supports(2))return;
  using ssc_planned_native::check;
  // The native account-totals consumer and profile XP update on build 26992189.
- profile_supported=check(base,{0x632104,37,0xf94e807f1e856f85ULL})&&check(base,{0x2b0c0c,47,0x739cbb273d5a5ab8ULL});
+ profile_supported=check(base,{0x632424,37,0x582f5a45aaae239bULL})&&check(base,{0x2b0d3c,47,0x8cadbb378f484805ULL});
  // The native XP bar uses cumulative round XP. Cash is the replicated gross earned counter.
- xp_supported=check(base,{0x40eddf,70,0x324f047af25e5775ULL});
- cash_supported=check(base,{0x26d624,27,0x877e629e24cf87a2ULL})&&check(base,{0x8a1da3,6,0x197d729cc78433dbULL});
+ xp_supported=check(base,{0x40ef7f,70,0x137c043396470efcULL});
+ cash_supported=check(base,{0x26d744,27,0x970369ea694278f7ULL})&&check(base,{0x8a2123,6,0x197d729cc78433dbULL});
 }
 inline int player_id(uintptr_t base){
  uintptr_t loaded=0;

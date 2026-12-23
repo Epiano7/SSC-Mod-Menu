@@ -14,7 +14,7 @@ inline Detection native_read(){
 inline bool initialize_native(uintptr_t base){
  native_base=0;tournament_validated=false;
  struct Span{uint32_t rva,length;uint64_t hash;};
- const Span spans[]={{0x3af170,41,0x7e907e7aa8d092adULL},{0x7e2a38,103,0x5a532f67aaee7928ULL},{0xc83d10,13,0xd544cc964571dddeULL},{0x6a44a0,9144,0xc011be242942ee89ULL},{0x1f5550,3466,0x875c9346f3efb663ULL}};
+ const Span spans[]={{0x3af2a0,41,0x0341a9ce27b5ca23ULL},{0x7e2de8,103,0xe9f97f68a9c36d2cULL},{0xc83d68,13,0xd544cc964571dddeULL},{0x6a47c0,9144,0xb2354953a2abade8ULL},{0x1f5600,3466,0x140102aa7ccf2687ULL}};
  for(const auto& span:spans){std::vector<unsigned char> bytes(span.length);SIZE_T read=0;
   if(!ReadProcessMemory(GetCurrentProcess(),reinterpret_cast<void*>(base+span.rva),bytes.data(),bytes.size(),&read)||read!=bytes.size()){reader=native_read;return false;}
   uint64_t hash=14695981039346656037ULL;for(auto byte:bytes)hash=(hash^byte)*1099511628211ULL;

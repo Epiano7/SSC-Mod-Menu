@@ -83,15 +83,15 @@ inline void capture_cached_quad(){
  capture_vertex(0,0,0);capture_vertex(1,0,0);capture_vertex(1,1,0);capture_vertex(0,1,0);primitive_capture=false;
 }
 inline __attribute__((noinline)) void APIENTRY capture_call_list(GLuint list){
- if(reinterpret_cast<uintptr_t>(__builtin_return_address(0))==game_base+ssc_compat::resolve(0x482546))capture_cached_quad();
+ if(reinterpret_cast<uintptr_t>(__builtin_return_address(0))==game_base+ssc_compat::resolve(0x482846))capture_cached_quad();
  native_call_list(list);
 }
 inline bool writable_slot(uintptr_t address){MEMORY_BASIC_INFORMATION info{};return VirtualQuery(reinterpret_cast<void*>(address),&info,sizeof(info))&&info.State==MEM_COMMIT&&(info.Protect&(PAGE_READWRITE|PAGE_EXECUTE_READWRITE));}
 inline bool start_capture(){
  if((!enabled&&!editing)||!game_base||!capture_frame||game_base!=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)))return false;
  if(capture_depth){++capture_depth;return true;}
- auto b=reinterpret_cast<BeginProc*>(game_base+ssc_compat::resolve(0xdfc710));auto v2=reinterpret_cast<Vertex2Proc*>(game_base+ssc_compat::resolve(0xdfc7a8));auto v3=reinterpret_cast<Vertex3Proc*>(game_base+ssc_compat::resolve(0xdfc790));
- auto c4=reinterpret_cast<Color4Proc*>(game_base+ssc_compat::resolve(0xdfc690));auto c3=reinterpret_cast<Color3Proc*>(game_base+ssc_compat::resolve(0xdfc840));auto end=reinterpret_cast<EndProc*>(game_base+ssc_compat::resolve(0xdfc6b8));
+ auto b=reinterpret_cast<BeginProc*>(game_base+ssc_compat::resolve(0xdfc710));auto v2=reinterpret_cast<Vertex2Proc*>(game_base+ssc_compat::resolve(0xdfc7a8));auto v3=reinterpret_cast<Vertex3Proc*>(game_base+ssc_compat::resolve(0xdfc798));
+ auto c4=reinterpret_cast<Color4Proc*>(game_base+ssc_compat::resolve(0xdfc690));auto c3=reinterpret_cast<Color3Proc*>(game_base+ssc_compat::resolve(0xdfc848));auto end=reinterpret_cast<EndProc*>(game_base+ssc_compat::resolve(0xdfc6b8));
  if(!writable_slot(reinterpret_cast<uintptr_t>(c4))||!writable_slot(reinterpret_cast<uintptr_t>(c3))||!writable_slot(reinterpret_cast<uintptr_t>(end))||!*c4||!*c3||!*end)return false;
  if(!writable_slot(reinterpret_cast<uintptr_t>(b))||!writable_slot(reinterpret_cast<uintptr_t>(v2))||!writable_slot(reinterpret_cast<uintptr_t>(v3))||!*b||!*v2||!*v3)return false;
  auto list=reinterpret_cast<CallListProc*>(game_base+ssc_compat::resolve(0xdfc670));
@@ -105,11 +105,11 @@ inline void stop_capture(){
  if(!capture_depth||--capture_depth)return;
  *reinterpret_cast<CallListProc*>(game_base+ssc_compat::resolve(0xdfc670))=native_call_list;
  *reinterpret_cast<Color4Proc*>(game_base+ssc_compat::resolve(0xdfc690))=native_color4;
- *reinterpret_cast<Color3Proc*>(game_base+ssc_compat::resolve(0xdfc840))=native_color3;
+ *reinterpret_cast<Color3Proc*>(game_base+ssc_compat::resolve(0xdfc848))=native_color3;
  *reinterpret_cast<EndProc*>(game_base+ssc_compat::resolve(0xdfc6b8))=native_end;
  *reinterpret_cast<BeginProc*>(game_base+ssc_compat::resolve(0xdfc710))=native_begin;
  *reinterpret_cast<Vertex2Proc*>(game_base+ssc_compat::resolve(0xdfc7a8))=native_vertex2;
- *reinterpret_cast<Vertex3Proc*>(game_base+ssc_compat::resolve(0xdfc790))=native_vertex3;
+ *reinterpret_cast<Vertex3Proc*>(game_base+ssc_compat::resolve(0xdfc798))=native_vertex3;
  primitive_capture=false;
 }
 inline void apply_bounds(int index,const Bounds& bounds){

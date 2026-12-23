@@ -114,8 +114,8 @@ inline bool bot_range(int slot,int kind,int start,int offset,int count,size_t to
 // generated-player range from the world start, offset and count fields.
 inline void validate_bot_layout(){
  bot_layout=false;std::array<unsigned char,13124> code{};std::array<unsigned char,32> hash{},expected{};
- const char* hex="9795e423864014958a10254ff1a31b4371a7bcc8dbfa0e56765011c124701a27";
- if(!ssc_compat::supports(1)||!read_bytes(image_base+0x27b480,code.data(),code.size()))return;
+ const char* hex="6be337e78b9ce8e4eb85743bad2b6bc90e6a10766bbc8527887ab02267094bab";
+ if(!ssc_compat::supports(1)||!read_bytes(image_base+0x27b5b0,code.data(),code.size()))return;
  if(sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr)!=0)return;
  crypto_hash_sha256(hash.data(),code.data(),code.size());bot_layout=sodium_memcmp(hash.data(),expected.data(),32)==0;
 }
@@ -135,7 +135,7 @@ struct Identity {bool local=false,bot=false;std::string account;uintptr_t actor=
 struct CloneSpan {uint32_t rva,size;uint64_t hash;};
 // Reviewed replicated owner-slot decoder, native owner name/level lookup, and
 // reset behavior. This is an extra feature guard, not a regenerated baseline.
-inline constexpr CloneSpan clone_spans[]={{0x8d8c9e,61,0xe33381cacf169102ULL},{0x8513d7,27,0x6bc13c370f92eefaULL},{0x852056,27,0x6835c3112d0e7918ULL},{0x789b55,17,0x11ec0b5da91a1244ULL}};
+inline constexpr CloneSpan clone_spans[]={{0x8d901e,61,0xa9dc4b330ff32e6bULL},{0x851757,27,0x567abbb10edb8e8aULL},{0x8523d6,27,0x6835c3112d0e7918ULL},{0x789ea5,17,0x11ec0b5da91a1244ULL}};
 inline bool clone_layout=false;
 inline bool clone_layout_supported(uintptr_t base){
  for(const auto& span:clone_spans){std::array<unsigned char,64> bytes{};if(span.size>bytes.size()||!read_bytes(base+span.rva,bytes.data(),span.size))return false;uint64_t hash=14695981039346656037ULL;for(uint32_t i=0;i<span.size;++i)hash=(hash^bytes[i])*1099511628211ULL;if(hash!=span.hash)return false;}return true;
@@ -725,8 +725,8 @@ inline float modifier_label_draw(void* renderer,float x,float y,void* name,float
 }
 inline bool modifier_layout_supported(){
  std::array<unsigned char,18090> code{};std::array<unsigned char,32> actual{},expected{};
- if(!read_bytes(image_base+0x3c03a0,code.data(),code.size()))return false;
- const char* hex="4460614bdfed41399a1eafc8d42063b66e3e4efb3af17c647975ed9f3959550b";
+ if(!read_bytes(image_base+0x3c04d0,code.data(),code.size()))return false;
+ const char* hex="eaa691840e3533042bc9be21ebf3843cdb2d6454be91347b1311bcb64c4e66fc";
  if(sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr))return false;
  crypto_hash_sha256(actual.data(),code.data(),code.size());return sodium_memcmp(actual.data(),expected.data(),32)==0;
 }
@@ -738,16 +738,16 @@ inline bool account_surfaces_supported(){
  struct Guard{uint32_t rva,size;const char* hash;};
  const Guard guards[]={
   // Native auto-message/quick-react sender formatter and its reviewed caller.
-  {0x7e25a0,0x220,"a8e0c6631ea8fdc410e234094e50e461ed0e63ed2cdeb3c0c35dafed1cc08edc"},
-  {0x225360,0x333,"68ec0109593d52cf8372602bb0ac0b4e005aadbefe962f9536b1ac9a4f4b1751"},
-  {0x3ae4a0,0x3c4,"680269adc602aede3255a57778f58e3e8d72266b741988874e896e75e0a6ea1c"},
-  {0x60a990,0x17ac,"be0c5a77f074fee4346b7a7c2e2ab138e9c428797e935092f59a3948aecbfae7"},
-  {0x60c770,0x20fb,"e3e3e97b0b6c4ce61af881c9a2d3dd26ee65cc7591b2c7b8c708efd0b1d2cbd1"},
-  {0x62a750,0x3a3a,"6cefc8ce7eaab7df481399fc1b43fa7122052436e04f4549b95525151c91bcb6"},
-  {0x41c530,0x1291,"58a8e7585191c6562fb95d0d39500f746be860b275a24602438a0a2d4ea1492b"},
-  {0x625590,0x51c0,"2260b2eb921d30f8171a48696ec2d1e78c5581d8d2e8b24a0c94d4accec837cc"},
-  {0x63ded0,0x9468,"f1caa9b32c451c106fda65fcb521f547cfa714938d11641f31d1b3c0150a5355"},
-  {0x9ec346,0x72f,"e2ca0cfb715e26ee51a22057f5d6d6c29567bfcae60eb02d48e79c4a7ec9ef9a"},
+  {0x7e2950,0x220,"0661813d2d079a5dddcda1a639f0f323425764ad1875d90d4338895363f5daf1"},
+  {0x225470,0x333,"2756dab52480f277df3791bd4e9d06455ee52a6a0c20ad10b6688296c9922afd"},
+  {0x3ae5d0,0x3c4,"48b68ae5379ce9f89d2ae1124497593e8537b741bb1816719f76a99ebc0b07b1"},
+  {0x60acb0,0x17ac,"0463fc7ae49b0f011bb2766b9441f8ca716451ddceeee66daf0e95f46f3af18b"},
+  {0x60ca90,0x20fb,"4a60da91460661d88274e962dc5672aacf2cbda8665643c072f453a39dd0b6b7"},
+  {0x62aa70,0x3a3a,"3991c86364a548f72370e382b9f2d7213bcd3f85de51ec568c1446a457037a2c"},
+  {0x41c6d0,0x1291,"3474bbbfd312f33929602a39d72a178237ff65d57237be463fc2ec1dac574a22"},
+  {0x6258b0,0x51c0,"a1518b7460edbff708d6df6c028118a3149bffd5e79f78500d9337f368fc03b5"},
+  {0x63e1f0,0x9468,"90ac6490900824bf3611efe5dfa21ef2ed95dcec1be163d41469a1e994396f4c"},
+  {0x9ec6c6,0x72f,"86de7c7c7070835d03fef65a6a281ad987e17d215c564dd1856a5035f6b85792"},
  };
  for(const auto& guard:guards){
   std::vector<unsigned char> bytes(guard.size);std::array<unsigned char,32> actual{},expected{};
@@ -762,141 +762,141 @@ inline bool attach(){
     if(!modifier_layout_supported()||!account_surfaces_supported())return false;
     clone_layout=clone_layout_supported(image_base);
     {std::array<unsigned char,12119> code{};std::array<unsigned char,32> actual{},expected{};
-     const char* hex="04686a0321d50ea9256fbc723279949084338f67b25ee3bc93bfe73c48392adf";
-     if(!read_bytes(image_base+0x3bd440,code.data(),code.size())||sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr))return false;
+     const char* hex="6bf1768fbed98569306af2f0f1bee3d4685e3ff75aa35e3e338c7b453a75257a";
+     if(!read_bytes(image_base+0x3bd570,code.data(),code.size())||sodium_hex2bin(expected.data(),expected.size(),hex,64,nullptr,nullptr,nullptr))return false;
      crypto_hash_sha256(actual.data(),code.data(),code.size());if(sodium_memcmp(actual.data(),expected.data(),32))return false;}
-    native_predicate=reinterpret_cast<Predicate>(image_base+ssc_compat::resolve(0x3ae4a0));native_overhead=reinterpret_cast<Overhead>(image_base+ssc_compat::resolve(0x8511f0));native_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x483630));
-    native_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x4837c0));
-    native_wide_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x484270));
-    native_wide_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x483950));
-    native_palette=reinterpret_cast<Palette>(image_base+ssc_compat::resolve(0x157370));
-    native_name_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e27c0);
-    native_sender_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e25a0);
-    native_widget=reinterpret_cast<Widget>(image_base+ssc_compat::resolve(0x9a4f30));
+    native_predicate=reinterpret_cast<Predicate>(image_base+ssc_compat::resolve(0x3ae5d0));native_overhead=reinterpret_cast<Overhead>(image_base+ssc_compat::resolve(0x851570));native_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x483930));
+    native_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x483ac0));
+    native_wide_draw=reinterpret_cast<Draw>(image_base+ssc_compat::resolve(0x484570));
+    native_wide_wrapped=reinterpret_cast<Wrapped>(image_base+ssc_compat::resolve(0x483c50));
+    native_palette=reinterpret_cast<Palette>(image_base+ssc_compat::resolve(0x157420));
+    native_name_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e2b70);
+    native_sender_formatter=reinterpret_cast<NameFormatter>(image_base+0x7e2950);
+    native_widget=reinterpret_cast<Widget>(image_base+ssc_compat::resolve(0x9a52b0));
     struct Site{uint32_t call,target;uintptr_t hook;bool exact=false;};
     // Whitelist presentation calls only. Do not hook the predicate globally:
     // 5fb3b0/5fd316/6834a3/6b6db7 also service pass-related UI/cache logic.
     Site sites[]={
-        {0x2253ab,0x7e25a0,reinterpret_cast<uintptr_t>(sender_name_formatter),true},
-        {0x60b5ef,0x3ae4a0,reinterpret_cast<uintptr_t>(native_pass_probe),true},
-        {0x60d556,0x3ae4a0,reinterpret_cast<uintptr_t>(native_pass_probe),true},
+        {0x2254bb,0x7e2950,reinterpret_cast<uintptr_t>(sender_name_formatter),true},
+        {0x60b90f,0x3ae5d0,reinterpret_cast<uintptr_t>(native_pass_probe),true},
+        {0x60d876,0x3ae5d0,reinterpret_cast<uintptr_t>(native_pass_probe),true},
         // Native formatter constructs the cached participant label from RBX actor.
-        {0x3bd98b,0x7e27c0,reinterpret_cast<uintptr_t>(list_name_formatter),true},
+        {0x3bdabb,0x7e2b70,reinterpret_cast<uintptr_t>(list_name_formatter),true},
         // Showdown participant name, including native eliminated/score suffixes; RDI is its actor.
-        {0x3be30a,0x483630,reinterpret_cast<uintptr_t>(ssc_showdown_name_bridge),true},
+        {0x3be43a,0x483930,reinterpret_cast<uintptr_t>(ssc_showdown_name_bridge),true},
         // Modifier owner is formatted by 0x7de740; RBX retains its actor.
-        {0x3c4165,0x483630,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
-        {0x3c424e,0x483630,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
-        {0x3c439c,0x483630,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
+        {0x3c4295,0x483930,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
+        {0x3c437e,0x483930,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
+        {0x3c44cc,0x483930,reinterpret_cast<uintptr_t>(modifier_label_draw),true},
         // Shared narrow-to-wide conversion and direct UTF-16 text paths.
-        {0x4320b2,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x43271c,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x432a43,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x43dedd,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x483756,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x4838eb,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x4874e0,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x531d0f,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x533370,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x53386a,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x536532,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5381d8,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x538675,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x538e3c,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x539291,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x539568,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x539808,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x539aa8,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x539fa8,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x53abad,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x53b091,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x546314,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5465ca,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x547863,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x547de6,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x5483c6,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x549740,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x549b4e,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x54a01c,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6380b4,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x65433c,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6544a9,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x654600,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x654749,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6547f6,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65498f,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x654b3b,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x654d7f,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65c926,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65cac2,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65cc55,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65d04d,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65d1fe,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65d3a6,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x65d544,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x662c98,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x663fee,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6670e9,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x66719b,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x66a3dd,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x6c3e58,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c4010,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c45e5,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c46c8,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c4b6d,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c4e9b,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c51bd,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c54df,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c7b79,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c7e94,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c81af,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c8522,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6c88df,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x6daa1a,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x71d16e,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
-        {0x9ac78a,0x484270,reinterpret_cast<uintptr_t>(wide_draw)},
-        {0x9ac860,0x483950,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x432252,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x4328bc,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x432be3,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x43e07d,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x483a56,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x483beb,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x4877e0,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53200f,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x533670,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x533b6a,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x536832,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x5384d8,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x538975,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53913c,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x539591,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x539868,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x539b08,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x539da8,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53a2a8,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53aead,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x53b391,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x546614,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x5468ca,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x547b63,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x5480e6,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x5486c6,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x549a40,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x549e4e,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x54a31c,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6383d4,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x65465c,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6547c9,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x654920,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x654a69,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x654b16,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x654caf,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x654e5b,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65509f,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65cc46,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65cde2,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65cf75,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65d36d,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65d51e,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65d6c6,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x65d864,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x662fb8,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x66430e,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x667409,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6674bb,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x66a6fd,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x6c4178,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c4330,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c4905,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c49e8,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c4e8d,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c51bb,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c54dd,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c57ff,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c7e99,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c81b4,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c84cf,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c8842,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6c8bff,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x6dad3a,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x71d48e,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
+        {0x9acb0a,0x484570,reinterpret_cast<uintptr_t>(wide_draw)},
+        {0x9acbe0,0x483c50,reinterpret_cast<uintptr_t>(wide_wrapped)},
         // Both glyph palette paths (regular and alternate text rendering).
-        {0x48ce91,0x157370,reinterpret_cast<uintptr_t>(palette)},
-        {0x48cef2,0x157370,reinterpret_cast<uintptr_t>(palette)},
-        {0x3f9072,0x483630,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f912b,0x483630,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f91be,0x483630,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f9292,0x483630,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f932e,0x483630,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
-        {0x3f93e9,0x483630,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x48d191,0x157420,reinterpret_cast<uintptr_t>(palette)},
+        {0x48d1f2,0x157420,reinterpret_cast<uintptr_t>(palette)},
+        {0x3f9212,0x483930,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f92cb,0x483930,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f935e,0x483930,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f9432,0x483930,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f94ce,0x483930,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
+        {0x3f9589,0x483930,reinterpret_cast<uintptr_t>(ssc_actor_name_bridge)},
 
-        {0x9a728f,0x4837c0,reinterpret_cast<uintptr_t>(widget_wrapped)},
-        {0x48c7d9,0x157370,reinterpret_cast<uintptr_t>(palette)},
-        {0x48c836,0x157370,reinterpret_cast<uintptr_t>(palette)},
-        {0x41d459,0x483630,reinterpret_cast<uintptr_t>(account_draw)},
-        {0x41d4de,0x483630,reinterpret_cast<uintptr_t>(ssc_modifier_name_bridge),true},
-        {0x62a41a,0x483630,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
-        {0x62cb58,0x483630,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
-        {0x64403b,0x483630,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
-        {0x6b06cc,0x483630,reinterpret_cast<uintptr_t>(account_draw)},
-        {0x6b0954,0x483630,reinterpret_cast<uintptr_t>(ssc_chat_name_bridge)},
-        {0x6b0b72,0x483630,reinterpret_cast<uintptr_t>(account_draw)},
-        {0x9ec733,0x483630,reinterpret_cast<uintptr_t>(ssc_vehicle_name_bridge),true},
-        {0x9b7c8b,0x483630,reinterpret_cast<uintptr_t>(event_draw)},
-        {0x9b7e2f,0x483630,reinterpret_cast<uintptr_t>(event_draw)},
+        {0x9a760f,0x483ac0,reinterpret_cast<uintptr_t>(widget_wrapped)},
+        {0x48cad9,0x157420,reinterpret_cast<uintptr_t>(palette)},
+        {0x48cb36,0x157420,reinterpret_cast<uintptr_t>(palette)},
+        {0x41d5f9,0x483930,reinterpret_cast<uintptr_t>(account_draw)},
+        {0x41d67e,0x483930,reinterpret_cast<uintptr_t>(ssc_modifier_name_bridge),true},
+        {0x62a73a,0x483930,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
+        {0x62ce78,0x483930,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
+        {0x64435b,0x483930,reinterpret_cast<uintptr_t>(canonical_account_draw),true},
+        {0x6b09ec,0x483930,reinterpret_cast<uintptr_t>(account_draw)},
+        {0x6b0c74,0x483930,reinterpret_cast<uintptr_t>(ssc_chat_name_bridge)},
+        {0x6b0e92,0x483930,reinterpret_cast<uintptr_t>(account_draw)},
+        {0x9ecab3,0x483930,reinterpret_cast<uintptr_t>(ssc_vehicle_name_bridge),true},
+        {0x9b800b,0x483930,reinterpret_cast<uintptr_t>(event_draw)},
+        {0x9b81af,0x483930,reinterpret_cast<uintptr_t>(event_draw)},
 
-        {0x340014,0x8511f0,reinterpret_cast<uintptr_t>(overhead)},
-        {0x851678,0x3ae4a0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x41d270,0x3ae4a0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x43d865,0x3ae4a0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x6278ec,0x3ae4a0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x6411fe,0x3ae4a0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x6aebe3,0x3ae4a0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x9ec695,0x3ae4a0,reinterpret_cast<uintptr_t>(predicate)},
-        {0x9b7bbd,0x3ae4a0,reinterpret_cast<uintptr_t>(event_predicate)},
-        {0x9b7d67,0x3ae4a0,reinterpret_cast<uintptr_t>(event_predicate)},
-        {0x60d881,0x9a4f30,reinterpret_cast<uintptr_t>(local_widget)},
-        {0x9a73c9,0x483630,reinterpret_cast<uintptr_t>(widget_draw)},
-        {0x851efa,0x483630,reinterpret_cast<uintptr_t>(draw_styled)},
-        {0x851f86,0x483630,reinterpret_cast<uintptr_t>(draw)},
-        {0x43a18e,0x483630,reinterpret_cast<uintptr_t>(ssc_score_styled_bridge)},
-        {0x43a213,0x483630,reinterpret_cast<uintptr_t>(ssc_score_bridge)}};
+        {0x340144,0x851570,reinterpret_cast<uintptr_t>(overhead)},
+        {0x8519f8,0x3ae5d0,reinterpret_cast<uintptr_t>(predicate)},
+        {0x41d410,0x3ae5d0,reinterpret_cast<uintptr_t>(predicate)},
+        {0x43da05,0x3ae5d0,reinterpret_cast<uintptr_t>(predicate)},
+        {0x627c0c,0x3ae5d0,reinterpret_cast<uintptr_t>(predicate)},
+        {0x64151e,0x3ae5d0,reinterpret_cast<uintptr_t>(predicate)},
+        {0x6aef03,0x3ae5d0,reinterpret_cast<uintptr_t>(predicate)},
+        {0x9eca15,0x3ae5d0,reinterpret_cast<uintptr_t>(predicate)},
+        {0x9b7f3d,0x3ae5d0,reinterpret_cast<uintptr_t>(event_predicate)},
+        {0x9b80e7,0x3ae5d0,reinterpret_cast<uintptr_t>(event_predicate)},
+        {0x60dba1,0x9a52b0,reinterpret_cast<uintptr_t>(local_widget)},
+        {0x9a7749,0x483930,reinterpret_cast<uintptr_t>(widget_draw)},
+        {0x85227a,0x483930,reinterpret_cast<uintptr_t>(draw_styled)},
+        {0x852306,0x483930,reinterpret_cast<uintptr_t>(draw)},
+        {0x43a32e,0x483930,reinterpret_cast<uintptr_t>(ssc_score_styled_bridge)},
+        {0x43a3b3,0x483930,reinterpret_cast<uintptr_t>(ssc_score_bridge)}};
     for(auto& site:sites){if(site.exact)continue;site.call=ssc_compat::resolve(uint32_t(site.call));site.target=ssc_compat::resolve(uint32_t(site.target));}
     for(auto site:sites){auto p=reinterpret_cast<unsigned char*>(image_base+site.call);int32_t relative;std::memcpy(&relative,p+1,4);if(p[0]!=0xe8||image_base+site.call+5+relative!=image_base+site.target)return false;}
     unsigned char* bridge=nullptr;
