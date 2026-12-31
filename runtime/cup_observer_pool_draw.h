@@ -103,55 +103,55 @@ bool attach_projection_sites(uintptr_t base,const PerspectiveSite (&sites)[Count
 }
 
 inline bool attach_pool_draw(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x58cb19,139,0xa71d6a83311b3144ULL)||
-       !native_hud::fingerprint(base+0x58da59,104,0x06b98661903a717fULL)||
-       !native_hud::fingerprint(base+0x58c9ee,19,0xa3403ef223598b00ULL)) return false;
-    ssc_cup_pool_fill_resume=base+0x58cb27;
-    ssc_cup_pool_text_resume=base+0x58da67;
-    ssc_cup_pool_slot_resume=base+0x58c9fe;
+    if(!native_hud::fingerprint(base+0x58cdc9,139,0x6a884daf0d67ffa6ULL)||
+       !native_hud::fingerprint(base+0x58dd09,104,0x38b281ee77c4cb24ULL)||
+       !native_hud::fingerprint(base+0x58cc9e,19,0xa3403ef223598b00ULL)) return false;
+    ssc_cup_pool_fill_resume=base+0x58cdd7;
+    ssc_cup_pool_text_resume=base+0x58dd17;
+    ssc_cup_pool_slot_resume=base+0x58ccae;
     ssc_cup_map_world_ptr=base+0xdf75d0;
     const PerspectiveSite sites[]={
-        {base+0x58cb20,reinterpret_cast<uintptr_t>(ssc_cup_pool_fill),7},
-        {base+0x58da60,reinterpret_cast<uintptr_t>(ssc_cup_pool_text),7},
-        {base+0x58c9f9,reinterpret_cast<uintptr_t>(ssc_cup_pool_slot),5}
+        {base+0x58cdd0,reinterpret_cast<uintptr_t>(ssc_cup_pool_fill),7},
+        {base+0x58dd10,reinterpret_cast<uintptr_t>(ssc_cup_pool_text),7},
+        {base+0x58cca9,reinterpret_cast<uintptr_t>(ssc_cup_pool_slot),5}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_map_dot(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x42d574,300,0xa2ee94842cb2c10aULL)) return false;
+    if(!native_hud::fingerprint(base+0x42d6e4,300,0x01f4ed435a357fc6ULL)) return false;
     ssc_cup_map_world_ptr=base+0xdf75d0;
-    ssc_cup_map_dot_resume=base+0x42d57a;
-    if(!native_hud::fingerprint(base+0x42dcc5,76,0x959f2203e75fb79aULL)) return false;
+    ssc_cup_map_dot_resume=base+0x42d6ea;
+    if(!native_hud::fingerprint(base+0x42de35,76,0xd57a0dde5c6b1228ULL)) return false;
     ssc_cup_ally_rgb=base+0xfc4788;
     ssc_cup_enemy_rgb=base+0xfc46a4;
-    ssc_cup_map_team_resume=base+0x42dcd9;
-    ssc_cup_map_team_draw=base+0x42dcff;
+    ssc_cup_map_team_resume=base+0x42de49;
+    ssc_cup_map_team_draw=base+0x42de6f;
     const PerspectiveSite sites[]={
-        {base+0x42d574,reinterpret_cast<uintptr_t>(ssc_cup_map_dot),6},
-        {base+0x42dcd0,reinterpret_cast<uintptr_t>(ssc_cup_map_team_color),9}
+        {base+0x42d6e4,reinterpret_cast<uintptr_t>(ssc_cup_map_dot),6},
+        {base+0x42de40,reinterpret_cast<uintptr_t>(ssc_cup_map_team_color),9}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_tint(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x3bdbf5,42,0x0029f809b4697ba0ULL)||
-       !native_hud::fingerprint(base+0x3bdc4b,42,0x34a8d60bc50b493aULL)||
-       !native_hud::fingerprint(base+0x3bdd0a,24,0x13bad6ef8cd8bf7eULL)||
-       !native_hud::fingerprint(base+0x3b9a1c,511,0x1c7f87df5332534aULL)) return false;
-    if(!native_hud::fingerprint(base+0x3bdc31,20,0x47aec2a5860c19d6ULL)) return false;
+    if(!native_hud::fingerprint(base+0x3bdd65,42,0xf52c17c91b11011dULL)||
+       !native_hud::fingerprint(base+0x3bddbb,42,0x71487b5663472e58ULL)||
+       !native_hud::fingerprint(base+0x3bde7a,24,0x7e5244f965f7a7d3ULL)||
+       !native_hud::fingerprint(base+0x3b9b8c,511,0xea1750de335b9959ULL)) return false;
+    if(!native_hud::fingerprint(base+0x3bdda1,20,0xa7b347ae24691ba3ULL)) return false;
     ssc_cup_tint_setting_address=base+0xfbeab2;
-    ssc_cup_tint_setting_resume=base+0x3bdc38;
-    ssc_cup_tint_setting_allowed=base+0x3bdc3e;
-    ssc_cup_tint_normal=base+0x3bdbff;
-    ssc_cup_tint_allowed=base+0x3bdc12;
-    ssc_cup_tint_alpha_resume=base+0x3bdc53;
-    ssc_cup_tint_width_resume=base+0x3bdd12;
+    ssc_cup_tint_setting_resume=base+0x3bdda8;
+    ssc_cup_tint_setting_allowed=base+0x3bddae;
+    ssc_cup_tint_normal=base+0x3bdd6f;
+    ssc_cup_tint_allowed=base+0x3bdd82;
+    ssc_cup_tint_alpha_resume=base+0x3bddc3;
+    ssc_cup_tint_width_resume=base+0x3bde82;
     const PerspectiveSite sites[]={
-        {base+0x3bdbf5,reinterpret_cast<uintptr_t>(ssc_cup_tint_gate),10},
-        {base+0x3bdc31,reinterpret_cast<uintptr_t>(ssc_cup_tint_setting),7},
-        {base+0x3bdc4b,reinterpret_cast<uintptr_t>(ssc_cup_tint_alpha),8},
-        {base+0x3bdd0a,reinterpret_cast<uintptr_t>(ssc_cup_tint_width),8}
+        {base+0x3bdd65,reinterpret_cast<uintptr_t>(ssc_cup_tint_gate),10},
+        {base+0x3bdda1,reinterpret_cast<uintptr_t>(ssc_cup_tint_setting),7},
+        {base+0x3bddbb,reinterpret_cast<uintptr_t>(ssc_cup_tint_alpha),8},
+        {base+0x3bde7a,reinterpret_cast<uintptr_t>(ssc_cup_tint_width),8}
     };
     return attach_projection_sites(base,sites);
 }
@@ -160,66 +160,66 @@ inline bool vitals_smoothing_supported=false,world_hp_color_supported=false,skil
 inline bool spectator_labels_supported=false;
 
 inline bool attach_spectator_labels(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x3e382a,51,0xbd3402db0504cda5ULL)||
-       !native_hud::fingerprint(base+0x42302b,54,0xf6dbbce98469f754ULL)) return false;
+    if(!native_hud::fingerprint(base+0x3e399a,51,0xbd3402db0504cda5ULL)||
+       !native_hud::fingerprint(base+0x42319b,54,0xf8183ebb23d06fc7ULL)) return false;
     ssc_cup_map_world_ptr=base+0xdf75d0;
-    ssc_cup_late_draft_resume=base+0x3e3830;
-    ssc_cup_late_draft_empty=base+0x3e3832;
-    ssc_cup_banner_resume=base+0x42303d;
-    ssc_cup_banner_skip=base+0x4233f3;
+    ssc_cup_late_draft_resume=base+0x3e39a0;
+    ssc_cup_late_draft_empty=base+0x3e39a2;
+    ssc_cup_banner_resume=base+0x4231ad;
+    ssc_cup_banner_skip=base+0x423563;
     const PerspectiveSite sites[]={
-        {base+0x3e382a,reinterpret_cast<uintptr_t>(ssc_cup_late_draft_cards),6},
-        {base+0x423035,reinterpret_cast<uintptr_t>(ssc_cup_spectating_banner),8}
+        {base+0x3e399a,reinterpret_cast<uintptr_t>(ssc_cup_late_draft_cards),6},
+        {base+0x4231a5,reinterpret_cast<uintptr_t>(ssc_cup_spectating_banner),8}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_skill_color(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x303102,48,0xce2f082182a9005fULL)||
-       !native_hud::fingerprint(base+0x3041be,57,0x2b40e46140ddd382ULL)) return false;
+    if(!native_hud::fingerprint(base+0x303222,48,0xb1327477e293f8b2ULL)||
+       !native_hud::fingerprint(base+0x3042de,57,0x1280e3f83214aa80ULL)) return false;
     ssc_cup_map_world_ptr=base+0xdf75d0;
-    ssc_cup_radiate_color_resume=base+0x303124;
-    ssc_cup_poison_color_resume=base+0x3041e7;
+    ssc_cup_radiate_color_resume=base+0x303244;
+    ssc_cup_poison_color_resume=base+0x304307;
     ssc_cup_radiate_friendly_red=base+0xc86c4c;
     ssc_cup_poison_friendly_color=base+0xc892e0;
     ssc_cup_poison_enemy_color=base+0xc89230;
     const PerspectiveSite sites[]={
-        {base+0x30311d,reinterpret_cast<uintptr_t>(ssc_cup_radiate_color),7},
-        {base+0x3041e0,reinterpret_cast<uintptr_t>(ssc_cup_poison_trail_color),7}
+        {base+0x30323d,reinterpret_cast<uintptr_t>(ssc_cup_radiate_color),7},
+        {base+0x304300,reinterpret_cast<uintptr_t>(ssc_cup_poison_trail_color),7}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_world_hp_color(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x8584d1,24,0x121e3d6f80fea3ccULL)) return false;
+    if(!native_hud::fingerprint(base+0x858731,24,0x121e3d6f80fea3ccULL)) return false;
     ssc_cup_map_world_ptr=base+0xdf75d0;
-    ssc_cup_world_hp_resume=base+0x8584d9;
-    ssc_cup_world_hp_draw=base+0x858568;
-    const PerspectiveSite sites[]={{base+0x8584d1,reinterpret_cast<uintptr_t>(ssc_cup_world_hp_color),8}};
+    ssc_cup_world_hp_resume=base+0x858739;
+    ssc_cup_world_hp_draw=base+0x8587c8;
+    const PerspectiveSite sites[]={{base+0x858731,reinterpret_cast<uintptr_t>(ssc_cup_world_hp_color),8}};
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_vitals_smoothing(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x3f042b,9,0x87f45e3c3c82e8d1ULL)||
-       !native_hud::fingerprint(base+0x3efde8,8,0xe5d28c582253ececULL)||
-       !native_hud::fingerprint(base+0x3efdfa,8,0xe5d28c582253ececULL)) return false;
-    ssc_cup_smooth_health_resume=base+0x3f0434;
-    ssc_cup_smooth_shield_gate_resume=base+0x3efdf0;
-    ssc_cup_smooth_shield_fill_resume=base+0x3efe02;
+    if(!native_hud::fingerprint(base+0x3f059b,9,0x87f45e3c3c82e8d1ULL)||
+       !native_hud::fingerprint(base+0x3eff58,8,0xe5d28c582253ececULL)||
+       !native_hud::fingerprint(base+0x3eff6a,8,0xe5d28c582253ececULL)) return false;
+    ssc_cup_smooth_health_resume=base+0x3f05a4;
+    ssc_cup_smooth_shield_gate_resume=base+0x3eff60;
+    ssc_cup_smooth_shield_fill_resume=base+0x3eff72;
     const PerspectiveSite sites[]={
-        {base+0x3f042b,reinterpret_cast<uintptr_t>(ssc_cup_smooth_health),9},
-        {base+0x3efde8,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_gate),8},
-        {base+0x3efdfa,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_fill),8}
+        {base+0x3f059b,reinterpret_cast<uintptr_t>(ssc_cup_smooth_health),9},
+        {base+0x3eff58,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_gate),8},
+        {base+0x3eff6a,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_fill),8}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_chem_color(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x592134,116,0xd731625ac27dd90aULL)) return false;
+    if(!native_hud::fingerprint(base+0x5923e4,116,0x716d1bbbfeeabf51ULL)) return false;
     ssc_cup_map_world_ptr=base+0xdf75d0;
-    ssc_cup_chem_stock=base+0x592139;
-    ssc_cup_chem_friendly=base+0x592174;
-    const PerspectiveSite sites[]={{base+0x592134,reinterpret_cast<uintptr_t>(ssc_cup_chem_color),5}};
+    ssc_cup_chem_stock=base+0x5923e9;
+    ssc_cup_chem_friendly=base+0x592424;
+    const PerspectiveSite sites[]={{base+0x5923e4,reinterpret_cast<uintptr_t>(ssc_cup_chem_color),5}};
     return attach_projection_sites(base,sites);
 }
 }

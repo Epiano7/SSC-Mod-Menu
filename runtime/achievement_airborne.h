@@ -7,15 +7,15 @@ namespace ssc_achievements::airborne {
 // Verified on Steam build 26992189. Both movement paths share the floor test
 // and landing transition. The credited-kill call has its own KOS guards.
 inline constexpr ssc_planned_native::Guard guards[]={
- {0x230ce4,62,0xe9c84a7500627645ULL},
- {0x2ef5c3,60,0xda7f1a1a3c69af37ULL},
- {0x8003a0,8983,0x2f2c59e7a57e10afULL},
- {0x7bd03c,179,0xdcf75d189c8ec0ecULL},
- {0x7a9790,317,0x4bfd95a8d84b2586ULL},
- {0x585460,566,0x7899d6a3c21d73b8ULL}
+ {0x230d74,62,0x89c37cd5a575174fULL},
+ {0x2ef6e3,60,0xbacaeef36f478128ULL},
+ {0x800640,8983,0x334865c2cbc7d4e2ULL},
+ {0x7bd2bc,179,0x138d36e4a8a32df5ULL},
+ {0x7a9a10,317,0x4cf71129c577de2fULL},
+ {0x585710,566,0x42cc40b2f220c1c0ULL}
 };
-inline constexpr uintptr_t movement_sites[]={0x230d03,0x2ef5e2};
-inline constexpr uintptr_t movement_rva=0x8003a0;
+inline constexpr uintptr_t movement_sites[]={0x230d93,0x2ef702};
+inline constexpr uintptr_t movement_rva=0x800640;
 using Movement=int(*)(uintptr_t,float,unsigned char,unsigned char,unsigned char);
 using Terrain=float(*)(uintptr_t,const float*,unsigned char,unsigned char,int);
 using Allies=unsigned char(*)(uintptr_t,uintptr_t,float,unsigned char);
@@ -142,8 +142,8 @@ inline bool attach(uintptr_t base=reinterpret_cast<uintptr_t>(GetModuleHandleW(n
  }
  image_base=base;
  original_move=reinterpret_cast<Movement>(base+movement_rva);
- terrain=reinterpret_cast<Terrain>(base+0x585460);
- allies=reinterpret_cast<Allies>(base+0x7a9790);
+ terrain=reinterpret_cast<Terrain>(base+0x585710);
+ allies=reinterpret_cast<Allies>(base+0x7a9a10);
  for(size_t i=0;i<std::size(movement_sites);++i){
   const auto site=base+movement_sites[i];
   const auto rel=int32_t(reinterpret_cast<intptr_t>(bridge)-static_cast<intptr_t>(site+5));

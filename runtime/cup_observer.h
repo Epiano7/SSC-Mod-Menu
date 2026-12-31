@@ -28,17 +28,17 @@ inline void initialize_player_hud(uintptr_t base) {
         for(auto byte:bytes) hash=(hash^byte)*1099511628211ULL;
         return hash==expected;
     };
-    mission_layout=exact(0x41b2f0,0x1ea8,0x4025e90fa7a94fcbULL)&&
+    mission_layout=exact(0x41b460,0x1ea8,0x6f52d6dca6a2265bULL)&&
                    exact(0x1dd2d0,0x29,0x7dd17d1fe329b7b6ULL)&&
-                   exact(0x1e35d0,0xca,0x5ae8ec57ae47bb7cULL)&&
-                   exact(0x3af420,0x56c,0xfcd18cd7e7aa7b04ULL);
-    draft_layout=exact(0x3e3790,0x3960,0xd22dbedb886cf680ULL)&&
-                 exact(0x40f930,0x315e,0x027b13a322dc31fbULL);
-    ammo_layout=exact(0x41ee80,0x2bd2,0xc80e117f30f48a6dULL);
-    wanted_layout=exact(0x41e440,0xa40,0xbc413a546178f5d8ULL)&&
-                  exact(0x42e5eb,0x5,0x60dcec1c8f3f1a56ULL);
-    hearts_layout=exact(0x421cf0,0x69dd,0x5672d2c781edab11ULL)&&
-                  exact(0x3bd7bd,0x5,0xbb2e39d81d2a329cULL);
+                   exact(0x1e35d0,0xca,0x1e3e64a112d87dadULL)&&
+                   exact(0x3af580,0x56c,0xee0c8bd04c64ce97ULL);
+    draft_layout=exact(0x3e3900,0x3960,0x672fff4f8d1c139dULL)&&
+                 exact(0x40faa0,0x315e,0xee4f6d0874bed9c3ULL);
+    ammo_layout=exact(0x41eff0,0x2bd2,0x338cdc21705b476fULL);
+    wanted_layout=exact(0x41e5b0,0xa40,0x16ecb1541f5b2ff8ULL)&&
+                  exact(0x42e75b,0x5,0x60dcec1c8f3f1a56ULL);
+    hearts_layout=exact(0x421e60,0x69dd,0xd766474ff7c3c10dULL)&&
+                  exact(0x3bd92d,0x5,0xbb2e39d81d2a329cULL);
 }
 
 struct Config {
@@ -202,7 +202,7 @@ inline uintptr_t eligible_native_world=0;
 inline int watched_slot=-1;
 inline std::string watched_alias;
 
-// Exact 27801608 spans cover the followed-slot banner, the alias table
+// Exact 27807211 spans cover the followed-slot banner, the alias table
 // consumer, pool XP HUD and drain update, and the health/shield codec.
 inline bool perspective_supported(uintptr_t base) {
     static uintptr_t checked=0;
@@ -212,16 +212,16 @@ inline bool perspective_supported(uintptr_t base) {
     valid=false;
     struct Span {uint32_t address, size; uint64_t hash;};
     constexpr Span spans[]={
-        {0x422fe9,76,0xbf811a2be942386cULL},
-        {0x4230c4,36,0x3fdd727e9aa778acULL},
-        {0x41096a,37,0x832823c95ba73fb0ULL},
-        {0x2bc445,36,0x0a970773c6de0278ULL},
-        {0x7e10e8,126,0x4706a848d192b1efULL},
-        {0x7e11b0,127,0xbd046f3e1aeb11eeULL},
-        {0x7e1228,97,0x2400249b0a2ccb8aULL},
-        {0x8cea02,107,0xdf9d4018ccdb8506ULL},
-        {0x8cea6d,140,0x6453f539175f9534ULL},
-        {0x8cf448,49,0x7280e305d4b5135eULL}
+        {0x423159,76,0xbf811a2be942386cULL},
+        {0x423234,36,0xd6ef9a02dccc77f7ULL},
+        {0x410ada,37,0xe6e163f503c3f61aULL},
+        {0x2bc565,36,0xe4bc3392e41a1c1fULL},
+        {0x7e1378,126,0x3e7bc7693a996bb4ULL},
+        {0x7e1440,127,0x3aacbf3f93ee85eaULL},
+        {0x7e14b8,97,0x733b91f7c7ab9cabULL},
+        {0x8cec72,107,0xdf9d4018ccdb8506ULL},
+        {0x8cecdd,140,0x6453f539175f9534ULL},
+        {0x8cf6b8,49,0x7280e305d4b5135eULL}
     };
     for(const auto& span:spans) {
         unsigned char bytes[140]{};

@@ -83,14 +83,14 @@ inline void draw_vanilla_ammo(uintptr_t context,const NativeView& view) {
     const auto state=wire_weapons(visible["weapons"]);
     if(!state||!build_ammo_draw(*state)) return;
     const auto object=set_combat_context(combat_ammo,context);
-    if(object) reinterpret_cast<native_hud::Draw>(sampled_base+0x41ee80)(object);
+    if(object) reinterpret_cast<native_hud::Draw>(sampled_base+0x41eff0)(object);
 }
 
 inline void draw_vanilla_wanted(uintptr_t context,float alpha,float* inset) {
-    auto original=reinterpret_cast<WantedDraw>(sampled_base+0x41e440);
+    auto original=reinterpret_cast<WantedDraw>(sampled_base+0x41e5b0);
     const auto view=native_view();
     if(!view) {
-        reinterpret_cast<WantedDraw>(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr))+0x41e440)(context,alpha,inset);
+        reinterpret_cast<WantedDraw>(reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr))+0x41e5b0)(context,alpha,inset);
         return;
     }
     if(!has_stats(*view)||!visible.contains("wanted")) return;
@@ -108,7 +108,7 @@ inline void draw_vanilla_wanted(uintptr_t context,float alpha,float* inset) {
 
 inline void draw_vanilla_status(uintptr_t context,unsigned char match_type,unsigned char extra) {
     const auto base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
-    auto original=reinterpret_cast<StatusDraw>(base+0x421cf0);
+    auto original=reinterpret_cast<StatusDraw>(base+0x421e60);
     const auto view=native_view();
     const auto h=hearts_draw_supported&&spectator_labels_supported&&match_type==0&&extra==0&&
         view&&has_stats(*view)&&visible.contains("hearts")?wire_hearts(visible["hearts"]):std::nullopt;
@@ -131,12 +131,12 @@ inline void draw_vanilla_status(uintptr_t context,unsigned char match_type,unsig
 }
 
 inline bool attach_hearts_draw(uintptr_t base) {
-    if(!hearts_layout||!native_hud::fingerprint(base+0x423404,7,0xa742d468e0596c5fULL)||
-       !native_hud::fingerprint(base+0x42862e,55,0xb487fa90fff04fd3ULL)) return false;
+    if(!hearts_layout||!native_hud::fingerprint(base+0x423574,7,0xa742d468e0596c5fULL)||
+       !native_hud::fingerprint(base+0x42879e,55,0x481f241f5fbf1f7cULL)) return false;
     ssc_cup_hearts_context=reinterpret_cast<uintptr_t>(combat_hearts.context.data());
-    ssc_cup_hearts_resume=base+0x42340b;
-    ssc_cup_hearts_cleanup=base+0x42862e;
-    const PerspectiveSite sites[]={{base+0x423404,reinterpret_cast<uintptr_t>(ssc_cup_hearts_tail),7}};
+    ssc_cup_hearts_resume=base+0x42357b;
+    ssc_cup_hearts_cleanup=base+0x42879e;
+    const PerspectiveSite sites[]={{base+0x423574,reinterpret_cast<uintptr_t>(ssc_cup_hearts_tail),7}};
     return attach_projection_sites(base,sites);
 }
 }

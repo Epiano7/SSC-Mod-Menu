@@ -11,7 +11,7 @@ $sources=@("$root\installer\Engine.cs","$root\installer\Setup.cs","$root\install
 $common=@('/nologo','/warnaserror','/platform:x64','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll')
 if($RuntimeDirectory) {
     # Approved runtime/proxy hashes for the packaged release.
-    $approved=@{'opengl32.dll'='258C635BE2AB90C053BCFB46334184B0422E003D31C0101EA6EF2D392DEB3093';'runtime.dll'='B8676F41249ECBB95D00AED86B8E042A6C79AAA39513B2FF018C7294883C5059'}
+    $approved=@{'opengl32.dll'='D18DE8BF13F4829EC3D11B6B6D76C8FA30EC18ECC45CA5FA3A6638295D2723C8';'runtime.dll'='077D2CDADFCACDB124F51A1A43A542C0543C2A826D26399B29ACF98949B420A7'}
     foreach($name in $approved.Keys) {
         $path=(Resolve-Path -LiteralPath (Join-Path $RuntimeDirectory $name)).Path
         if((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $approved[$name]) { throw "Unapproved payload hash for $name. Run runtime and isolated installation checks before updating the approved release hashes." }

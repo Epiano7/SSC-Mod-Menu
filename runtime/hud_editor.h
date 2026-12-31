@@ -62,37 +62,37 @@ template<int Index> void __cdecl draw(uintptr_t object){
 // Hook only validated call sites. Renderer hooks forward 14/20 native arguments.
 struct Hook {uintptr_t call,target;int item;unsigned stack_bytes;bool map_root=false;bool fade=false;bool skills_root=false;unsigned blind_alpha=0,blind_registers=0;bool blind_local=false,exact=false;};
 inline Hook hooks[]={
- {0x3bd77b,0x43ec70,1,0},
- {0x3bd307,0x4288c0,2,0,true},{0x3bd65e,0x4288c0,2,0,true},
+ {0x3bd8eb,0x43ede0,1,0},
+ {0x3bd477,0x428a30,2,0,true},{0x3bd7ce,0x428a30,2,0,true},
  {0x1ad203,0x1ad2c0,3,0},
- {0x42e5d6,0x3be040,5,0},
- {0x3bdb30,0x40f930,6,0,true},
- {0x3bdaf1,0x41ee80,7,0},
- {0x3bdaf9,0x3f7a60,-1,0,false,false,false,0,0,false,true},
- {0x850f3a,0x489430,-7,128,false,false,false,0,0,false,true},
- {0x851103,0x489430,-7,128,false,false,false,0,0,false,true},
- {0x3bdae4,0x40d3b0,-8,0,false,false,false,0,0,false,true},
- {0x3beb3c,0x23f270,-1,24,false,false,false,0,0,false,true},
- {0x3bdabf,0x3ef860,8,0},{0x3bdad5,0x412a90,8,0,false,false,true},
+ {0x42e746,0x3be1b0,5,0},
+ {0x3bdca0,0x40faa0,6,0,true},
+ {0x3bdc61,0x41eff0,7,0},
+ {0x3bdc69,0x3f7bd0,-1,0,false,false,false,0,0,false,true},
+ {0x85119a,0x489630,-7,128,false,false,false,0,0,false,true},
+ {0x851363,0x489630,-7,128,false,false,false,0,0,false,true},
+ {0x3bdc54,0x40d520,-8,0,false,false,false,0,0,false,true},
+ {0x3becac,0x23f390,-1,24,false,false,false,0,0,false,true},
+ {0x3bdc2f,0x3ef9d0,8,0},{0x3bdc45,0x412c00,8,0,false,false,true},
  // These draws are called from the map routine but are not part of the map.
- {0x42e56d,0x41b2f0,-1,0},{0x42e5b4,0x41d1a0,-1,0},
- {0x42e5c6,0x3eecd0,-1,0},{0x42e5eb,0x41e440,-1,0},
- {0x3bd7bd,0x421cf0,-1,0,false,false,false,0,0,false,true},
+ {0x42e6dd,0x41b460,-1,0},{0x42e724,0x41d310,-1,0},
+ {0x42e736,0x3eee40,-1,0},{0x42e75b,0x41e5b0,-1,0},
+ {0x3bd92d,0x421e60,-1,0,false,false,false,0,0,false,true},
  // Timer icon and its three text branches inside the round/player renderer.
- {0x3c0b38,0x489430,4,128},{0x3c0d61,0x4842e0,4,80},
- {0x3c0e0c,0x4842e0,4,80},{0x3c0ea2,0x4842e0,4,80},
- {0x43ed92,0x44ca40,-2,32,false,true},
- {0x3ef961,0x44ca40,-2,32,false,true},
- {0x40fa3b,0x44ca40,-2,32,false,true},
- {0x413089,0x44ca40,-2,32,false,true},
- {0x41ef73,0x44ca40,-2,32,false,true},
- {0x4289d2,0x44ca40,-2,32,false,true},
- {0x3be267,0x44ca40,-2,32,false,true},
- {0x3bf539,0x44ca40,-2,32,false,true},
- {0x3eede3,0x44ca40,-2,32,false,true},
- {0x41b584,0x44ca40,-2,32,false,true},
- {0x41d378,0x44ca40,-2,32,false,true},
- {0x41e5da,0x44ca40,-2,32,false,true},
+ {0x3c0ca8,0x489630,4,128},{0x3c0ed1,0x4844e0,4,80},
+ {0x3c0f7c,0x4844e0,4,80},{0x3c1012,0x4844e0,4,80},
+ {0x43ef02,0x44cbb0,-2,32,false,true},
+ {0x3efad1,0x44cbb0,-2,32,false,true},
+ {0x40fbab,0x44cbb0,-2,32,false,true},
+ {0x4131f9,0x44cbb0,-2,32,false,true},
+ {0x41f0e3,0x44cbb0,-2,32,false,true},
+ {0x428b42,0x44cbb0,-2,32,false,true},
+ {0x3be3d7,0x44cbb0,-2,32,false,true},
+ {0x3bf6a9,0x44cbb0,-2,32,false,true},
+ {0x3eef53,0x44cbb0,-2,32,false,true},
+ {0x41b6f4,0x44cbb0,-2,32,false,true},
+ {0x41d4e8,0x44cbb0,-2,32,false,true},
+ {0x41e74a,0x44cbb0,-2,32,false,true},
  {0x1c83f2,0x1c5a20,-3,112},
  {0x1c84ed,0x1c5a20,-3,112},
  {0x1c9c27,0x1c5a20,-3,112},
@@ -100,20 +100,20 @@ inline Hook hooks[]={
  {0x1c9ea6,0x1c5a20,-3,112},
  {0x1caf72,0x1c5a20,-3,112},
  {0x1cb05f,0x1c5a20,-3,112},
- {0x48954f,0x1c5a20,-3,112},
- {0x48acef,0x1c5a20,-3,112},
+ {0x48974f,0x1c5a20,-3,112},
+ {0x48aeef,0x1c5a20,-3,112},
  // Screen-wide progress strips share the currency function, but are not counters.
- {0x40fdd6,0x489430,-1,128},{0x40ff03,0x489430,-1,128},{0x410034,0x489be0,-1,120},
+ {0x40ff46,0x489630,-1,128},{0x410073,0x489630,-1,128},{0x4101a4,0x489de0,-1,120},
  // Local skill readiness and only its icon draw (not health/background).
- {0x41333b,0x96df60,-4,0},{0x413aa7,0x48ab80,-5,80,false,false,false,0x28},
+ {0x4134ab,0x96e1d0,-4,0},{0x413c17,0x48ad80,-5,80,false,false,false,0x28},
  // Build-list presentation only: preserve native side effects and layout returns.
- {0x3bf419,0x40a190,-6,128,false,false,false,0,24,true,true},
- {0x3dc8f9,0x40a190,-6,128,false,false,false,0,24,false,true},
- {0x3fab9c,0x40a190,-6,128,false,false,false,0,24,true,true},
- {0x406d12,0x40a190,-6,128,false,false,false,0,24,true,true},
- {0x3dca7f,0x3e3790,-6,32,false,false,false,0,4,false,true},
+ {0x3bf589,0x40a300,-6,128,false,false,false,0,24,true,true},
+ {0x3dca69,0x40a300,-6,128,false,false,false,0,24,false,true},
+ {0x3fad0c,0x40a300,-6,128,false,false,false,0,24,true,true},
+ {0x406e82,0x40a300,-6,128,false,false,false,0,24,true,true},
+ {0x3dcbef,0x3e3900,-6,32,false,false,false,0,4,false,true},
  // Ctrl-only active-skill name; key labels and cooldown numbers use other calls.
- {0x413a32,0x4842e0,-6,80,false,false,false,0x20,0,false,true}
+ {0x413ba2,0x4844e0,-6,80,false,false,false,0x20,0,false,true}
 };
 inline uintptr_t game_base=0;
 // One owner for the version/FPS call; Freecam can wrap its native target.
@@ -177,7 +177,7 @@ inline float __cdecl fade_hook(uintptr_t object,float alpha,float x,float y,floa
  }
  if(width<=0||height<=0){width=view_w;height=view_h;}
  if(editing&&active_item>=0)return std::abs(alpha);
- const float native_feather=feather;auto original=reinterpret_cast<Fade>(game_base+ssc_compat::resolve(0x44ca40));
+ const float native_feather=feather;auto original=reinterpret_cast<Fade>(game_base+ssc_compat::resolve(0x44cbb0));
  // Move only the proximity test away; preserve native global/status opacity.
  if(!hover_fade)return original(object,alpha,-1000000.f,-1000000.f,0,0,std::max(1.f,feather),global);
  if(enabled&&active_item>=0&&width>0&&height>0){const auto& a=items[active_item];
@@ -196,7 +196,7 @@ inline float __cdecl fade_hook(uintptr_t object,float alpha,float x,float y,floa
 using Ready=bool(__cdecl*)(uintptr_t,uintptr_t);
 template<class T> inline T native_field(uintptr_t object,size_t offset){T v;std::memcpy(&v,reinterpret_cast<const void*>(object+offset),sizeof(v));return v;}
 inline bool __cdecl skill_ready_hook(uintptr_t skill,uintptr_t actor){
-    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96df60))(skill,actor);
+    const bool ready=reinterpret_cast<Ready>(game_base+ssc_compat::resolve(0x96e1d0))(skill,actor);
     skill_pulse=0;skill_icon=-1;
     if(!ssc_cooldown::settings.enabled){ssc_cooldown::tracker.clear();return ready;}
     // Arguments are native-owned records at a fingerprint-validated HUD call site.
@@ -216,7 +216,7 @@ inline void prepare_skill_alpha(Scope& scope,const unsigned char* stack){
     skill_pulse=0;skill_icon=-1;
 }
 inline void __cdecl with_cup_vitals(uintptr_t object){
- reinterpret_cast<Draw>(game_base+0x3f7a60)(object);
+ reinterpret_cast<Draw>(game_base+0x3f7bd0)(object);
  if(ssc_cup_observer::draw_native_vitals)ssc_cup_observer::draw_native_vitals(object);
 }
 inline void __cdecl hidden_viewer_hud(uintptr_t){}
@@ -225,7 +225,7 @@ inline uintptr_t __cdecl cup_team_roster(uintptr_t world,uintptr_t result,uintpt
                                     unsigned char first,unsigned char second,unsigned char third){
  if(ssc_cup_observer::team_view_actor)
   if(const auto followed=ssc_cup_observer::team_view_actor(world))actor=followed;
- return reinterpret_cast<TeamRoster>(game_base+0x23f270)(world,result,actor,alpha,first,second,third);
+ return reinterpret_cast<TeamRoster>(game_base+0x23f390)(world,result,actor,alpha,first,second,third);
 }
 extern "C" void ssc_hud_bridge();
 extern "C" __attribute__((used,noinline)) uintptr_t ssc_hud_before(unsigned index,Scope* scope,const unsigned char* stack,uintptr_t actor=0){
@@ -248,17 +248,17 @@ extern "C" __attribute__((used,noinline)) uintptr_t ssc_hud_before(unsigned inde
     if(hook.item==-8&&ssc_cup_observer::mask_local_hud&&ssc_cup_observer::mask_local_hud(6))
       return reinterpret_cast<uintptr_t>(hidden_viewer_hud);
     if(hook.item==-3)capture_queued_rectangle(stack);
-    if(hook.call==0x3bf419&&ssc_cup_observer::team_view_actor&&ssc_cup_observer::team_view_actor(0)){
+    if(hook.call==0x3bf589&&ssc_cup_observer::team_view_actor&&ssc_cup_observer::team_view_actor(0)){
       scope->zero_registers|=16;
       scope->replacement_vector=reinterpret_cast<uintptr_t>(concealed_build.data());
     }
-    if(hook.call==0x3beb3c&&ssc_cup_observer::team_view_actor)
+    if(hook.call==0x3becac&&ssc_cup_observer::team_view_actor)
       return reinterpret_cast<uintptr_t>(cup_team_roster);
-    if(hook.target==0x41e440&&ssc_cup_observer::draw_native_wanted)
+    if(hook.target==0x41e5b0&&ssc_cup_observer::draw_native_wanted)
       return reinterpret_cast<uintptr_t>(ssc_cup_observer::draw_native_wanted);
-    if(hook.call==0x3bd7bd&&ssc_cup_observer::draw_native_status)
+    if(hook.call==0x3bd92d&&ssc_cup_observer::draw_native_status)
       return reinterpret_cast<uintptr_t>(ssc_cup_observer::draw_native_status);
-    if(hook.call==0x3bdaf9&&ssc_cup_observer::draw_native_vitals)
+    if(hook.call==0x3bdc69&&ssc_cup_observer::draw_native_vitals)
       return reinterpret_cast<uintptr_t>(with_cup_vitals);
     if((hook.item==6||hook.item==7)&&ssc_cup_observer::mask_local_hud&&ssc_cup_observer::mask_local_hud(hook.item))
       return reinterpret_cast<uintptr_t>(hidden_viewer_hud);
@@ -275,12 +275,12 @@ inline bool attach(){
  std::vector<unsigned> selected;
  for(unsigned i=0;i<std::size(hooks);++i){
    auto& hook=hooks[i];
-   if(hook.call==0x3bd7bd){if(!ssc_cup_observer::native_hearts_hook)continue;}
-   else if(hook.call==0x3bdaf9){if(!ssc_cup_observer::native_vitals_supported)continue;}
-   else if(hook.call==0x3beb3c){if(!ssc_cup_observer::native_team_supported)continue;}
+   if(hook.call==0x3bd92d){if(!ssc_cup_observer::native_hearts_hook)continue;}
+   else if(hook.call==0x3bdc69){if(!ssc_cup_observer::native_vitals_supported)continue;}
+   else if(hook.call==0x3becac){if(!ssc_cup_observer::native_team_supported)continue;}
    else if(hook.item==-7||hook.item==-8){if(!ssc_cup_observer::native_presentation_supported)continue;}
    else if(hook.exact&&!ssc_challenge::blind_supported&&
-           !(hook.call==0x3bf419&&ssc_cup_observer::native_team_supported))continue;
+           !(hook.call==0x3bf589&&ssc_cup_observer::native_team_supported))continue;
    if(!hook.exact){hook.call=ssc_compat::resolve(uint32_t(hook.call));hook.target=ssc_compat::resolve(uint32_t(hook.target));}
    selected.push_back(i);
  }

@@ -105,6 +105,6 @@ inline void render_shot(uintptr_t shot,uintptr_t context,float alpha,float shade
     auto& gl=ssc_render::dispatch;
     bool mesh=f.radius>0&&gl.use&&gl.active&&gl.context&&wglGetCurrentContext()==gl.context;
     // Preserve the native submission and all non-visual bookkeeping.
-    reinterpret_cast<RenderShot>(base+0x77fa60)(shot,context,shot_opacity(alpha,mesh),shade,flag,size);
+    reinterpret_cast<RenderShot>(base+0x77fd10)(shot,context,shot_opacity(alpha,mesh),shade,flag,size);
     if(mesh)draw_round(f,std::min(1.f,alpha));
 }
