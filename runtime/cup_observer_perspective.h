@@ -6,7 +6,7 @@
 #include <optional>
 
 namespace ssc_cup_observer {
-inline constexpr uintptr_t actor_stride = 0x34c0;
+inline constexpr uintptr_t actor_stride = 0x34e0;
 
 inline std::optional<uintptr_t> followed_actor(uintptr_t first, uintptr_t last,
                                                 int local, int followed) {

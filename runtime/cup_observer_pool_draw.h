@@ -103,55 +103,55 @@ bool attach_projection_sites(uintptr_t base,const PerspectiveSite (&sites)[Count
 }
 
 inline bool attach_pool_draw(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x58c039,139,0x28794c1a9408da19ULL)||
-       !native_hud::fingerprint(base+0x58cf79,104,0xe54ea651e438423aULL)||
-       !native_hud::fingerprint(base+0x58bf0e,19,0xa3403ef223598b00ULL)) return false;
-    ssc_cup_pool_fill_resume=base+0x58c047;
-    ssc_cup_pool_text_resume=base+0x58cf87;
-    ssc_cup_pool_slot_resume=base+0x58bf1e;
-    ssc_cup_map_world_ptr=base+0xdf65d0;
+    if(!native_hud::fingerprint(base+0x58cb19,139,0xa71d6a83311b3144ULL)||
+       !native_hud::fingerprint(base+0x58da59,104,0x06b98661903a717fULL)||
+       !native_hud::fingerprint(base+0x58c9ee,19,0xa3403ef223598b00ULL)) return false;
+    ssc_cup_pool_fill_resume=base+0x58cb27;
+    ssc_cup_pool_text_resume=base+0x58da67;
+    ssc_cup_pool_slot_resume=base+0x58c9fe;
+    ssc_cup_map_world_ptr=base+0xdf75d0;
     const PerspectiveSite sites[]={
-        {base+0x58c040,reinterpret_cast<uintptr_t>(ssc_cup_pool_fill),7},
-        {base+0x58cf80,reinterpret_cast<uintptr_t>(ssc_cup_pool_text),7},
-        {base+0x58bf19,reinterpret_cast<uintptr_t>(ssc_cup_pool_slot),5}
+        {base+0x58cb20,reinterpret_cast<uintptr_t>(ssc_cup_pool_fill),7},
+        {base+0x58da60,reinterpret_cast<uintptr_t>(ssc_cup_pool_text),7},
+        {base+0x58c9f9,reinterpret_cast<uintptr_t>(ssc_cup_pool_slot),5}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_map_dot(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x42caa4,300,0x2f4a9e207b304a9fULL)) return false;
-    ssc_cup_map_world_ptr=base+0xdf65d0;
-    ssc_cup_map_dot_resume=base+0x42caaa;
-    if(!native_hud::fingerprint(base+0x42d1f5,76,0xf0b507187d45f8e8ULL)) return false;
-    ssc_cup_ally_rgb=base+0xfc3748;
-    ssc_cup_enemy_rgb=base+0xfc3664;
-    ssc_cup_map_team_resume=base+0x42d209;
-    ssc_cup_map_team_draw=base+0x42d22f;
+    if(!native_hud::fingerprint(base+0x42d574,300,0xa2ee94842cb2c10aULL)) return false;
+    ssc_cup_map_world_ptr=base+0xdf75d0;
+    ssc_cup_map_dot_resume=base+0x42d57a;
+    if(!native_hud::fingerprint(base+0x42dcc5,76,0x959f2203e75fb79aULL)) return false;
+    ssc_cup_ally_rgb=base+0xfc4788;
+    ssc_cup_enemy_rgb=base+0xfc46a4;
+    ssc_cup_map_team_resume=base+0x42dcd9;
+    ssc_cup_map_team_draw=base+0x42dcff;
     const PerspectiveSite sites[]={
-        {base+0x42caa4,reinterpret_cast<uintptr_t>(ssc_cup_map_dot),6},
-        {base+0x42d200,reinterpret_cast<uintptr_t>(ssc_cup_map_team_color),9}
+        {base+0x42d574,reinterpret_cast<uintptr_t>(ssc_cup_map_dot),6},
+        {base+0x42dcd0,reinterpret_cast<uintptr_t>(ssc_cup_map_team_color),9}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_tint(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x3bd125,42,0x287159cc91e46599ULL)||
-       !native_hud::fingerprint(base+0x3bd17b,42,0xb95fccf30a5a84e4ULL)||
-       !native_hud::fingerprint(base+0x3bd23a,24,0x1f78f91d9a023619ULL)||
-       !native_hud::fingerprint(base+0x3b8f4c,511,0x2997b7040e48ef49ULL)) return false;
-    if(!native_hud::fingerprint(base+0x3bd161,20,0xced97bd645f2d713ULL)) return false;
-    ssc_cup_tint_setting_address=base+0xfbda72;
-    ssc_cup_tint_setting_resume=base+0x3bd168;
-    ssc_cup_tint_setting_allowed=base+0x3bd16e;
-    ssc_cup_tint_normal=base+0x3bd12f;
-    ssc_cup_tint_allowed=base+0x3bd142;
-    ssc_cup_tint_alpha_resume=base+0x3bd183;
-    ssc_cup_tint_width_resume=base+0x3bd242;
+    if(!native_hud::fingerprint(base+0x3bdbf5,42,0x0029f809b4697ba0ULL)||
+       !native_hud::fingerprint(base+0x3bdc4b,42,0x34a8d60bc50b493aULL)||
+       !native_hud::fingerprint(base+0x3bdd0a,24,0x13bad6ef8cd8bf7eULL)||
+       !native_hud::fingerprint(base+0x3b9a1c,511,0x1c7f87df5332534aULL)) return false;
+    if(!native_hud::fingerprint(base+0x3bdc31,20,0x47aec2a5860c19d6ULL)) return false;
+    ssc_cup_tint_setting_address=base+0xfbeab2;
+    ssc_cup_tint_setting_resume=base+0x3bdc38;
+    ssc_cup_tint_setting_allowed=base+0x3bdc3e;
+    ssc_cup_tint_normal=base+0x3bdbff;
+    ssc_cup_tint_allowed=base+0x3bdc12;
+    ssc_cup_tint_alpha_resume=base+0x3bdc53;
+    ssc_cup_tint_width_resume=base+0x3bdd12;
     const PerspectiveSite sites[]={
-        {base+0x3bd125,reinterpret_cast<uintptr_t>(ssc_cup_tint_gate),10},
-        {base+0x3bd161,reinterpret_cast<uintptr_t>(ssc_cup_tint_setting),7},
-        {base+0x3bd17b,reinterpret_cast<uintptr_t>(ssc_cup_tint_alpha),8},
-        {base+0x3bd23a,reinterpret_cast<uintptr_t>(ssc_cup_tint_width),8}
+        {base+0x3bdbf5,reinterpret_cast<uintptr_t>(ssc_cup_tint_gate),10},
+        {base+0x3bdc31,reinterpret_cast<uintptr_t>(ssc_cup_tint_setting),7},
+        {base+0x3bdc4b,reinterpret_cast<uintptr_t>(ssc_cup_tint_alpha),8},
+        {base+0x3bdd0a,reinterpret_cast<uintptr_t>(ssc_cup_tint_width),8}
     };
     return attach_projection_sites(base,sites);
 }
@@ -160,66 +160,66 @@ inline bool vitals_smoothing_supported=false,world_hp_color_supported=false,skil
 inline bool spectator_labels_supported=false;
 
 inline bool attach_spectator_labels(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x3e2d5a,51,0xbd3402db0504cda5ULL)||
-       !native_hud::fingerprint(base+0x42255b,54,0xa5a262acebfa67a3ULL)) return false;
-    ssc_cup_map_world_ptr=base+0xdf65d0;
-    ssc_cup_late_draft_resume=base+0x3e2d60;
-    ssc_cup_late_draft_empty=base+0x3e2d62;
-    ssc_cup_banner_resume=base+0x42256d;
-    ssc_cup_banner_skip=base+0x422923;
+    if(!native_hud::fingerprint(base+0x3e382a,51,0xbd3402db0504cda5ULL)||
+       !native_hud::fingerprint(base+0x42302b,54,0xf6dbbce98469f754ULL)) return false;
+    ssc_cup_map_world_ptr=base+0xdf75d0;
+    ssc_cup_late_draft_resume=base+0x3e3830;
+    ssc_cup_late_draft_empty=base+0x3e3832;
+    ssc_cup_banner_resume=base+0x42303d;
+    ssc_cup_banner_skip=base+0x4233f3;
     const PerspectiveSite sites[]={
-        {base+0x3e2d5a,reinterpret_cast<uintptr_t>(ssc_cup_late_draft_cards),6},
-        {base+0x422565,reinterpret_cast<uintptr_t>(ssc_cup_spectating_banner),8}
+        {base+0x3e382a,reinterpret_cast<uintptr_t>(ssc_cup_late_draft_cards),6},
+        {base+0x423035,reinterpret_cast<uintptr_t>(ssc_cup_spectating_banner),8}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_skill_color(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x3027e2,48,0x255a7caabd5dabd6ULL)||
-       !native_hud::fingerprint(base+0x30389e,57,0x787f4aaf73951a12ULL)) return false;
-    ssc_cup_map_world_ptr=base+0xdf65d0;
-    ssc_cup_radiate_color_resume=base+0x302804;
-    ssc_cup_poison_color_resume=base+0x3038c7;
-    ssc_cup_radiate_friendly_red=base+0xc8568c;
-    ssc_cup_poison_friendly_color=base+0xc87cc0;
-    ssc_cup_poison_enemy_color=base+0xc87c10;
+    if(!native_hud::fingerprint(base+0x303102,48,0xce2f082182a9005fULL)||
+       !native_hud::fingerprint(base+0x3041be,57,0x2b40e46140ddd382ULL)) return false;
+    ssc_cup_map_world_ptr=base+0xdf75d0;
+    ssc_cup_radiate_color_resume=base+0x303124;
+    ssc_cup_poison_color_resume=base+0x3041e7;
+    ssc_cup_radiate_friendly_red=base+0xc86c4c;
+    ssc_cup_poison_friendly_color=base+0xc892e0;
+    ssc_cup_poison_enemy_color=base+0xc89230;
     const PerspectiveSite sites[]={
-        {base+0x3027fd,reinterpret_cast<uintptr_t>(ssc_cup_radiate_color),7},
-        {base+0x3038c0,reinterpret_cast<uintptr_t>(ssc_cup_poison_trail_color),7}
+        {base+0x30311d,reinterpret_cast<uintptr_t>(ssc_cup_radiate_color),7},
+        {base+0x3041e0,reinterpret_cast<uintptr_t>(ssc_cup_poison_trail_color),7}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_world_hp_color(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x859ba1,24,0x121e3d6f80fea3ccULL)) return false;
-    ssc_cup_map_world_ptr=base+0xdf65d0;
-    ssc_cup_world_hp_resume=base+0x859ba9;
-    ssc_cup_world_hp_draw=base+0x859c38;
-    const PerspectiveSite sites[]={{base+0x859ba1,reinterpret_cast<uintptr_t>(ssc_cup_world_hp_color),8}};
+    if(!native_hud::fingerprint(base+0x8584d1,24,0x121e3d6f80fea3ccULL)) return false;
+    ssc_cup_map_world_ptr=base+0xdf75d0;
+    ssc_cup_world_hp_resume=base+0x8584d9;
+    ssc_cup_world_hp_draw=base+0x858568;
+    const PerspectiveSite sites[]={{base+0x8584d1,reinterpret_cast<uintptr_t>(ssc_cup_world_hp_color),8}};
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_vitals_smoothing(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x3ef95b,9,0x87f45e3c3c82e8d1ULL)||
-       !native_hud::fingerprint(base+0x3ef318,8,0xe5d28c582253ececULL)||
-       !native_hud::fingerprint(base+0x3ef32a,8,0xe5d28c582253ececULL)) return false;
-    ssc_cup_smooth_health_resume=base+0x3ef964;
-    ssc_cup_smooth_shield_gate_resume=base+0x3ef320;
-    ssc_cup_smooth_shield_fill_resume=base+0x3ef332;
+    if(!native_hud::fingerprint(base+0x3f042b,9,0x87f45e3c3c82e8d1ULL)||
+       !native_hud::fingerprint(base+0x3efde8,8,0xe5d28c582253ececULL)||
+       !native_hud::fingerprint(base+0x3efdfa,8,0xe5d28c582253ececULL)) return false;
+    ssc_cup_smooth_health_resume=base+0x3f0434;
+    ssc_cup_smooth_shield_gate_resume=base+0x3efdf0;
+    ssc_cup_smooth_shield_fill_resume=base+0x3efe02;
     const PerspectiveSite sites[]={
-        {base+0x3ef95b,reinterpret_cast<uintptr_t>(ssc_cup_smooth_health),9},
-        {base+0x3ef318,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_gate),8},
-        {base+0x3ef32a,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_fill),8}
+        {base+0x3f042b,reinterpret_cast<uintptr_t>(ssc_cup_smooth_health),9},
+        {base+0x3efde8,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_gate),8},
+        {base+0x3efdfa,reinterpret_cast<uintptr_t>(ssc_cup_smooth_shield_fill),8}
     };
     return attach_projection_sites(base,sites);
 }
 
 inline bool attach_chem_color(uintptr_t base) {
-    if(!native_hud::fingerprint(base+0x591654,116,0xbb0a69b04c331f18ULL)) return false;
-    ssc_cup_map_world_ptr=base+0xdf65d0;
-    ssc_cup_chem_stock=base+0x591659;
-    ssc_cup_chem_friendly=base+0x591694;
-    const PerspectiveSite sites[]={{base+0x591654,reinterpret_cast<uintptr_t>(ssc_cup_chem_color),5}};
+    if(!native_hud::fingerprint(base+0x592134,116,0xd731625ac27dd90aULL)) return false;
+    ssc_cup_map_world_ptr=base+0xdf75d0;
+    ssc_cup_chem_stock=base+0x592139;
+    ssc_cup_chem_friendly=base+0x592174;
+    const PerspectiveSite sites[]={{base+0x592134,reinterpret_cast<uintptr_t>(ssc_cup_chem_color),5}};
     return attach_projection_sites(base,sites);
 }
 }

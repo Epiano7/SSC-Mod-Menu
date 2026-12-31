@@ -19,13 +19,13 @@ template<class Read> Held held_item(uintptr_t who,Read read){
        !read(who+0x8a4,form)||form<0||form>16||
        !read(who+0x12a0,start)||!read(who+0x12a8,end)||!start||end<=start||
        (end-start)%hud::weapon_size||(end-start)/hud::weapon_size>hud::slot_limit||
-       !read(who+0x28fc,active)||active<0||size_t(active)>=(end-start)/hud::weapon_size)return {};
+       !read(who+0x2920,active)||active<0||size_t(active)>=(end-start)/hud::weapon_size)return {};
     Held item{start+size_t(active)*hud::weapon_size,-1,0,0,form>0};
     if(!read(item.record+0x21c,item.id)||item.id<0||item.id>1023||
        !read(item.record+0x288,item.loaded)||item.loaded<0||item.loaded>10000||
        !read(item.record+0x500,item.capacity)||item.capacity<1||item.capacity>10000||
        !read(who+0x12a0,check)||start!=check||!read(who+0x12a8,check)||end!=check||
-       !read(who+0x28fc,again)||again!=active)return {};
+       !read(who+0x2920,again)||again!=active)return {};
     return item;
 }
 

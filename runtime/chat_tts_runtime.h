@@ -79,14 +79,14 @@ inline void tick(uintptr_t base,uint64_t now){
  if(now-sampled_at<150)return;
  sampled_at=now;
  uintptr_t world=0,first=0,last=0,capacity=0;
- if(!ssc_names::read(base+ssc_compat::resolve(0xdf65d0),world)||!world){stop_observation();source_state("Chat: waiting for match");return;}
- if(!ssc_names::read(world+0xecc0,first)||!ssc_names::read(world+0xecc8,last)||!ssc_names::read(world+0xecd0,capacity)||last<first||capacity<last||(last-first)%0x70||(last-first)/0x70>4096||(!first&&(last||capacity))){stop_observation();source_state("Chat: history unavailable");return;}
+ if(!ssc_names::read(base+ssc_compat::resolve(0xdf75d0),world)||!world){stop_observation();source_state("Chat: waiting for match");return;}
+ if(!ssc_names::read(world+0xece8,first)||!ssc_names::read(world+0xecf0,last)||!ssc_names::read(world+0xecf8,capacity)||last<first||capacity<last||(last-first)%0x70||(last-first)/0x70>4096||(!first&&(last||capacity))){stop_observation();source_state("Chat: history unavailable");return;}
  const uint64_t count=(last-first)/0x70;
  const bool seed=!observing||world!=last_world||count<last_count;
  if(seed){speech().clear();++session;received=0;last_count=count;last_world=world;observing=true;begin_observation();source_state("Chat: listening for new messages");return;}
  if(count==last_count)return;
  begin_observation();
- int local_slot=-1;ssc_names::read(world+0x6b98,local_slot);
+ int local_slot=-1;ssc_names::read(world+0x6ba0,local_slot);
  // Bound a burst to the most recent 32 accepted messages. Speech has a second
  // four-message queue limit; neither polling nor playback scales with history.
  for(uint64_t i=std::max(last_count,count>32?count-32:0);i<count;++i){

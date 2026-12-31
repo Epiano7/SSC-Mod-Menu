@@ -36,9 +36,9 @@ void test_late_join_recovery(){
 }
 void test_xp_source(const unsigned char* reviewed=nullptr){
  auto* base=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x1000000,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE));assert(base);
- std::vector<unsigned char> world(0xa680),actor(0x34c0);auto a=reinterpret_cast<uintptr_t>(actor.data()),w=reinterpret_cast<uintptr_t>(world.data());
- fixture_put(base,0xfbe8cc,2);fixture_put(base,0xdf65d0,w);fixture_put(base,0xe2e160,a);fixture_put(base,0xe2a698,0);
- fixture_put(world.data(),0x128,6);fixture_put(world.data(),0x3e0,2);fixture_put(world.data(),0x46c,3);fixture_put(world.data(),0xa660,a);fixture_put(world.data(),0xa668,a+actor.size());
+ std::vector<unsigned char> world(0xa6a8),actor(0x34e0);auto a=reinterpret_cast<uintptr_t>(actor.data()),w=reinterpret_cast<uintptr_t>(world.data());
+ fixture_put(base,0xfbf90c,2);fixture_put(base,0xdf75d0,w);fixture_put(base,0xe2f198,a);fixture_put(base,0xe2b6b0,0);
+ fixture_put(world.data(),0x128,6);fixture_put(world.data(),0x3e0,2);fixture_put(world.data(),0x46c,3);fixture_put(world.data(),0xa688,a);fixture_put(world.data(),0xa690,a+actor.size());
  fixture_put(actor.data(),0x81,(unsigned char)1);fixture_put(actor.data(),0x870,5);fixture_put(actor.data(),0x13a4,100.f);fixture_put(actor.data(),0x858,100.f);
  uintptr_t got_actor=0,got_world=0;fixture_put(actor.data(),0x878,1250.5f);
  auto observation=ssc_auto::sample(reinterpret_cast<uintptr_t>(base),got_actor,got_world);assert(observation.valid&&observation.values.at("xp")=="1250.500000");
@@ -48,10 +48,10 @@ void test_xp_source(const unsigned char* reviewed=nullptr){
  if(reviewed){
   // Use a distinct allocation: guards cache their decision per module base.
   auto* native=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x1000000,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE));assert(native);
-  for(auto span:std::vector<std::pair<size_t,size_t>>{{0x2447d0,335},{0x233348,36},{0x3bd854,91},{0x3c006d,71},{0xc86780,4},{0xc86664,4},{0xc85be8,8},{0xc87154,4}})std::memcpy(native+span.first,reviewed+span.first,span.second);
+  for(auto span:std::vector<std::pair<size_t,size_t>>{{0x245020,335},{0x233b95,36},{0x3be324,91},{0x3c0b3d,71},{0xc87d40,4},{0xc87c24,4},{0xc871a8,8},{0xc8873c,4}})std::memcpy(native+span.first,reviewed+span.first,span.second);
   // Reset the guard's last checked base before testing a potentially reused allocation.
   assert(ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(reviewed)));
-  fixture_put(native,0xfbe8cc,2);fixture_put(native,0xdf65d0,w);fixture_put(native,0xe2e160,a);fixture_put(native,0xe2a698,0);
+  fixture_put(native,0xfbf90c,2);fixture_put(native,0xdf75d0,w);fixture_put(native,0xe2f198,a);fixture_put(native,0xe2b6b0,0);
   fixture_put(world.data(),0x488,180.f);fixture_put(world.data(),0x3bc,-31.243f);fixture_put(world.data(),0x3cc,179.9f);
   auto native_o=ssc_auto::sample(reinterpret_cast<uintptr_t>(native),got_actor,got_world);
   assert(native_o.valid&&native_o.recording_countdown_seconds==-179&&native_o.recording_round_seconds==359);
@@ -59,7 +59,7 @@ void test_xp_source(const unsigned char* reviewed=nullptr){
   fixture_put(world.data(),0x3bc,80.2f);fixture_put(world.data(),0x3cc,float(NAN));
   native_o=ssc_auto::sample(reinterpret_cast<uintptr_t>(native),got_actor,got_world);assert(native_o.recording_countdown_seconds==81);
   fixture_put(world.data(),0x3bc,-1.f);native_o=ssc_auto::sample(reinterpret_cast<uintptr_t>(native),got_actor,got_world);assert(std::isnan(native_o.recording_countdown_seconds));
-   assert(ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(reviewed)));native[0x3c006d]^=1;assert(!ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(native)));native[0x3c006d]^=1;assert(ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(reviewed)));assert(ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(native)));
+   assert(ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(reviewed)));native[0x3c0b3d]^=1;assert(!ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(native)));native[0x3c0b3d]^=1;assert(ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(reviewed)));assert(ssc_auto::recording_clock_supported(reinterpret_cast<uintptr_t>(native)));
   VirtualFree(native,0,MEM_RELEASE);
  }
 }

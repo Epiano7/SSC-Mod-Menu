@@ -8,7 +8,7 @@
 
 using namespace ssc_achievements;
 namespace events=ssc_achievements::native_events;
-constexpr size_t stride=0x34c0,image_size=0x1000000;
+constexpr size_t stride=0x34e0,image_size=0x1000000;
 static unsigned native_awards=0,native_deaths=0;
 template<class T> void write(uintptr_t address,T value){std::memcpy(reinterpret_cast<void*>(address),&value,sizeof value);}
 void award_passthrough(uintptr_t stats,int id){assert(stats==1&&id>0);++native_awards;}
@@ -23,9 +23,9 @@ int main(int argc,char** argv){
  std::ifstream input(argv[1],std::ios::binary);
  assert(input.read(reinterpret_cast<char*>(fixture),image_size));
  auto base=reinterpret_cast<uintptr_t>(fixture);
- fixture[0x905310]^=1;fixture[0x8d7b57]^=1;
+ fixture[0x9040d0]^=1;fixture[0x8d6897]^=1;
  events::attach(base);assert(!events::award_attached&&!events::death_attached);
- fixture[0x905310]^=1;fixture[0x8d7b57]^=1;
+ fixture[0x9040d0]^=1;fixture[0x8d6897]^=1;
  events::attach(base);assert(events::award_attached&&events::death_attached);
  events::original_award=award_passthrough;
  events::original_death=death_passthrough;
@@ -33,10 +33,10 @@ int main(int argc,char** argv){
 
  std::vector<unsigned char> world_data(0x10000),actors(stride*2);
  auto world=reinterpret_cast<uintptr_t>(world_data.data()),actor=reinterpret_cast<uintptr_t>(actors.data());
- write(base+0xfbe8cc,2);write(base+0xfbe8e0,0.0);write(base+0xdf65d0,world);write(base+0xe2e160,actor);write(base+0xe2a698,0);
+ write(base+0xfbf90c,2);write(base+0xfbf920,0.0);write(base+0xdf75d0,world);write(base+0xe2f198,actor);write(base+0xe2b6b0,0);
  write(world+0x128,6);write(world+0x6a39,uint8_t(1));write(world+0x160,2);
  write(world+0x3e0,2);write(world+0x46c,3);write(world+0x3c0,-1.f);
- write(world+0xa660,actor);write(world+0xa668,actor+actors.size());write(actor+0x81,uint8_t(1));
+ write(world+0xa688,actor);write(world+0xa690,actor+actors.size());write(actor+0x81,uint8_t(1));
  assert(ssc_combat::multiplayer(world));assert(ssc_combat::context(base).active);
  events::award(1,2);assert(!events::golden_bullet.exchange(false));
  write(world+0x160,1);events::award(1,0x1b);assert(events::golden_bullet.exchange(false));
@@ -67,15 +67,15 @@ int main(int argc,char** argv){
 
  account_stats::attach(base);
  assert(account_stats::profile_supported&&account_stats::xp_supported&&account_stats::cash_supported);
- write(base+0xe101f8,uintptr_t(1));write(base+0xe10418,100000000.0);write(base+0xe10524,11849);
- write(base+0xe0fba8,123456);assert(account_stats::player_id(base)==123456);
+ write(base+0xe111f8,uintptr_t(1));write(base+0xe11418,100000000.0);write(base+0xe11524,11849);
+ write(base+0xe10ba8,123456);assert(account_stats::player_id(base)==123456);
  account_stats::Historical history;
  assert(!account_stats::history(base,history));
- write(base+0xfbe8cc,1);
+ write(base+0xfbf90c,1);
  assert(account_stats::history(base,history)&&history.xp==100000000&&history.kills==11849);
- write(base+0xe10418,std::numeric_limits<double>::quiet_NaN());
+ write(base+0xe11418,std::numeric_limits<double>::quiet_NaN());
  assert(!account_stats::history(base,history));
- write(base+0xe10418,100000000.0);
+ write(base+0xe11418,100000000.0);
 
  Engine imported;
  for(auto kind:{Kind::xp,Kind::kills,Kind::cash})imported.capability(kind,true);

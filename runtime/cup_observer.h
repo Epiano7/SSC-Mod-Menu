@@ -28,17 +28,17 @@ inline void initialize_player_hud(uintptr_t base) {
         for(auto byte:bytes) hash=(hash^byte)*1099511628211ULL;
         return hash==expected;
     };
-    mission_layout=exact(0x41a820,0x1ea8,0x088ea1df236afd73ULL)&&
-                   exact(0x1dca90,0x29,0x7dd17d1fe329b7b6ULL)&&
-                   exact(0x1e2d90,0xca,0x0a725735aefaea78ULL)&&
-                   exact(0x3aea10,0x56c,0x64ffb6c447aef013ULL);
-    draft_layout=exact(0x3e2cc0,0x3960,0xe8830a31f03f1be1ULL)&&
-                 exact(0x40ee60,0x315e,0x55a7d38f005e93adULL);
-    ammo_layout=exact(0x41e3b0,0x2bd2,0xff8fe7c68ff9ad6cULL);
-    wanted_layout=exact(0x41d970,0xa40,0x6daa6892cafda3c6ULL)&&
-                  exact(0x42db1b,0x5,0x60dcec1c8f3f1a56ULL);
-    hearts_layout=exact(0x421220,0x69dd,0x26de7d28b77196fbULL)&&
-                  exact(0x3bcced,0x5,0xbb2e39d81d2a329cULL);
+    mission_layout=exact(0x41b2f0,0x1ea8,0x4025e90fa7a94fcbULL)&&
+                   exact(0x1dd2d0,0x29,0x7dd17d1fe329b7b6ULL)&&
+                   exact(0x1e35d0,0xca,0x5ae8ec57ae47bb7cULL)&&
+                   exact(0x3af420,0x56c,0xfcd18cd7e7aa7b04ULL);
+    draft_layout=exact(0x3e3790,0x3960,0xd22dbedb886cf680ULL)&&
+                 exact(0x40f930,0x315e,0x027b13a322dc31fbULL);
+    ammo_layout=exact(0x41ee80,0x2bd2,0xc80e117f30f48a6dULL);
+    wanted_layout=exact(0x41e440,0xa40,0xbc413a546178f5d8ULL)&&
+                  exact(0x42e5eb,0x5,0x60dcec1c8f3f1a56ULL);
+    hearts_layout=exact(0x421cf0,0x69dd,0x5672d2c781edab11ULL)&&
+                  exact(0x3bd7bd,0x5,0xbb2e39d81d2a329cULL);
 }
 
 struct Config {
@@ -202,7 +202,7 @@ inline uintptr_t eligible_native_world=0;
 inline int watched_slot=-1;
 inline std::string watched_alias;
 
-// Exact 27635345 spans cover the followed-slot banner, the alias table
+// Exact 27801608 spans cover the followed-slot banner, the alias table
 // consumer, pool XP HUD and drain update, and the health/shield codec.
 inline bool perspective_supported(uintptr_t base) {
     static uintptr_t checked=0;
@@ -212,16 +212,16 @@ inline bool perspective_supported(uintptr_t base) {
     valid=false;
     struct Span {uint32_t address, size; uint64_t hash;};
     constexpr Span spans[]={
-        {0x422519,76,0xba5cd5299542ca06ULL},
-        {0x4225f4,36,0xe61283e4860328edULL},
-        {0x40fe9a,37,0x22323456944a3822ULL},
-        {0x2bbad5,36,0xbce9def749f6ec05ULL},
-        {0x7e2de8,126,0x21c1d2ce876d18efULL},
-        {0x7e2eb0,127,0x2a9e7bac79149631ULL},
-        {0x7e2f28,97,0x3314f96bb7de22dcULL},
-        {0x8cfcc2,107,0x99ab589bd6e958eeULL},
-        {0x8cfd2d,140,0xeae78bfa5d2e2537ULL},
-        {0x8d0708,49,0x7280e305d4b5135eULL}
+        {0x422fe9,76,0xbf811a2be942386cULL},
+        {0x4230c4,36,0x3fdd727e9aa778acULL},
+        {0x41096a,37,0x832823c95ba73fb0ULL},
+        {0x2bc445,36,0x0a970773c6de0278ULL},
+        {0x7e10e8,126,0x4706a848d192b1efULL},
+        {0x7e11b0,127,0xbd046f3e1aeb11eeULL},
+        {0x7e1228,97,0x2400249b0a2ccb8aULL},
+        {0x8cea02,107,0xdf9d4018ccdb8506ULL},
+        {0x8cea6d,140,0x6453f539175f9534ULL},
+        {0x8cf448,49,0x7280e305d4b5135eULL}
     };
     for(const auto& span:spans) {
         unsigned char bytes[140]{};
@@ -248,8 +248,8 @@ inline std::string public_alias(uintptr_t base, uintptr_t world, uintptr_t actor
     uintptr_t begin=0,end=0;
     int seed=0;
     // The game uses a separate public alias table in Community Cup matches.
-    const uintptr_t table_begin=cup?0xfc1b40:0xfc1b28;
-    const uintptr_t table_end=cup?0xfc1b48:0xfc1b30;
+    const uintptr_t table_begin=cup?0xfc2b80:0xfc2b68;
+    const uintptr_t table_end=cup?0xfc2b88:0xfc2b70;
     if(!read(base+table_begin,begin)||!read(base+table_end,end)||!read(world+0x150,seed)) return {};
     auto entry=public_alias_entry(begin,end,slot,seed);
     return entry?ssc_rpc::native_string(*entry):std::string{};
@@ -419,12 +419,12 @@ inline std::optional<NativeView> observe_native_view(uintptr_t base) {
     uintptr_t world=0,first=0,last=0,registry=0;
     int phase=0,local=-1,mode=-1,stored=-1,follow=-1;
     unsigned char offline=1;
-    if(!read(base+ssc_compat::resolve(0xfbe8cc),phase)||phase!=2||
-       !read(base+ssc_compat::resolve(0xdf65d0),world)||!world||
+    if(!read(base+ssc_compat::resolve(0xfbf90c),phase)||phase!=2||
+       !read(base+ssc_compat::resolve(0xdf75d0),world)||!world||
        !read(world+0x2d2,offline)||offline||
-       !read(world+0xa660,first)||!read(world+0xa668,last)||!first||
-       !read(base+ssc_compat::resolve(0xe2e160),registry)||registry!=first||
-       !read(base+ssc_compat::resolve(0xe2a698),local)) return {};
+       !read(world+0xa688,first)||!read(world+0xa690,last)||!first||
+       !read(base+ssc_compat::resolve(0xe2f198),registry)||registry!=first||
+       !read(base+ssc_compat::resolve(0xe2b6b0),local)) return {};
     if(last<first||(last-first)%actor_stride||(last-first)/actor_stride>2048||
        local<0||uintptr_t(local)>=(last-first)/actor_stride) return {};
     const auto viewer=first+uintptr_t(local)*actor_stride;
@@ -474,7 +474,7 @@ inline void tick(uint64_t now, uintptr_t base, const std::filesystem::path& stat
     std::string alias;
     const bool context=observation.valid&&world&&actor&&observation.round>=1&&observation.round<=3&&
         read(world+0x2d2,solo)&&solo==0&&read(actor+0x8a0,mode)&&
-        read(actor+0x78,local_slot)&&read(world+0x6ae8,ending)&&ending==0.f&&read(world+0x150,world_seed);
+        read(actor+0x78,local_slot)&&read(world+0x6aec,ending)&&ending==0.f&&read(world+0x150,world_seed);
     const auto cup=context?ssc_privacy::community_cup_anonymity(world,
         [](uintptr_t p,auto& v){return read(p,v);}):ssc_privacy::Detection::unavailable;
     const bool indicated_cup=cup==ssc_privacy::Detection::on;
@@ -657,7 +657,7 @@ inline void update_low_hp_tint(bool hud_allowed) {
     int mode=0;
     double seconds=0;
     if(!ssc_names::read(view->actor+0x13a4,hp)||!ssc_names::read(view->actor+0x858,maximum)||
-       !ssc_names::read(view->world+0x128,mode)||!ssc_names::read(sampled_base+0xfc3c80,seconds)) return;
+       !ssc_names::read(view->world+0x128,mode)||!ssc_names::read(sampled_base+0xfc4cc0,seconds)) return;
     if(view->world!=last_world||view->actor!=last_actor)fade=0;
     last_world=view->world;last_actor=view->actor;
     fade=stock_low_hp_fade(fade,hp,maximum,mode,seconds);
@@ -699,7 +699,7 @@ inline void draw_followed_vitals(uintptr_t context) {
     float maximum=0.f;
     double seconds=0.;
     if(vitals_smoothing_supported&&ssc_names::read(view->actor+0x858,maximum)&&
-       ssc_names::read(sampled_base+0xfc3c80,seconds)) {
+       ssc_names::read(sampled_base+0xfc4cc0,seconds)) {
         display.health_fill=smooth_spectator_fill(display.health_fill,vitals->health_fill,seconds);
         display.shield_fill=smooth_spectator_fill(display.shield_fill,vitals->shield_fill,seconds);
         ssc_cup_smooth_hp_fill=display.health_fill;
@@ -719,7 +719,7 @@ inline int spectator_name_color(uintptr_t actor,float& r,float& g,float& b) {
     if(!view||!actor) return 0;
     std::array<float,3> color{};
     if(actor==view->actor) {
-        if(!ssc_names::read(sampled_base+0xfc3748,color)||
+        if(!ssc_names::read(sampled_base+0xfc4788,color)||
            !(color[1]>color[0]&&color[1]>color[2])) color={.08f,1.f,.35f};
         r=color[0];g=color[1];b=color[2];
         return 1;
@@ -728,7 +728,7 @@ inline int spectator_name_color(uintptr_t actor,float& r,float& g,float& b) {
     if(!ssc_names::read(actor+0x7dc,kind)||kind<0||kind>1||
        !ssc_names::read(actor+0x8a0,mode)||mode==3||
        !native_hud::allies(actor,view->actor,0)) return 0;
-    if(!ssc_names::read(sampled_base+0xfc3748,color)||
+    if(!ssc_names::read(sampled_base+0xfc4788,color)||
        !(color[1]>color[0]&&color[1]>color[2])) color={.08f,1.f,.35f};
     r=color[0];g=color[1];b=color[2];
     return 2;

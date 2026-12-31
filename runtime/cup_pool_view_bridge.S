@@ -7,7 +7,7 @@
 .seh_proc \name
 \name:
  .seh_endprologue
- movq 0xc028(\world), \result
+ movq 0xc050(\world), \result
  pushfq
  pushq %rax
  movq ssc_cup_pool_view(%rip), %rax
@@ -27,10 +27,10 @@
  cmpl ssc_cup_pool_view+40(%rip), %eax
  jne 1f
  movq ssc_cup_pool_view+24(%rip), %rax
- cmpq 0xa660(\world), %rax
+ cmpq 0xa688(\world), %rax
  jne 1f
  movq ssc_cup_pool_view+32(%rip), %rax
- cmpq 0xa668(\world), %rax
+ cmpq 0xa690(\world), %rax
  jne 1f
  movq ssc_cup_pool_view+16(%rip), %rax
  cmpb $0, (%rax)
@@ -77,10 +77,10 @@ ssc_cup_map_dot:
  cmpq ssc_cup_pool_view(%rip), %rdx
  jne 2f
  movq ssc_cup_pool_view+24(%rip), %rax
- cmpq 0xa660(%rdx), %rax
+ cmpq 0xa688(%rdx), %rax
  jne 2f
  movq ssc_cup_pool_view+32(%rip), %rax
- cmpq 0xa668(%rdx), %rax
+ cmpq 0xa690(%rdx), %rax
  jne 2f
  movq %rbx, %rdi
 2:
@@ -150,12 +150,12 @@ ssc_cup_pool_slot:
  cmpq ssc_cup_pool_view(%rip), %rdx
  jne 4f
  movq ssc_cup_pool_view+24(%rip), %rax
- cmpq 0xa660(%rdx), %rax
+ cmpq 0xa688(%rdx), %rax
  jne 4f
  movq ssc_cup_pool_view+32(%rip), %rax
- cmpq 0xa668(%rdx), %rax
+ cmpq 0xa690(%rdx), %rax
  jne 4f
- movq 0xc028(%rdx), %rax
+ movq 0xc050(%rdx), %rax
  testq %rax, %rax
  je 4f
  cmpq ssc_cup_pool_view+8(%rip), %rax
@@ -265,12 +265,12 @@ cup_smooth_shield ssc_cup_smooth_shield_fill, ssc_cup_smooth_shield_fill_resume
  cmpq ssc_cup_pool_view(%rip), %rdx
  jne 1f
  movq ssc_cup_pool_view+24(%rip), %rax
- cmpq 0xa660(%rdx), %rax
+ cmpq 0xa688(%rdx), %rax
  jne 1f
  movq ssc_cup_pool_view+32(%rip), %rax
- cmpq 0xa668(%rdx), %rax
+ cmpq 0xa690(%rdx), %rax
  jne 1f
- movq 0xc028(%rdx), %rax
+ movq 0xc050(%rdx), %rax
  testq %rax, %rax
  je 1f
  cmpq ssc_cup_pool_view+8(%rip), %rax
@@ -366,7 +366,7 @@ ssc_cup_radiate_color:
 1:
  popq %rax
  popfq
- movq 0x2cb0(%rbx), %rax
+ movq 0x2cd0(%rbx), %rax
  jmp *ssc_cup_radiate_color_resume(%rip)
 
 .globl ssc_cup_poison_trail_color

@@ -52,7 +52,7 @@ using Hud=void(*)(uintptr_t);
 inline Center original_center=nullptr;
 inline Hud original_hud=nullptr;
 template<class T> bool read(uintptr_t p,T& value){MEMORY_BASIC_INFORMATION m{};if(!p||!VirtualQuery(reinterpret_cast<void*>(p),&m,sizeof m)||m.State!=MEM_COMMIT||(m.Protect&(PAGE_NOACCESS|PAGE_GUARD))||p<reinterpret_cast<uintptr_t>(m.BaseAddress)||sizeof(T)>m.RegionSize-(p-reinterpret_cast<uintptr_t>(m.BaseAddress)))return false;std::memcpy(&value,reinterpret_cast<void*>(p),sizeof(T));return true;}
-inline std::optional<capture::Surface> floor_at(float x,float y){uintptr_t map=0;if(!ground_supported||!read(base+0xdf65d8,map))return std::nullopt;return capture::terrain(map,x,y,[](uintptr_t address,auto& value){return read(address,value);});}
+inline std::optional<capture::Surface> floor_at(float x,float y){uintptr_t map=0;if(!ground_supported||!read(base+0xdf75d8,map))return std::nullopt;return capture::terrain(map,x,y,[](uintptr_t address,auto& value){return read(address,value);});}
 inline void limit_floor(){auto surface=floor_at(camera.eye.x,camera.eye.y);if(surface)camera.eye.z=std::max(camera.eye.z,surface->z+eye_height);}
 inline void wheel(float steps,bool fine){if(capture::session.active())return;if(fps){capture_fov=std::clamp(capture_fov-steps*(fine?1.f:5.f),20.f,100.f);}else camera.wheel(steps,fine,fly);}
 inline void mouse_look(float dx,float dy){
@@ -85,14 +85,14 @@ inline bool toggle_photo(uint64_t now){
 }
 inline float time_scale(uintptr_t world,unsigned char update){
  float native=native_time_scale(world,update);uintptr_t current=0;
- return state.active&&((photo_enabled&&photo_frozen)||capture::session.active())&&world==state.world&&read(base+0xdf65d0,current)&&current==world&&singleplayer()?0.f:native;
+ return state.active&&((photo_enabled&&photo_frozen)||capture::session.active())&&world==state.world&&read(base+0xdf75d0,current)&&current==world&&singleplayer()?0.f:native;
 }
 inline bool request_start(uint64_t now){
  if(fps&&!ground_supported)return reject(now,L"FPS terrain camera unavailable for this build.");
  if(fps)fly=true;
  if(!attached||!state.ready||now<state.seen||now-state.seen>500)return reject(now,L"Freecam unavailable: no active session.");
  uintptr_t actor=0,world=0;int local=-1,slot=-2,kind=-1;unsigned char active=0;
- if(!read(observed_context,actor)||actor!=state.actor||!read(base+0xdf65d0,world)||world!=state.world||!read(world+0x6b98,local)||!read(actor+0x78,slot)||slot!=local||slot<0||!read(actor+0x7dc,kind)||kind!=0||!read(actor+0x81,active)||!active)return reject(now,L"Freecam unavailable: local player not ready.");
+ if(!read(observed_context,actor)||actor!=state.actor||!read(base+0xdf75d0,world)||world!=state.world||!read(world+0x6ba0,local)||!read(actor+0x78,slot)||slot!=local||slot<0||!read(actor+0x7dc,kind)||kind!=0||!read(actor+0x81,active)||!active)return reject(now,L"Freecam unavailable: local player not ready.");
  if(!permitted())return reject(now,L"Freecam requires death or spectator mode in multiplayer.");
  camera.reset();slow_latched=false;focus_suspended=false;entry_status=L"";notice_until=0;return state.start(now);
 }
@@ -104,7 +104,7 @@ inline bool register_mouse(HWND window){
 }
 inline bool restore_mouse_registration(){if(!raw_mouse)return true;RAWINPUTDEVICE d=had_raw_mouse?saved_raw_mouse:RAWINPUTDEVICE{1,2,RIDEV_REMOVE,nullptr};if(!RegisterRawInputDevices(&d,1,sizeof d))return false;raw_mouse=false;return true;}
 inline void release_mouse(){if(mouse_window){restore_mouse_registration();ClipCursor(&saved_clip);if(GetForegroundWindow()==mouse_window){SetCursorPos(saved_cursor.x,saved_cursor.y);SetCursor(saved_shape);}mouse_window=nullptr;}}
-inline void restore_bounds(){if(bounds_saved&&base){std::memcpy(reinterpret_cast<void*>(base+0xfbde68),saved_bounds,sizeof saved_bounds);bounds_saved=false;}}
+inline void restore_bounds(){if(bounds_saved&&base){std::memcpy(reinterpret_cast<void*>(base+0xfbeea8),saved_bounds,sizeof saved_bounds);bounds_saved=false;}}
 inline void stop(){capture::session.cancel();photo_frozen=false;focus_suspended=false;slow_latched=false;state.stop();pending_since=0;pending_actor=pending_world=0;entry_status=L"";camera.reset();release_mouse();restore_bounds();ssc_creator::freecam_hide=false;}
 inline bool start(uint64_t now){camera.reset();return state.start(now);}
 inline bool select_mode(int mode){
@@ -196,16 +196,16 @@ inline void apply_view(float x,float y,float z,bool mainWorld){
   if(fly&&draw_distance>0)wanted=std::max(near_plane+1.f,float(draw_distance));
   if(std::isfinite(wanted)&&near_plane>0&&wanted>near_plane&&wanted!=far_plane){projection[10]=-(wanted+near_plane)/(wanted-near_plane);projection[14]=-2*wanted*near_plane/(wanted-near_plane);glMatrixMode(GL_PROJECTION);glLoadMatrixf(projection);glMatrixMode(GL_MODELVIEW);}
  }
- if(base&&(fly||camera.zoom>1.f)){if(!bounds_saved){std::memcpy(saved_bounds,reinterpret_cast<void*>(base+0xfbde68),sizeof saved_bounds);bounds_saved=true;}
+ if(base&&(fly||camera.zoom>1.f)){if(!bounds_saved){std::memcpy(saved_bounds,reinterpret_cast<void*>(base+0xfbeea8),sizeof saved_bounds);bounds_saved=true;}
   float bounds[4];if(fly){bounds[0]=-256;bounds[1]=-256;bounds[2]=state.max_x+512;bounds[3]=state.max_y+512;rendered_camera.visible_bounds(projection,state.max_x,state.max_y,bounds);}
   else {bounds[0]=state.x+(saved_bounds[0]-state.x)*camera.zoom;bounds[1]=state.y+(saved_bounds[1]-state.y)*camera.zoom;bounds[2]=saved_bounds[2]*camera.zoom;bounds[3]=saved_bounds[3]*camera.zoom;}
-  std::memcpy(reinterpret_cast<void*>(base+0xfbde68),bounds,sizeof bounds);
+  std::memcpy(reinterpret_cast<void*>(base+0xfbeea8),bounds,sizeof bounds);
  }
 }
 inline float* center(uintptr_t context,float* output){
  observed_context=context;
  restore_bounds();auto result=original_center(context,output);uintptr_t actor=0,world=0,map=0;int width=0,height=0;
- bool valid=read(context,actor)&&read(base+0xdf65d0,world)&&read(base+0xdf65d8,map)&&read(map+0x98,width)&&read(map+0x9c,height)&&width>0&&height>0&&width<=10000&&height<=10000;
+ bool valid=read(context,actor)&&read(base+0xdf75d0,world)&&read(base+0xdf75d8,map)&&read(map+0x98,width)&&read(map+0x9c,height)&&width>0&&height>0&&width<=10000&&height<=10000;
  if(focus_suspended&&actor==state.actor&&world==state.world)state.seen=GetTickCount64();
  state.observe(valid?actor:0,valid?world:0,output[0],output[1],float(width)*32,float(height)*32,GetTickCount64());
  if(state.active&&!permitted())stop();
@@ -275,7 +275,7 @@ inline void APIENTRY notice_place(float x,float y,float z){
     actor_origin=false;
     if(ssc_fp::live&&ssc_fp::actor){
         Vec3 point{};
-        actor_origin=read(ssc_fp::actor+0x2ca0,point)&&point.x==x&&point.y==y;
+        actor_origin=read(ssc_fp::actor+0x2cc0,point)&&point.x==x&&point.y==y;
     }
     glTranslatef(x,y,z);
 }
@@ -298,7 +298,7 @@ inline Vec3 listening_position(float x,float y,float z){
 inline void listener(int property,float x,float y,float z){
  if(property==0x1004){auto point=listening_position(x,y,z);x=point.x;y=point.y;z=point.z;
   // The sound distance checks share these listener coordinates with OpenAL.
-  float position[]={x,y,z};std::memcpy(reinterpret_cast<void*>(base+0xe13508),position,sizeof position);
+  float position[]={x,y,z};std::memcpy(reinterpret_cast<void*>(base+0xe14508),position,sizeof position);
  }
  native_listener(property,x,y,z);
  if(property==0x1004)ear.sync(ssc_fp::live);
@@ -308,7 +308,7 @@ inline void scene(){
  notice_row=reward_row=0;actor_origin=false;
  // This is the native render-only Shadows switch, scoped to one world draw.
  // Restore it even when Freecam stops during that draw; never save game config.
- auto flag=reinterpret_cast<unsigned char*>(base+0xfbdb9d);
+ auto flag=reinterpret_cast<unsigned char*>(base+0xfbebdd);
  const unsigned char previous=*flag;
  const bool chaos_view=!ssc_fp::live&&!state.active&&ssc_challenge::active()&&ssc_challenge::view_supported&&(ssc_challenge::chaos.effects[5]||ssc_challenge::chaos.effects[6]);
  std::array<float,16> prior_projection{};const bool restore_projection=chaos_view||ssc_fp::live;
@@ -335,7 +335,7 @@ inline ScreenPoint* objective(uintptr_t scene_ptr,ScreenPoint* dst,float x,float
     auto result=project_point(scene_ptr,dst,x,y,z,mode);
     if(!ssc_fp::live||!dst||dst!=result)return result;
     int width=0,height=0;
-    if(!read(base+0xfbdc80,width)||!read(base+0xfbdc84,height)||width<100||height<100||width>32768||height>32768)return result;
+    if(!read(base+0xfbecc0,width)||!read(base+0xfbecc4,height)||width<100||height<100||width>32768||height>32768)return result;
     const auto pos=player_view::anchor;
     float right=0,down=0;
     if(!ssc_fp::bearing(ssc_fp::view,x-pos.x,y-pos.y,right,down))return result;
@@ -349,7 +349,7 @@ inline ScreenPoint* objective(uintptr_t scene_ptr,ScreenPoint* dst,float x,float
 using BodyPass=void(*)(uintptr_t,uintptr_t,float,float,float,unsigned char,unsigned char,unsigned char,float,float);
 inline void player_body(uintptr_t actor,uintptr_t scene,float x,float y,float z,
                         unsigned char a,unsigned char b,unsigned char c,float u,float v){
-    auto render_body=reinterpret_cast<BodyPass>(base+0x839770);
+    auto render_body=reinterpret_cast<BodyPass>(base+0x8380a0);
     if(ssc_fp::live&&!ssc_fp::vehicle&&actor&&actor==ssc_fp::actor&&actor==state.actor&&
        ssc_fp::world==state.world&&player_view::allowed()){
         ssc_creator::WriteMask mask;
@@ -371,7 +371,7 @@ using VitalsPass=void(*)(uintptr_t,float,unsigned char,uintptr_t,unsigned char);
 inline void vitals_pass(uintptr_t who,float alpha,unsigned char flag,uintptr_t ctx,unsigned char opt){
  const bool saved=local_vitals;
  local_vitals=ssc_fp::local_label(who)&&who==state.actor&&ssc_fp::world==state.world;
- reinterpret_cast<VitalsPass>(base+0x859220)(who,alpha,flag,ctx,opt);
+ reinterpret_cast<VitalsPass>(base+0x857b50)(who,alpha,flag,ctx,opt);
  local_vitals=saved;
 }
 inline void APIENTRY vitals_pitch(float a,float x,float y,float z){
@@ -385,100 +385,100 @@ inline void copy_local_cursor(uintptr_t queue,const Vec3* source){
     using Copy=void(*)(uintptr_t,const Vec3*);
     auto actor=ssc_fp::actor;
     float target[3]{};
-    if(ssc_fp::live&&actor&&queue==actor+0x2a10&&reinterpret_cast<uintptr_t>(source)==actor+0x292c){
+    if(ssc_fp::live&&actor&&queue==actor+0x2a30&&reinterpret_cast<uintptr_t>(source)==actor+0x2950){
         uintptr_t begin=0,end=0;int slot=-1;
         if(read(actor+0x12a0,begin)&&read(actor+0x12a8,end)&&begin&&end>=begin&&
-           (end-begin)%0x758==0&&(end-begin)/0x758<=16&&read(actor+0x28fc,slot)&&
+           (end-begin)%0x758==0&&(end-begin)/0x758<=16&&read(actor+0x2920,slot)&&
            slot>=0&&uintptr_t(slot)<(end-begin)/0x758&&
            player_view::shot_point(actor,begin+uintptr_t(slot)*0x758,target)){
             const Vec3 cursor{target[0],target[1],target[2]};
-            reinterpret_cast<Copy>(base+0x1ec40)(queue,&cursor);
+            reinterpret_cast<Copy>(base+0x1ec80)(queue,&cursor);
             return;
         }
     }
-    reinterpret_cast<Copy>(base+0x1ec40)(queue,source);
+    reinterpret_cast<Copy>(base+0x1ec80)(queue,source);
 }
 #include "first_person_world.h"
 inline bool matches(const unsigned char* b,size_t size){
- if(size<0xa139f5)return false;
+ if(size<0xa13fd5)return false;
  // World light sprites and their shared quad writer, including all seven direct calls.
- if(ssc_creator::hash(b+0x31fe40,0x2148)!=0x7e216319cca25669ULL)return false;
- if(ssc_creator::hash(b+0x1c51e0,0x24d)!=0x8492f1e35785b69fULL)return false;
- if(ssc_creator::hash(b+0x7c2f60,0x50)!=0x4331324a7a71655aULL||
-    ssc_creator::hash(b+0x84fdd5,0x718)!=0xe8c4b953a9a1b4faULL||
-    ssc_creator::hash(b+0x7d9c10,0xc6)!=0x578a4a950e190fceULL)return false;
- if(ssc_creator::hash(b+0x33a9cf,0x22)!=0xd2dcb36442d6e694ULL)return false;
- if(ssc_creator::hash(b+0x782980,0x2e5)!=0xc2e4078e4f19b584ULL)return false;
- if(ssc_creator::hash(b+0x5941aa,0x2c)!=0x29951eccc6adb3caULL)return false;
- if(ssc_creator::hash(b+0x594430,0x2b)!=0xb9b258248d1ba63aULL)return false;
- if(ssc_creator::hash(b+0x596d1a,0x32)!=0xca5ac799b4bb270aULL)return false;
- if(ssc_creator::hash(b+0xa132eb,0x4d)!=0xcdddd9bf04369bf5ULL)return false;
- if(ssc_creator::hash(b+0x7fc27f,0x13)!=0xbe31b0b18e07050cULL||
-    ssc_creator::hash(b+0x1ec40,0x98)!=0xd4ec9db224b1c9c5ULL)return false;
+ if(ssc_creator::hash(b+0x320770,0x2148)!=0x02e3f731f7a5d81eULL)return false;
+ if(ssc_creator::hash(b+0x1c5a20,0x24d)!=0x1e6dfd695a0c29bbULL)return false;
+ if(ssc_creator::hash(b+0x7c12b0,0x50)!=0x3dcbc0bb9453b1aeULL||
+    ssc_creator::hash(b+0x84e705,0x718)!=0x70a527b1097173a4ULL||
+    ssc_creator::hash(b+0x7d7f10,0xc6)!=0xd7d7911fdf8f0e5cULL)return false;
+ if(ssc_creator::hash(b+0x33b2ff,0x22)!=0xf47e8017aad02dacULL)return false;
+ if(ssc_creator::hash(b+0x77fa60,0x2e5)!=0xc4fcd0f5507caec3ULL)return false;
+ if(ssc_creator::hash(b+0x594c8a,0x2c)!=0x863cc051894c2709ULL)return false;
+ if(ssc_creator::hash(b+0x594f10,0x2b)!=0xdf02db660f278627ULL)return false;
+ if(ssc_creator::hash(b+0x5977fa,0x32)!=0x9db51ecc3e802213ULL)return false;
+ if(ssc_creator::hash(b+0xa138cb,0x4d)!=0x6d6ae5aeb24c923bULL)return false;
+ if(ssc_creator::hash(b+0x7fa59f,0x13)!=0x7de3d331b0af9379ULL||
+    ssc_creator::hash(b+0x1ec80,0x98)!=0x5877f5d224578ab7ULL)return false;
  struct Panel{uint32_t yaw,pitch;uint64_t expected;};
  static constexpr Panel panels[]={
-  {0x59463d,0x594654,0x458b30a188819ef6ULL},
-  {0x595286,0x5952a0,0x2e56aa709a0500ULL},
-  {0x598c66,0x598c7d,0xade5764d95726a4bULL},
-  {0x598fd7,0x598fef,0x632dfed244976f8fULL},
-  {0x5993a0,0x5993b8,0xda237bbb39328802ULL},
-  {0x850f13,0x850f2c,0x637550820d91fe18ULL},
-  {0x854108,0x854120,0xd0515f5b2e041753ULL},
-  {0x85442e,0x854446,0x31d5a7610e7096dcULL},
-  {0x8548c4,0x8548db,0x9b53d6689d1256adULL},
-  {0x854d86,0x854d9e,0x97396d117d66fbbdULL},
-  {0x85ddbf,0x85ddd7,0x6623687252039ee3ULL},
-  {0x9ed31e,0x9ed338,0x96af901c8a4bbdd5ULL},
-  {0x9ed6ad,0x9ed6c6,0xa8e8417373e00e09ULL},
-  {0x9ed9ed,0x9eda06,0xdeb4847ab0985a86ULL},
-  {0x9edd05,0x9edd1f,0xcfb0bf2ad2e4a908ULL},
-  {0xa139d8,0xa139ef,0x7fc8a575ee31c3fbULL},
+  {0x59511d,0x595134,0x0eb40529fa2a033eULL},
+  {0x595d66,0x595d80,0x5e67ad70edc7cea8ULL},
+  {0x599746,0x59975d,0x140f89558f9cfdaaULL},
+  {0x599ab7,0x599acf,0xccb9ad97cd30b239ULL},
+  {0x599e80,0x599e98,0x258db8fd2720d9ccULL},
+  {0x84f843,0x84f85c,0x48b2002a4273a001ULL},
+  {0x852a38,0x852a50,0x8e2eb42ab5277ffcULL},
+  {0x852d5e,0x852d76,0x108bbb1281d3ba7eULL},
+  {0x8531f4,0x85320b,0x62ce35391d9e475aULL},
+  {0x8536b6,0x8536ce,0x7d056443d3d39331ULL},
+  {0x85c6ef,0x85c707,0x93c68d4511b4e5a6ULL},
+  {0x9ed8fe,0x9ed918,0xbdc8477188853c7bULL},
+  {0x9edc8d,0x9edca6,0x2b66c763c3e5e086ULL},
+  {0x9edfcd,0x9edfe6,0x91dce11d713a7c04ULL},
+  {0x9ee2e5,0x9ee2ff,0x5e3e5552c87b3fc2ULL},
+  {0xa13fb8,0xa13fcf,0x17d83a3acf34c0edULL},
  };
  for(auto p:panels){
   if(ssc_creator::hash(b+p.yaw-12,p.pitch-p.yaw+18)!=p.expected)return false;
   for(auto site:{p.yaw,p.pitch}){
    int32_t d=0;std::memcpy(&d,b+site+2,4);
-   if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdfc878)return false;
+   if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdfd878)return false;
   }
  }
- for(uint32_t site:{0x34019eu,0x3401e5u}){
+ for(uint32_t site:{0x340aceu,0x340b15u}){
   int32_t d=0;std::memcpy(&d,b+site+1,4);
-  if(b[site]!=0xe8||int64_t(site)+5+d!=0x859220)return false;
+  if(b[site]!=0xe8||int64_t(site)+5+d!=0x857b50)return false;
  }
- if(ssc_creator::hash(b+0x839770,0x6c9f)!=0x41c403b75ad1f067ULL)return false;
- for(uint32_t site:{0x838cb3u,0x839268u}){
+ if(ssc_creator::hash(b+0x8380a0,0x6c9f)!=0x4fa9a51315833a9cULL)return false;
+ for(uint32_t site:{0x8375e3u,0x837b98u}){
     int32_t rel=0;std::memcpy(&rel,b+site+1,4);
-    if(b[site]!=0xe8||int64_t(site)+5+rel!=0x839770)return false;
+    if(b[site]!=0xe8||int64_t(site)+5+rel!=0x8380a0)return false;
  }
- if(ssc_creator::hash(b+0x834e70,0xdfd)!=0x28ad27e407e121fdULL||
-    ssc_creator::hash(b+0x1d25e0,0x48f)!=0x22794d7fb33b6af7ULL||
-    ssc_creator::hash(b+0x1d3020,0xd4)!=0xa944b632a017dabbULL)return false;
- if(ssc_creator::hash(b+0x3ccd20,0xb74)!=0xacbc943351faa6ddULL||
-    ssc_creator::hash(b+0x1d2a70,0x5aa)!=0x876bd2a436232c24ULL)return false;
- const unsigned char caller[]={0x0,0xf,0x28,0xc2,0xf2,0xf,0x59,0xd8,0xf2,0xf,0x11,0x1d,0x84,0x55,0x75,0x0,0xe8,0x2f,0x31,0x98,0xff,0x40,0x32,0xff,0xf2,0xf,0x11,0x35,0x74,0x55,0x75,0x0};
- if(std::memcmp(b+0x86e6ec,caller,sizeof caller)!=0)return false;
- if(ssc_creator::hash(b+0x85e030,0x1b36)!=0xcd7e1c04d1a73519ULL)return false;
- if(ssc_creator::hash(b+0x1aca80,0x7e7)!=0xacf4ad24141d512bULL)return false;
- {int32_t d=0;std::memcpy(&d,b+0x1f19ce,4);if(b[0x1f19cc]!=0xff||b[0x1f19cd]!=0x15||int64_t(0x1f19d2)+d!=0xb91b30)return false;}
- if(ssc_creator::hash(b+0x2b9520,0x355)!=0x1ba80fca6139346eULL||ssc_creator::hash(b+0x217629,0x30)!=0xe8422df524aaa2b1ULL)return false;
- if(ssc_creator::hash(b+0x859220,0x49a9)!=0xe1804694b3f276b1ULL||ssc_creator::hash(b+0x8558f0,0x392b)!=0xfb3d9d8bb78d3d13ULL||ssc_creator::hash(b+0x852880,0xdb4)!=0x91b0d386ee65e7a5ULL)return false;
- for(auto function:{std::pair<uint32_t,uint64_t>{0x58be90,0x710d83420dfb6411ULL},{0x5914b0,0x2584ff2fcbd88cc2ULL},{0x851570,0xf506359af2c90022ULL}}){size_t length=function.first==0x58be90?0x1e09:function.first==0x5914b0?0xa3e:0x1302;if(ssc_creator::hash(b+function.first,length)!=function.second)return false;}
- for(uint32_t site:{0x58bfdau,0x58bff4u,0x5915ffu,0x591618u,0x85205eu,0x852078u,0x859903u,0x85991du,0x858dd5u,0x858deeu,0x8529a8u,0x8529c2u,0x85e4a6u,0x85e4c0u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdfc878)return false;}
- if(ssc_creator::hash(b+0x434a90,0x2e5)!=0x585e0522077010a0ULL)return false;
- if(ssc_creator::hash(b+0x1f3930,0x1d1)!=0xd14c99b9502c1816ULL)return false;
- for(uint32_t site:{0x1f2b98u,0x1f2e3cu,0x1f3a61u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdfc870)return false;}
- if(ssc_creator::hash(b+0x453770,0x490)!=0x2bd2530a13a722adULL||ssc_creator::hash(b+0x1f1830,6563)!=0x2d622682939e9d5cULL||ssc_creator::hash(b+0x3bb680,0x1d72)!=0xeb366bc90baa0766ULL)return false;
- for(auto pair:{std::pair<uint32_t,uint32_t>{0x1f1fce,0x453770},{0x1f3110,0x3bb680},{0x217630,0x2b9520},{0x1ac9c3,0x1aca80}}){int32_t d=0;std::memcpy(&d,b+pair.first+1,4);if(b[pair.first]!=0xe8||int64_t(pair.first)+5+d!=pair.second)return false;}return true;
+ if(ssc_creator::hash(b+0x8337a0,0xdfd)!=0xe68b994431069340ULL||
+    ssc_creator::hash(b+0x1d2e20,0x48f)!=0xbee9f021e2057ba9ULL||
+    ssc_creator::hash(b+0x1d3860,0xd4)!=0x3732f248e2dac44cULL)return false;
+ if(ssc_creator::hash(b+0x3cd7f0,0xb74)!=0x67a3ae6156c38459ULL||
+    ssc_creator::hash(b+0x1d32b0,0x5aa)!=0x4fcfed197a843d35ULL)return false;
+ const unsigned char caller[]={0x0,0xf,0x28,0xc2,0xf2,0xf,0x59,0xd8,0xf2,0xf,0x11,0x1d,0x94,0x7c,0x75,0x0,0xe8,0x3f,0x50,0x98,0xff,0x40,0x32,0xff,0xf2,0xf,0x11,0x35,0x84,0x7c,0x75,0x0};
+ if(std::memcmp(b+0x86d01c,caller,sizeof caller)!=0)return false;
+ if(ssc_creator::hash(b+0x85c960,0x1b36)!=0x31ee9016234a3105ULL)return false;
+ if(ssc_creator::hash(b+0x1ad2c0,0x7e7)!=0xbc58f02dd9894c00ULL)return false;
+ {int32_t d=0;std::memcpy(&d,b+0x1f220e,4);if(b[0x1f220c]!=0xff||b[0x1f220d]!=0x15||int64_t(0x1f2212)+d!=0xb92b48)return false;}
+ if(ssc_creator::hash(b+0x2b9e90,0x355)!=0xb5f619ae8eeac099ULL||ssc_creator::hash(b+0x217e69,0x30)!=0xafd8ed02736153efULL)return false;
+ if(ssc_creator::hash(b+0x857b50,0x49a9)!=0x69ce0f60226ef6b6ULL||ssc_creator::hash(b+0x854220,0x392b)!=0xa5a5f29c71211649ULL||ssc_creator::hash(b+0x8511b0,0xdb4)!=0x437ff90000614fe8ULL)return false;
+ for(auto function:{std::pair<uint32_t,uint64_t>{0x58c970,0x5bb6b36951996239ULL},{0x591f90,0x130eee3d66cddd92ULL},{0x84fea0,0x619104ea9cb381ffULL}}){size_t length=function.first==0x58c970?0x1e09:function.first==0x591f90?0xa3e:0x1302;if(ssc_creator::hash(b+function.first,length)!=function.second)return false;}
+ for(uint32_t site:{0x58cabau,0x58cad4u,0x5920dfu,0x5920f8u,0x85098eu,0x8509a8u,0x858233u,0x85824du,0x857705u,0x85771eu,0x8512d8u,0x8512f2u,0x85cdd6u,0x85cdf0u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdfd878)return false;}
+ if(ssc_creator::hash(b+0x435560,0x2e5)!=0x26abcb4a545f760cULL)return false;
+ if(ssc_creator::hash(b+0x1f4170,0x1d1)!=0x87cb743f5d2a5e42ULL)return false;
+ for(uint32_t site:{0x1f33d8u,0x1f367cu,0x1f42a1u}){int32_t d=0;std::memcpy(&d,b+site+2,4);if(b[site]!=0xff||b[site+1]!=0x15||int64_t(site)+6+d!=0xdfd870)return false;}
+ if(ssc_creator::hash(b+0x454270,0x490)!=0xdbcd04a6960f8124ULL||ssc_creator::hash(b+0x1f2070,6563)!=0xcebcf10f077ca938ULL||ssc_creator::hash(b+0x3bc150,0x1d72)!=0x59257189733a2c32ULL)return false;
+ for(auto pair:{std::pair<uint32_t,uint32_t>{0x1f280e,0x454270},{0x1f3950,0x3bc150},{0x217e70,0x2b9e90},{0x1ad203,0x1ad2c0}}){int32_t d=0;std::memcpy(&d,b+pair.first+1,4);if(b[pair.first]!=0xe8||int64_t(pair.first)+5+d!=pair.second)return false;}return true;
 }
 inline bool attach(){
  auto b=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));if(!b)return false;auto dos=reinterpret_cast<IMAGE_DOS_HEADER*>(b);if(dos->e_magic!=IMAGE_DOS_SIGNATURE)return false;auto nt=reinterpret_cast<IMAGE_NT_HEADERS*>(b+dos->e_lfanew);if(nt->Signature!=IMAGE_NT_SIGNATURE||!matches(b,nt->OptionalHeader.SizeOfImage))return false;
- base=reinterpret_cast<uintptr_t>(b);ground_supported=ssc_creator::hash(b+0x584ad0,0x229)==0xc19ec573c33fb8c6ULL;unsigned char* bridge=nullptr;
- native_time_scale=reinterpret_cast<TimeScale>(b+0x2b9520);
- project_point=reinterpret_cast<ProjectPoint>(b+0x1d2a70);
- native_scene=reinterpret_cast<Scene>(b+0x1f1830);
- native_debug=reinterpret_cast<DebugDraw>(b+0x1aca80);
- native_listener=*reinterpret_cast<Listener3f*>(b+0xb91b30);
- native_spectator_request=reinterpret_cast<SpectatorRequest>(b+0x434a90);
+ base=reinterpret_cast<uintptr_t>(b);ground_supported=ssc_creator::hash(b+0x585460,0x229)==0x04a354dad4a795e4ULL;unsigned char* bridge=nullptr;
+ native_time_scale=reinterpret_cast<TimeScale>(b+0x2b9e90);
+ project_point=reinterpret_cast<ProjectPoint>(b+0x1d32b0);
+ native_scene=reinterpret_cast<Scene>(b+0x1f2070);
+ native_debug=reinterpret_cast<DebugDraw>(b+0x1ad2c0);
+ native_listener=*reinterpret_cast<Listener3f*>(b+0xb92b48);
+ native_spectator_request=reinterpret_cast<SpectatorRequest>(b+0x435560);
  for(uintptr_t d=0x10000;d<0x60000000&&!bridge;d+=0x10000)bridge=static_cast<unsigned char*>(VirtualAlloc(reinterpret_cast<void*>((base+d)&~uintptr_t(0xffff)),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
  if(!bridge)return false;
  uintptr_t hooks[]={
@@ -558,10 +558,10 @@ inline bool attach(){
   reinterpret_cast<uintptr_t>(light_sprite)};const unsigned char jump[]={0xff,0x25,0,0,0,0};
  for(int i=0;i<int(std::size(hooks));++i){std::memcpy(bridge+16*i,jump,6);std::memcpy(bridge+16*i+6,&hooks[i],8);}DWORD old=0;
  if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}FlushInstructionCache(GetCurrentProcess(),bridge,sizeof(hooks)/sizeof(hooks[0])*16);
- unsigned char* sites[]={b+0x1f1fce,b+0x1f3110,b+0x1f2b98,b+0x1f2e3c,b+0x1f3a61,b+0x58bfda,b+0x58bff4,b+0x5915ff,b+0x591618,b+0x85205e,b+0x852078,b+0x859903,b+0x85991d,b+0x858dd5,b+0x858dee,b+0x8529a8,b+0x8529c2,b+0x217630,b+0x1f19cc,b+0x85e4a6,b+0x85e4c0,b+0x86e6fc,b+0x3ccdec,b+0x85e43b,b+0x85298f,b+0x834f9a,b+0x834faa,b+0x8355de,b+0x838cb3,b+0x839268,b+0x59463d,b+0x594654,b+0x595286,b+0x5952a0,b+0x598c66,b+0x598c7d,b+0x598fd7,b+0x598fef,b+0x5993a0,b+0x5993b8,b+0x850f13,b+0x850f2c,b+0x854108,b+0x854120,b+0x85442e,b+0x854446,b+0x8548c4,b+0x8548db,b+0x854d86,b+0x854d9e,b+0x85ddbf,b+0x85ddd7,b+0x9ed31e,b+0x9ed338,b+0x9ed6ad,b+0x9ed6c6,b+0x9ed9ed,b+0x9eda06,b+0x9edd05,b+0x9edd1f,b+0xa139d8,b+0xa139ef,b+0x34019e,b+0x3401e5,b+0x7fc28d,b+0x33a9ec,b+0x5941d0,b+0x594455,b+0x596d46,b+0xa13332,b+0x3205a2,b+0x320665,b+0x320d60,b+0x321251,b+0x3218eb,b+0x321bc7,b+0x321c87};DWORD protection[std::size(hooks)]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5,5,6,6,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,6,6,6,6,5,5,5,5,5,5,5};
+ unsigned char* sites[]={b+0x1f280e,b+0x1f3950,b+0x1f33d8,b+0x1f367c,b+0x1f42a1,b+0x58caba,b+0x58cad4,b+0x5920df,b+0x5920f8,b+0x85098e,b+0x8509a8,b+0x858233,b+0x85824d,b+0x857705,b+0x85771e,b+0x8512d8,b+0x8512f2,b+0x217e70,b+0x1f220c,b+0x85cdd6,b+0x85cdf0,b+0x86d02c,b+0x3cd8bc,b+0x85cd6b,b+0x8512bf,b+0x8338ca,b+0x8338da,b+0x833f0e,b+0x8375e3,b+0x837b98,b+0x59511d,b+0x595134,b+0x595d66,b+0x595d80,b+0x599746,b+0x59975d,b+0x599ab7,b+0x599acf,b+0x599e80,b+0x599e98,b+0x84f843,b+0x84f85c,b+0x852a38,b+0x852a50,b+0x852d5e,b+0x852d76,b+0x8531f4,b+0x85320b,b+0x8536b6,b+0x8536ce,b+0x85c6ef,b+0x85c707,b+0x9ed8fe,b+0x9ed918,b+0x9edc8d,b+0x9edca6,b+0x9edfcd,b+0x9edfe6,b+0x9ee2e5,b+0x9ee2ff,b+0xa13fb8,b+0xa13fcf,b+0x340ace,b+0x340b15,b+0x7fa5ad,b+0x33b31c,b+0x594cb0,b+0x594f35,b+0x597826,b+0xa13912,b+0x320ed2,b+0x320f95,b+0x321690,b+0x321b81,b+0x32221b,b+0x3224f7,b+0x3225b7};DWORD protection[std::size(hooks)]{};const size_t lengths[]={5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,5,5,6,6,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,6,6,6,6,5,5,5,5,5,5,5};
  static_assert(std::size(hooks)==std::size(sites)&&std::size(sites)==std::size(lengths)&&sizeof(hooks)/sizeof(hooks[0])*16<=4096);
  for(int i=0;i<int(std::size(hooks));++i)if(!VirtualProtect(sites[i],lengths[i],PAGE_EXECUTE_READWRITE,&protection[i])){for(int j=0;j<i;++j){DWORD ignored;VirtualProtect(sites[j],lengths[j],protection[j],&ignored);}VirtualFree(bridge,0,MEM_RELEASE);return false;}
- original_center=reinterpret_cast<Center>(b+0x453770);original_hud=reinterpret_cast<Hud>(b+0x3bb680);
+ original_center=reinterpret_cast<Center>(b+0x454270);original_hud=reinterpret_cast<Hud>(b+0x3bc150);
  for(int i=0;i<int(std::size(hooks));++i){int32_t d=int32_t(reinterpret_cast<uintptr_t>(bridge+16*i)-reinterpret_cast<uintptr_t>(sites[i]+5));sites[i][0]=0xe8;std::memcpy(sites[i]+1,&d,4);if(lengths[i]==6)sites[i][5]=0x90;FlushInstructionCache(GetCurrentProcess(),sites[i],lengths[i]);}
  for(int i=int(std::size(hooks))-1;i>=0;--i){DWORD ignored;VirtualProtect(sites[i],lengths[i],protection[i],&ignored);}return true;
 }

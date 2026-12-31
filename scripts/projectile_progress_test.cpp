@@ -8,11 +8,11 @@ template<class T>void put(unsigned char* p,size_t at,T v){std::memcpy(p+at,&v,si
 int main(){
  using namespace ssc_combat;
  auto* base=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x1000000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));assert(base);
- std::vector<unsigned char> world(0xb0000),actor(0x34c0),weapon(0x758),foreign(0x34c0);
+ std::vector<unsigned char> world(0xb0000),actor(0x34e0),weapon(0x758),foreign(0x34e0);
  auto w=reinterpret_cast<uintptr_t>(world.data()),a=reinterpret_cast<uintptr_t>(actor.data()),gun=reinterpret_cast<uintptr_t>(weapon.data());
- put(base,0xfbe8cc,2);put(base,0xfbe8e0,0.0);put(base,0xdf65d0,w);put(base,0xe2e160,a);put(base,0xe2a698,0);
- put(world.data(),0x128,6);put(world.data(),0x6a39,uint8_t(1));put(world.data(),0x160,2);put(world.data(),0x3e0,2);put(world.data(),0x46c,3);put(world.data(),0x3c0,-1.f);put(world.data(),0x6ae8,0.f);
- put(world.data(),0xa660,a);put(world.data(),0xa668,a+0x34c0);put(actor.data(),0x78,0);put(actor.data(),0x7dc,0);put(actor.data(),0x81,static_cast<unsigned char>(1));
+ put(base,0xfbf90c,2);put(base,0xfbf920,0.0);put(base,0xdf75d0,w);put(base,0xe2f198,a);put(base,0xe2b6b0,0);
+ put(world.data(),0x128,6);put(world.data(),0x6a39,uint8_t(1));put(world.data(),0x160,2);put(world.data(),0x3e0,2);put(world.data(),0x46c,3);put(world.data(),0x3c0,-1.f);put(world.data(),0x6aec,0.f);
+ put(world.data(),0xa688,a);put(world.data(),0xa690,a+0x34e0);put(actor.data(),0x78,0);put(actor.data(),0x7dc,0);put(actor.data(),0x81,static_cast<unsigned char>(1));
  put(actor.data(),0x12a0,gun);put(actor.data(),0x12a8,gun+0x758);put(weapon.data(),0x228,2);
  put(actor.data(),0x870,5);put(actor.data(),0x13a4,100.f);put(actor.data(),0x858,100.f);
  uintptr_t observed_actor=0,observed_world=0;auto basic=ssc_auto::sample(reinterpret_cast<uintptr_t>(base),observed_actor,observed_world,false);auto rich=ssc_auto::sample(reinterpret_cast<uintptr_t>(base),observed_actor,observed_world,true);assert(basic.valid&&rich.valid&&basic.values.at("level")==rich.values.at("level")&&!basic.values.count("weaponCount")&&rich.values.at("weaponCount")=="1");
@@ -24,7 +24,7 @@ int main(){
  result=1;fire(reinterpret_cast<uintptr_t>(foreign.data()));assert(!achievement_bullets.exchange(0));
  fire(a,gun+4);assert(!achievement_bullets.exchange(0));
  put(world.data(),0x3e0,1);fire();assert(!achievement_bullets.exchange(0));put(world.data(),0x3e0,2);
- put(world.data(),0x6ae8,1.f);fire();assert(!achievement_bullets.exchange(0));put(world.data(),0x6ae8,0.f);
+ put(world.data(),0x6aec,1.f);fire();assert(!achievement_bullets.exchange(0));put(world.data(),0x6aec,0.f);
  result=0;assert(fire()==0&&!achievement_bullets.exchange(0));result=-1;assert(fire()==-1&&!achievement_bullets.exchange(0));result=10001;fire();assert(!achievement_bullets.exchange(0));
  result=1;achievement_bullets_enabled=false;fire();assert(!achievement_bullets.exchange(0));assert(native_calls==20);
  ssc_achievements::Engine e;e.capability(ssc_achievements::Kind::bullets,true);e.activity(ssc_achievements::Kind::bullets,99999,1795000000);assert(e.ledger.items[ssc_achievements::index("bullets_100000")].unlocked_at==0);
