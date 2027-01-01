@@ -14,7 +14,7 @@ namespace ssc_auto {struct Observation{bool valid=true,active=true,ending=false;
 namespace fixture {
 using namespace ssc_challenge;
 using ssc_names::put;
-inline std::vector<unsigned char> image(0x1000000), actor_bytes(0x34e0), world_bytes(0xb000);
+inline std::vector<unsigned char> image(0x1000000), actor_bytes(0x34e8), world_bytes(0xb000);
 inline std::array<uintptr_t,1> context{};
 inline std::array<int,54> profile_mutations{};
 inline std::array<int,9> draft_offers{};
@@ -44,14 +44,14 @@ void setup(){
  ssc_auto::tracking_observation={true,true,false,actor,world,1,3};
  random={true,true,false};choices_supported=true;picker.reset();commit={};prepared={};reroller.reset();
  rank=2;rarity=1;bonus=registered=submissions=prepares=0;blocked=false;buy_accepted=true;
- put<unsigned char>(game+0xfc3c14,1);put<int>(game+0xfc3c18,2);put<int>(game+0xfc4438,4);
- put<int>(game+0xe2d6b0,0);put<uintptr_t>(world+0xa688,actor);put<uintptr_t>(world+0xa690,actor+0x34e0);
+ put<unsigned char>(game+0xfc3c3c,1);put<int>(game+0xfc3c40,2);put<int>(game+0xfc4460,4);
+ put<int>(game+0xe2d6d0,0);put<uintptr_t>(world+0xa690,actor);put<uintptr_t>(world+0xa698,actor+0x34e8);
  put<int>(actor+0x350,2);put<int>(actor+0x1240,0);put<int>(actor+0x8d0,2);
- put<int>(actor+0x1300,-1);put<int>(actor+0x33a4,-1);
+ put<int>(actor+0x1300,-1);put<int>(actor+0x33ac,-1);
  put<int>(actor+0x7dc,0);put<unsigned char>(actor+0x84,0);put<float>(actor+0x88,-1.f);
  populate_profile();
  native_prepare=+[](uintptr_t w,uintptr_t p,int slot){assert(w==world&&p==profile&&slot==0);++prepares;populate_profile();};
- native_submit=+[](uintptr_t c){assert(c==panel_context);int pending=-1,live=-1,staged=-1;ssc_names::read(actor+0x33a4,pending);ssc_names::read(actor+0x8d0,live);ssc_names::read(profile+0x830,staged);assert(pending==7&&live==2&&staged==1);++submissions;};
+ native_submit=+[](uintptr_t c){assert(c==panel_context);int pending=-1,live=-1,staged=-1;ssc_names::read(actor+0x33ac,pending);ssc_names::read(actor+0x8d0,live);ssc_names::read(profile+0x830,staged);assert(pending==7&&live==2&&staged==1);++submissions;};
  native_mutation_cost=+[](uintptr_t a,int id){assert(a==actor&&id==7);return 1;};
  native_mutation_blocked=+[](){return blocked;};
  native_is_mutated=+[](uintptr_t p,int id){assert(p==profile&&id==7);uintptr_t end=0;ssc_names::read(p+0x328,end);return end>mutations_begin();};
@@ -75,7 +75,7 @@ void select(const Offer& o,uint64_t now){
  picker.tick(o,now,[](size_t count,size_t& choice){assert(count==1);choice=0;return true;},
    [&](bool skill,uintptr_t choice){assert(!skill&&choice==7);return queue_stim(o,int(choice),now);});
 }
-int queued(){int p=-2;assert(ssc_names::read(actor+0x33a4,p));return p;}
+int queued(){int p=-2;assert(ssc_names::read(actor+0x33ac,p));return p;}
 }
 int main(){
  using namespace ssc_challenge;
@@ -104,7 +104,7 @@ int main(){
  setup();buy_accepted=false;select(offer(),100);
  assert(queued()==-1&&submissions==0&&prepares==1&&draft_offers[1]==1&&!native_is_mutated(profile,7));
  int restored=-1;assert(ssc_names::read(profile+0x830,restored)&&restored==2);
- setup();put<unsigned char>(game+0xfc3c14,0);select(offer(),100);
+ setup();put<unsigned char>(game+0xfc3c3c,0);select(offer(),100);
  assert(queued()==7&&bonus==0&&registered==0&&submissions==0);
  std::cout<<"PASS native syringe bonus, capped levels, split confirmations, no duplicate spends, profile recovery, and legacy queued mutation\n";
 }

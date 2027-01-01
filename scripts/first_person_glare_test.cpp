@@ -19,7 +19,7 @@ int main(){
     FreecamSessionFixture scene(true,GetTickCount64());
     fp::world=state.world;fp::actor=state.actor;fp::live=true;fp::vehicle=false;
     player_view::anchor={110,75,115};
-    base=reinterpret_cast<uintptr_t>(&sprite)-0x1c5a90;
+    base=reinterpret_cast<uintptr_t>(&sprite)-0x1c5aa0;
 
     HWND window=CreateWindowExW(0,L"STATIC",L"SSC offscreen GL check",WS_POPUP,
         0,0,256,256,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);

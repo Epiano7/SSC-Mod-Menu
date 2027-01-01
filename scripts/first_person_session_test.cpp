@@ -8,9 +8,9 @@ int main(){
     namespace fp=ssc_fp;
     const auto now=GetTickCount64();
     FreecamSessionFixture f(true,now);
-    f.world.resize(0xa698); f.actor.resize(0x34e0);
+    f.world.resize(0xa6a0); f.actor.resize(0x34e8);
     uintptr_t w=reinterpret_cast<uintptr_t>(f.world.data()), a=reinterpret_cast<uintptr_t>(f.actor.data());
-    f.set(f.image,0xdf95d0,w);f.set(f.world,0xa688,a);f.set(f.world,0xa690,a+0x34e0);
+    f.set(f.image,0xdf95d0,w);f.set(f.world,0xa690,a);f.set(f.world,0xa698,a+0x34e8);
     f.set(f.actor,0x78,0);f.set(f.world,0x6ba0,0);f.set(f.actor,0x2c,Vec3{110,75,8});
     state.observe(a,w,100,100,2000,2000,now);player_view::supported=true;
     player_view::toggle();assert(fp::enabled&&player_view::sample(now));
@@ -26,7 +26,7 @@ int main(){
         assert(light_fraction(eye)==1&&shot_opacity(.75f,true)==.75f);
         fp::settings.soften=true;
         f.image.resize(0xfc4ce8);base=reinterpret_cast<uintptr_t>(f.image.data());
-        f.set(f.image,0xfc6ce0,.5);
+        f.set(f.image,0xfc6d08,.5);
         std::vector<unsigned char> shot(0x200),weapon(0x758);
         auto ptr=reinterpret_cast<uintptr_t>(shot.data());
         f.set(weapon,0x228,2);f.set(shot,0x98,reinterpret_cast<uintptr_t>(weapon.data()));
@@ -71,7 +71,7 @@ int main(){
     assert(player_view::sample(now,1201)&&player_view::anchor.x==110&&!fp::foot.ready);
     fp::settings.smooth_walk=true;fp::live=false;
     std::vector<unsigned char> car(0x100);
-    f.set(f.actor,0x2b08,reinterpret_cast<uintptr_t>(car.data()));
+    f.set(f.actor,0x2b10,reinterpret_cast<uintptr_t>(car.data()));
     assert(player_view::sample(now)&&fp::vehicle);
     assert(player_view::anchor.z>225&&player_view::anchor.x<-220);
     assert(fp::own_vehicle_label(reinterpret_cast<uintptr_t>(car.data()),true,true));
@@ -89,7 +89,7 @@ int main(){
     {
         std::vector<unsigned char> weapon(0x758);
         auto record=reinterpret_cast<uintptr_t>(weapon.data());
-        f.set(f.actor,0x12a0,record);f.set(f.actor,0x2920,0);
+        f.set(f.actor,0x12a0,record);f.set(f.actor,0x2928,0);
         f.set(weapon,0x228,2);
         fp::view.pitch=-.12f;
         for(int k=0;k<8;++k){
@@ -99,7 +99,7 @@ int main(){
             assert(player_view::cursor_point(0,&point,0,0,40)==&point);
             assert(player_view::cursor_origin(0,&origin)==&origin);
             assert(std::abs(origin.z-208)<.001f);
-            f.set(f.actor,0x295c,point);
+            f.set(f.actor,0x2964,point);
             float target[3]{},px=0,py=0;
             assert(player_view::shot_point(a,record,target));
             auto delta=Vec3{target[0],target[1],target[2]}-player_view::anchor;
@@ -144,7 +144,7 @@ int main(){
     assert(std::abs(c.wrap(orbit.yaw-c.yaw))<.001f&&std::abs(orbit.pitch-c.tilt)<.001f);
     mouse_look(155,32);
     auto exit_view=fp::view;
-    f.set(f.actor,0x2b08,uintptr_t(0));assert(!player_view::local_pick());
+    f.set(f.actor,0x2b10,uintptr_t(0));assert(!player_view::local_pick());
     assert(player_view::sample(now)&&!fp::vehicle);
     assert(!fp::local_car&&fp::view.pitch==exit_view.pitch&&fp::view.yaw==exit_view.yaw&&player_view::anchor.z==155);
     assert(fp::view.walk({1,0,0,0})==exit_view.walk({1,0,0,0}));
@@ -154,8 +154,8 @@ int main(){
     {
         std::vector<unsigned char> item(0x758);
         auto record=reinterpret_cast<uintptr_t>(item.data());
-        f.set(f.actor,0x12a0,record);f.set(f.actor,0x2920,0);
-        f.set(f.actor,0x295c,Vec3{110,-325,155});
+        f.set(f.actor,0x12a0,record);f.set(f.actor,0x2928,0);
+        f.set(f.actor,0x2964,Vec3{110,-325,155});
         f.set(item,0x228,2);
         float out[3]{};
         fp::view.yaw=0; fp::view.pitch=.14f;
@@ -176,7 +176,7 @@ int main(){
     std::vector<unsigned char> inventory(3*0x758);
     uintptr_t start=reinterpret_cast<uintptr_t>(inventory.data());
     f.set(f.actor,0x12a0,start);f.set(f.actor,0x12a8,start+inventory.size());
-    f.set(f.actor,0x2920,1);f.set(inventory,0x758+0x21c,4);
+    f.set(f.actor,0x2928,1);f.set(inventory,0x758+0x21c,4);
     f.set(inventory,0x758+0x288,6);f.set(inventory,0x758+0x500,12);
     auto held=[&](){return fp::held_item(a,[](uintptr_t p,auto& v){return ssc_freecam::read(p,v);});};
     assert(held().record==start+0x758&&!held().zombie);
@@ -216,9 +216,9 @@ int main(){
         fp::aim.item=4;fp::magazine={};
         auto saved=fp::view;
         const auto priorSeen=state.seen;state.seen=GetTickCount64();
-        f.set(f.image,0xfc1d88,640.f);
+        f.set(f.image,0xfc1da8,640.f);
         f.set(inventory,0x758+0x44c,29.f);f.set(inventory,0x758+0x4b4,1.f);
-        f.set(f.actor,0x2974,Vec3{110,75,130});
+        f.set(f.actor,0x297c,Vec3{110,75,130});
         for(int id:{1,2,22}){
             f.set(inventory,0x758+0x21c,id);
             float prev=0;
@@ -244,8 +244,8 @@ int main(){
     f.set(f.actor,0x8a4,1);
     assert(held().zombie&&held().id==4&&held().loaded==6&&held().capacity==12);
     f.set(f.actor,0x865,uint8_t(1));assert(!held().record);f.set(f.actor,0x865,uint8_t(0));
-    f.set(f.actor,0x2920,3);assert(!held().record);
-    f.set(f.actor,0x2920,1);f.set(f.actor,0x12a8,start+1);assert(!held().record);
+    f.set(f.actor,0x2928,3);assert(!held().record);
+    f.set(f.actor,0x2928,1);f.set(f.actor,0x12a8,start+1);assert(!held().record);
     f.set(f.actor,0x8a4,0);f.set(f.actor,0x12a0,uintptr_t(0));
     auto flat=[](float,float){return std::optional<capture::Surface>(capture::Surface{});};
     auto land=[&](float degrees){return fp::landing({0,degrees*fp::rad},{0,0,90},0,928,800,flat);};

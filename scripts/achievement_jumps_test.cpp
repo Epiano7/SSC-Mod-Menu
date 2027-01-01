@@ -7,7 +7,7 @@
 namespace jumps=ssc_achievements::jumps;
 using ssc_achievements::Engine;
 using ssc_achievements::Kind;
-constexpr size_t stride=0x34e0,image_size=0x1000000;
+constexpr size_t stride=0x34e8,image_size=0x1000000;
 static unsigned native_calls=0;
 template<class T>void write(uintptr_t address,T value){std::memcpy(reinterpret_cast<void*>(address),&value,sizeof value);}
 static void queue(uintptr_t vector,const int* cue){assert(vector&&cue&&*cue==2);++native_calls;}
@@ -45,9 +45,9 @@ int main(int argc,char** argv){
 
  std::vector<unsigned char> world_data(0x10000),actors(stride*2);
  const auto world=reinterpret_cast<uintptr_t>(world_data.data()),actor=reinterpret_cast<uintptr_t>(actors.data());
- write(base+0xfc190c,2);write(base+0xfc1920,0.0);write(base+0xdf95d0,world);write(base+0xe31198,actor);write(base+0xe2d6b0,0);
- write(world+0x128,6);write(world+0x6a39,uint8_t(1));write(world+0x160,2);write(world+0x3e0,2);write(world+0x46c,3);write(world+0x3c0,-1.f);write(world+0xa688,actor);write(world+0xa690,actor+actors.size());
- write(actor+0x78,0);write(actor+0x81,uint8_t(1));write(actor+0x339d,uint8_t(1));write(actor+0x54,10.f);
+ write(base+0xfc192c,2);write(base+0xfc1940,0.0);write(base+0xdf95d0,world);write(base+0xe311c0,actor);write(base+0xe2d6d0,0);
+ write(world+0x128,6);write(world+0x6a39,uint8_t(1));write(world+0x160,2);write(world+0x3e0,2);write(world+0x46c,3);write(world+0x3c0,-1.f);write(world+0xa690,actor);write(world+0xa698,actor+actors.size());
+ write(actor+0x78,0);write(actor+0x81,uint8_t(1));write(actor+0x33a5,uint8_t(1));write(actor+0x54,10.f);
  auto fire=[&](float frame,int pad=-1,uintptr_t other=0){
   write(world+0x434,frame);
   const int cue=2;
@@ -63,9 +63,9 @@ int main(int argc,char** argv){
  assert(jumps::take_progress(true)==2);
 
  fire(10.f,0);fire(11.f,42);fire(12.f,-1,actor+stride);
- write(actor+0x339d,uint8_t(0));fire(13.f);write(actor+0x339d,uint8_t(1));
+ write(actor+0x33a5,uint8_t(0));fire(13.f);write(actor+0x33a5,uint8_t(1));
  write(actor+0x54,-5.f);fire(14.f);write(actor+0x54,10.f);
- write(actor+0x2b08,uintptr_t(1));fire(15.f);write(actor+0x2b08,uintptr_t(0));
+ write(actor+0x2b10,uintptr_t(1));fire(15.f);write(actor+0x2b10,uintptr_t(0));
  write(actor,uint8_t(1));fire(16.f);write(actor,uint8_t(0));
  write(world+0x3e0,1);fire(17.f);write(world+0x3e0,2);
  write(world+0x6aec,1.f);fire(18.f);write(world+0x6aec,0.f);

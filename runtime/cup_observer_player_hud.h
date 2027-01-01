@@ -40,12 +40,12 @@ template<class Read> std::optional<Mission> mission(uintptr_t base,uintptr_t act
         // The normal multiplayer panel stays hidden until the mission is revealed.
         float delay=0;
         if(!read(record+0x20,expiry_display_window)||expiry_display_window<=0||
-           !read(base+0xfc3bc0,delay)||!std::isfinite(delay)||delay<0||
+           !read(base+0xfc3be8,delay)||!std::isfinite(delay)||delay<0||
            seconds>expiry_display_window-delay) return {};
     } else {
         int duration=0;
         if(!read(record+0x44,notice_age)||!std::isfinite(notice_age)||notice_age<0||
-           !read(base+0xfc3c00,duration)||duration<=0) return {};
+           !read(base+0xfc3c28,duration)||duration<=0) return {};
         notice_duration=float(duration);
         if(notice_age>=notice_duration) return {};
     }
@@ -60,7 +60,7 @@ template<class Read> std::optional<Draft> draft(uintptr_t base,uintptr_t actor,R
     uintptr_t first=0,last=0,capacity=0;
     Draft result;
     // Match the normal local card path. Do not read previous or queued offers.
-    if(!actor||!read(base+0xfc17cc,opacity)||!std::isfinite(opacity)||opacity<=0||
+    if(!actor||!read(base+0xfc17ec,opacity)||!std::isfinite(opacity)||opacity<=0||
        !read(actor+0x1240,result.points)||result.points<1||result.points>1000||
        !read(actor+0x350,player_class)||player_class<0||player_class>=512||
        !read(profile+0x2b0,profile_class)||profile_class!=player_class||

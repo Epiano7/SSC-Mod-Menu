@@ -51,7 +51,7 @@ template<class Read> std::optional<Weapons> read_weapons(uintptr_t actor,Read re
     Weapons result;
     uintptr_t first=0,last=0;
     int active=-1;
-    if(!player_hud_visible(actor,read)||!read(actor+0x2920,active)||active<0||
+    if(!player_hud_visible(actor,read)||!read(actor+0x2928,active)||active<0||
        !read(actor+0x12a0,first)||!read(actor+0x12a8,last)||!first||last<=first||
        (last-first)%weapon_size||(last-first)/weapon_size>slot_limit) return {};
     result.count=(last-first)/weapon_size;
@@ -71,7 +71,7 @@ template<class Read> std::optional<Weapons> read_weapons(uintptr_t actor,Read re
     uintptr_t check_first=0,check_last=0;
     int check_active=-1;
     if(!read(actor+0x12a0,check_first)||check_first!=first||!read(actor+0x12a8,check_last)||
-       check_last!=last||!read(actor+0x2920,check_active)||active!=check_active) return {};
+       check_last!=last||!read(actor+0x2928,check_active)||active!=check_active) return {};
     return result;
 }
 }

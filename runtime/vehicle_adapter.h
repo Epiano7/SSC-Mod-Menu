@@ -24,12 +24,12 @@ inline bool context(uintptr_t car,uintptr_t& actor,float& heading){
  // Initial adapter is deliberately local-authority solo only: the multiplayer
  // command serializer must be reviewed before this can affect online controls.
  if(!read(world+0x6a38,host)||!read(world+0x6a39,transport)||!read(world+0x120,dedicated)||!read(world+0x2d2,solo)||!read(world+0x160,humans)||!read(world+0x485,survival)||!read(world+0x128,mode)||host!=1||dedicated!=0||humans!=1||!(transport==0||solo==1||(mode==6&&survival==1)))return false;
- if(!read(world+0xa688,first)||!read(world+0xa690,end)||!read(world+0x6ba0,slot)||!first||end<first||slot<0||slot>=128||uintptr_t(slot+1)>(end-first)/0x34e0)return false;
- actor=first+uintptr_t(slot)*0x34e0;
- if(!read(actor+0x2b08,linked)||linked!=car||!read(actor+0x7dc,kind)||kind!=0||!read(actor+0x81,active)||active!=1||!read(actor+0x8a0,actor_mode)||actor_mode==3||!read(actor+0x13a4,health)||!std::isfinite(health)||health<=0)return false;
+ if(!read(world+0xa690,first)||!read(world+0xa698,end)||!read(world+0x6ba0,slot)||!first||end<first||slot<0||slot>=128||uintptr_t(slot+1)>(end-first)/0x34e8)return false;
+ actor=first+uintptr_t(slot)*0x34e8;
+ if(!read(actor+0x2b10,linked)||linked!=car||!read(actor+0x7dc,kind)||kind!=0||!read(actor+0x81,active)||active!=1||!read(actor+0x8a0,actor_mode)||actor_mode==3||!read(actor+0x13a4,health)||!std::isfinite(health)||health<=0)return false;
  // Native 9dd400 consumes seat zero's controls, not every occupant's.
  if(!read(car+0x368,seats)||!read(car+0x370,seats_end)||!seats||seats_end<seats||seats_end-seats<0x68||seats_end-seats>16*0x68||!read(seats+0x60,driver)||driver!=actor)return false;
- if(!read(car+0x90,heading)||!std::isfinite(heading)||!read(image+0xfc0ee8,yaw)||!std::isfinite(yaw)||std::abs(std::remainder(yaw,360.f))>.01f)return false;
+ if(!read(car+0x90,heading)||!std::isfinite(heading)||!read(image+0xfc0f08,yaw)||!std::isfinite(yaw)||std::abs(std::remainder(yaw,360.f))>.01f)return false;
  // 76db20 rotates world velocity into car-local space; 9d4f70 tests
  // its X component for forward/reverse. Car forward is local +X.
  // 76d8f0 maps it to (cos(angle), sin(angle)); screen-up is -Y.
@@ -47,8 +47,8 @@ inline void control(uintptr_t car){
 }
 inline uint64_t hash(const unsigned char* p,size_t n){uint64_t h=14695981039346656037ULL;for(size_t i=0;i<n;++i)h=(h^p[i])*1099511628211ULL;return h;}
 inline bool matches(const unsigned char* p,size_t n){
- if(n<0xfc0eec||hash(p+0x9e9e60,0x230)!=0xdd26080a3aae3446ULL||hash(p+0x9e1960,0x980)!=0xae04c82e1115b521ULL)return false;
- int32_t rel=0;std::memcpy(&rel,p+0x9ea081,4);return p[0x9ea080]==0xe8&&int64_t(0x9ea085)+rel==0x9e1960;
+ if(n<0xfc0f0c||hash(p+0x9ea320,0x230)!=0xd1edde969bab9f82ULL||hash(p+0x9e1e20,0x980)!=0xf1792490408be1aaULL)return false;
+ int32_t rel=0;std::memcpy(&rel,p+0x9ea541,4);return p[0x9ea540]==0xe8&&int64_t(0x9ea545)+rel==0x9e1e20;
 }
 inline bool attach(){
  auto p=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
@@ -60,9 +60,9 @@ inline bool attach(){
  const unsigned char jump[]={0xff,0x25,0,0,0,0};auto target=reinterpret_cast<uintptr_t>(control);
  std::memcpy(bridge,jump,6);std::memcpy(bridge+6,&target,8);DWORD old=0;
  if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}
- FlushInstructionCache(GetCurrentProcess(),bridge,14);auto site=p+0x9ea080;
+ FlushInstructionCache(GetCurrentProcess(),bridge,14);auto site=p+0x9ea540;
  if(!VirtualProtect(site,5,PAGE_EXECUTE_READWRITE,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}
- image=origin;original=reinterpret_cast<Control>(p+0x9e1960);
+ image=origin;original=reinterpret_cast<Control>(p+0x9e1e20);
  int32_t relative=int32_t(reinterpret_cast<uintptr_t>(bridge)-reinterpret_cast<uintptr_t>(site+5));std::memcpy(site+1,&relative,4);
  DWORD ignored=0;VirtualProtect(site,5,old,&ignored);FlushInstructionCache(GetCurrentProcess(),site,5);return true;
 }

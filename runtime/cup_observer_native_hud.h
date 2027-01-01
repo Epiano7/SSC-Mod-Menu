@@ -2,15 +2,15 @@
 
 namespace ssc_cup_observer {
 namespace native_hud {
-constexpr uint32_t entry_rva=0x3f0150;
-constexpr uint32_t cut_rva=0x3f1638;
-constexpr uint32_t cleanup_rva=0x3f2937;
-constexpr uint32_t hud_call_rva=0x3be3a9;
-constexpr uint32_t hud_target_rva=0x3f8350;
-constexpr uint32_t ally_rva=0x8137a0;
-constexpr uint32_t team_call_rva=0x3bf3ec;
-constexpr uint32_t team_roster_rva=0x23f400;
-constexpr uint32_t team_skills_rva=0x3bfcc9;
+constexpr uint32_t entry_rva=0x3f0450;
+constexpr uint32_t cut_rva=0x3f1938;
+constexpr uint32_t cleanup_rva=0x3f2c37;
+constexpr uint32_t hud_call_rva=0x3be6a9;
+constexpr uint32_t hud_target_rva=0x3f8650;
+constexpr uint32_t ally_rva=0x813a70;
+constexpr uint32_t team_call_rva=0x3bf6ec;
+constexpr uint32_t team_roster_rva=0x23f410;
+constexpr uint32_t team_skills_rva=0x3bffc9;
 using Draw=void(__cdecl*)(uintptr_t);
 using Ally=unsigned char(__cdecl*)(uintptr_t,uintptr_t,unsigned char);
 inline Draw render=nullptr;
@@ -47,17 +47,17 @@ inline bool fingerprint(uintptr_t address,size_t size,uint64_t expected) {
 // viewport and temporary text objects are restored by the game's own tail.
 inline bool attach(uintptr_t base) {
     if(!base) return false;
-    names_supported=fingerprint(base+ally_rva,837,0x6673303176e95691ULL)&&
-                    fingerprint(base+0x8506e8,155,0x2c98f5c17a0546c9ULL);
-    native_presentation_supported=fingerprint(base+0x85164a,5,0x5ff30ca5e137c7f1ULL)&&
-        fingerprint(base+0x851813,5,0xb78c2fa1402675aaULL)&&
-        fingerprint(base+0x3be394,5,0x06c64a7c988652a7ULL);
+    names_supported=fingerprint(base+ally_rva,837,0x4ebf524a0f22115eULL)&&
+                    fingerprint(base+0x850af8,155,0x2d1c5b98436f8339ULL);
+    native_presentation_supported=fingerprint(base+0x851a5a,5,0xfcbec21a95f61356ULL)&&
+        fingerprint(base+0x851c23,5,0xbe18b926a6e6d165ULL)&&
+        fingerprint(base+0x3be694,5,0x06c64a7c988652a7ULL);
     if(names_supported) allies=reinterpret_cast<Ally>(base+ally_rva);
-    native_team_supported=fingerprint(base+team_roster_rva,0x37d,0xe8b5a336400eb3e4ULL)&&
-        fingerprint(base+0x3bf3b3,63,0x2ae49f9a19b311c4ULL)&&
-        fingerprint(base+0x3bfb52,362,0x6fa42790c7135d91ULL);
-    if(!fingerprint(base+entry_rva,cut_rva-entry_rva+6,0x67c7a893d1ca9995ULL)||
-       !fingerprint(base+cleanup_rva,142,0x60ff4cd86e862799ULL)||
+    native_team_supported=fingerprint(base+team_roster_rva,0x37d,0x654b7581da5303efULL)&&
+        fingerprint(base+0x3bf6b3,63,0x44058e99b2d93ee7ULL)&&
+        fingerprint(base+0x3bfe52,362,0x4b4b7a6ea6fe555dULL);
+    if(!fingerprint(base+entry_rva,cut_rva-entry_rva+6,0x54430b9b895d039fULL)||
+       !fingerprint(base+cleanup_rva,142,0x71bf05f980135ec9ULL)||
        !fingerprint(base+hud_call_rva,5,0x51a8bde30f64196bULL)) return false;
 
     unsigned char* gate=nullptr;
