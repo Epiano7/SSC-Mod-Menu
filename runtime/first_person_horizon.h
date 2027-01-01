@@ -79,7 +79,7 @@ struct Grid {
     bool load(){
         uintptr_t map=0;
         uint32_t count=0;
-        if(!ground_supported||!base||!read(base+0xdf75d8,map)||!map||map>UINTPTR_MAX-0x82620||
+        if(!ground_supported||!base||!read(base+0xdf95d8,map)||!map||map>UINTPTR_MAX-0x82620||
            !read(map+0x98,w)||!read(map+0x9c,h)||w<1||h<1||w>10000||h>10000||
            w*h>4194304||!read(map+0x8261c,count)||count<unsigned(w*h)||
            !read(map+0x825b8,data)||!data||data>UINTPTR_MAX-uintptr_t(w*h)*0xb0)return false;

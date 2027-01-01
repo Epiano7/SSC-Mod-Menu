@@ -23,9 +23,9 @@ int main(int argc,char** argv){
  std::ifstream input(argv[1],std::ios::binary);
  assert(input.read(reinterpret_cast<char*>(fixture),image_size));
  auto base=reinterpret_cast<uintptr_t>(fixture);
- fixture[0x904340]^=1;fixture[0x8d6b07]^=1;
+ fixture[0x9050d0]^=1;fixture[0x8d7547]^=1;
  events::attach(base);assert(!events::award_attached&&!events::death_attached);
- fixture[0x904340]^=1;fixture[0x8d6b07]^=1;
+ fixture[0x9050d0]^=1;fixture[0x8d7547]^=1;
  events::attach(base);assert(events::award_attached&&events::death_attached);
  events::original_award=award_passthrough;
  events::original_death=death_passthrough;
@@ -33,7 +33,7 @@ int main(int argc,char** argv){
 
  std::vector<unsigned char> world_data(0x10000),actors(stride*2);
  auto world=reinterpret_cast<uintptr_t>(world_data.data()),actor=reinterpret_cast<uintptr_t>(actors.data());
- write(base+0xfbf90c,2);write(base+0xfbf920,0.0);write(base+0xdf75d0,world);write(base+0xe2f198,actor);write(base+0xe2b6b0,0);
+ write(base+0xfc190c,2);write(base+0xfc1920,0.0);write(base+0xdf95d0,world);write(base+0xe31198,actor);write(base+0xe2d6b0,0);
  write(world+0x128,6);write(world+0x6a39,uint8_t(1));write(world+0x160,2);
  write(world+0x3e0,2);write(world+0x46c,3);write(world+0x3c0,-1.f);
  write(world+0xa688,actor);write(world+0xa690,actor+actors.size());write(actor+0x81,uint8_t(1));
@@ -67,15 +67,15 @@ int main(int argc,char** argv){
 
  account_stats::attach(base);
  assert(account_stats::profile_supported&&account_stats::xp_supported&&account_stats::cash_supported);
- write(base+0xe111f8,uintptr_t(1));write(base+0xe11418,100000000.0);write(base+0xe11524,11849);
- write(base+0xe10ba8,123456);assert(account_stats::player_id(base)==123456);
+ write(base+0xe131f8,uintptr_t(1));write(base+0xe13418,100000000.0);write(base+0xe13524,11849);
+ write(base+0xe12ba8,123456);assert(account_stats::player_id(base)==123456);
  account_stats::Historical history;
  assert(!account_stats::history(base,history));
- write(base+0xfbf90c,1);
+ write(base+0xfc190c,1);
  assert(account_stats::history(base,history)&&history.xp==100000000&&history.kills==11849);
- write(base+0xe11418,std::numeric_limits<double>::quiet_NaN());
+ write(base+0xe13418,std::numeric_limits<double>::quiet_NaN());
  assert(!account_stats::history(base,history));
- write(base+0xe11418,100000000.0);
+ write(base+0xe13418,100000000.0);
 
  Engine imported;
  for(auto kind:{Kind::xp,Kind::kills,Kind::cash})imported.capability(kind,true);

@@ -78,7 +78,7 @@ inline int wrapped(uintptr_t renderer,float x,float y,float width,float height,v
  static const char* special=nullptr;
  std::call_once(selection,[]{
     uintptr_t begin=0,last=0;
-    if(!ssc_names::read(image+0xfbe7b8,begin)||!ssc_names::read(image+0xfbe7c0,last)||!begin||last<begin||(last-begin)%4)return;
+    if(!ssc_names::read(image+0xfc07b8,begin)||!ssc_names::read(image+0xfc07c0,last)||!begin||last<begin||(last-begin)%4)return;
     const size_t count=(last-begin)/4;
     if(!count||count>max_native_tips)return;
     special=ssc_holiday::boot_hint(enabled.load(),[](size_t n,size_t& index){
@@ -91,18 +91,18 @@ inline int wrapped(uintptr_t renderer,float x,float y,float width,float height,v
  if(!enabled.load()||!text)return original(renderer,x,y,width,height,name,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
  const size_t n=std::strlen(text);ssc_chat::NativeString literal{reinterpret_cast<uintptr_t>(text),0,n,std::max(size_t(16),n)};
  if(selected!=long_tip)return original(renderer,x,y,width,height,&literal,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
- int w=0,h=0;if(!ssc_names::read(image+0xfbecc0,w)||!ssc_names::read(image+0xfbecc4,h)||w<320||h<240)return original(renderer,x,y,width,height,&literal,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
+ int w=0,h=0;if(!ssc_names::read(image+0xfc0cc0,w)||!ssc_names::read(image+0xfc0cc4,h)||w<320||h<240)return original(renderer,x,y,width,height,&literal,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
  if(cached_renderer!=renderer||cached_w!=w||cached_h!=h||cached_base!=size||cached_layout.size<=0){cached_layout=fit_bottom(w,h,size,[&](float line_width,float scale){return original(renderer,0,0,line_width,0,&literal,scale,r,g,b,0,0,0,0,1,9999,start,end,phase);});cached_renderer=renderer;cached_w=w;cached_h=h;cached_base=size;}
  const auto& l=cached_layout;if(l.size<=0)return original(renderer,x,y,width,height,&literal,size,r,g,b,alpha,align,vertical,first,flags,limit,start,end,phase);
  BottomClip clip(l,w,h);const int drawn=original(renderer,l.x+l.width*.5f,l.y,l.width,l.height,&literal,l.size,r,g,b,alpha,1,0,0,1,9999,start,end,phase);return drawn;
 }
 inline bool attach(){
  image=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));if(!validate(image,[](uintptr_t p,auto& v){return ssc_names::read(p,v);}))return false;
- auto site=reinterpret_cast<unsigned char*>(image+0x74590c);int32_t before=0;std::memcpy(&before,site+1,4);if(site[0]!=0xe8||uintptr_t(site+5+before)!=image+0x484670)return false;
+ auto site=reinterpret_cast<unsigned char*>(image+0x745f0c);int32_t before=0;std::memcpy(&before,site+1,4);if(site[0]!=0xe8||uintptr_t(site+5+before)!=image+0x484df0)return false;
  unsigned char* bridge=nullptr;for(uintptr_t d=0x10000;d<0x60000000&&!bridge;d+=0x10000)bridge=static_cast<unsigned char*>(VirtualAlloc(reinterpret_cast<void*>((image+d)&~uintptr_t(0xffff)),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));if(!bridge)return false;
  const unsigned char jump[]={0xff,0x25,0,0,0,0};std::memcpy(bridge,jump,6);auto target=reinterpret_cast<uintptr_t>(wrapped);std::memcpy(bridge+6,&target,8);DWORD old=0;
  if(!VirtualProtect(bridge,4096,PAGE_EXECUTE_READ,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}FlushInstructionCache(GetCurrentProcess(),bridge,14);
  if(!VirtualProtect(site,5,PAGE_EXECUTE_READWRITE,&old)){VirtualFree(bridge,0,MEM_RELEASE);return false;}
- original=reinterpret_cast<ssc_names::Wrapped>(image+0x484670);int32_t relative=int32_t(bridge-(site+5));std::memcpy(site+1,&relative,4);FlushInstructionCache(GetCurrentProcess(),site,5);DWORD ignored;VirtualProtect(site,5,old,&ignored);return true;
+ original=reinterpret_cast<ssc_names::Wrapped>(image+0x484df0);int32_t relative=int32_t(bridge-(site+5));std::memcpy(site+1,&relative,4);FlushInstructionCache(GetCurrentProcess(),site,5);DWORD ignored;VirtualProtect(site,5,old,&ignored);return true;
 }
 }

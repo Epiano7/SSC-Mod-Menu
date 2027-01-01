@@ -70,9 +70,9 @@ int main(int argc,char** argv){
  std::vector<unsigned char> world_data(0x10000), actors(4*actor_size);
  const auto world=reinterpret_cast<uintptr_t>(world_data.data()), killer=reinterpret_cast<uintptr_t>(actors.data());
  auto actor=[&](int slot){return killer+slot*actor_size;};
- write(base+0xfbf90c,2);write(base+0xfbf920,0.0);
- write(base+0xdf75d0,world);write(base+0xe2f198,killer);write(base+0xe2b6b0,0);
- write(base+0xdf75d8,world);write(base+0xfbfe98,0.01f);
+ write(base+0xfc190c,2);write(base+0xfc1920,0.0);
+ write(base+0xdf95d0,world);write(base+0xe31198,killer);write(base+0xe2d6b0,0);
+ write(base+0xdf95d8,world);write(base+0xfc1e98,0.01f);
  write(world+0x128,6);write(world+0x6a39,uint8_t(1));write(world+0x160,2);write(world+0x3e0,2);write(world+0x46c,3);write(world+0x3c0,-1.f);
  write(world+0xa688,killer);write(world+0xa690,killer+actors.size());
  for(int slot=0;slot<4;++slot){

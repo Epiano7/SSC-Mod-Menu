@@ -52,7 +52,7 @@ inline bool allowed(uint64_t now=GetTickCount64()){
     uintptr_t current=0,first=0,last=0;
     int id=-1,slot=-1,kind=-1,mode=-1;
     unsigned char active=0,host=0,dedicated=0;
-    if(!read(base+0xdf75d0,current)||current!=w||
+    if(!read(base+0xdf95d0,current)||current!=w||
        !read(w+0x6a38,host)||!read(w+0x120,dedicated)||(host&&dedicated)||
        !read(w+0x6ba0,id)||id<0||id>=2048||
        !read(w+0xa688,first)||!read(w+0xa690,last)||!first||last<first||
@@ -140,7 +140,7 @@ inline bool shot_point(uintptr_t actor,uintptr_t item,float* out){
 // as the normal throw solver. A missing multiplier uses normal gravity.
 inline bool rule(int index,float& value){
     uintptr_t first=0,last=0;
-    const uintptr_t config=base+0xfbe260;
+    const uintptr_t config=base+0xfc0260;
     if(!read(config+0x468,first)||!first||!read(config+0x470,last)||last<=first||
        (last-first)%56||size_t(index)>=(last-first)/56)return false;
     float key=0;
@@ -157,7 +157,7 @@ inline fp::Landing toss(){
     Vec3 hand{},root{};
     if(!read(held.record+0x44c,speed)||!(speed>0&&speed<=375)||
        !read(held.record+0x4b4,scale)||!(scale>0&&scale<=30)||
-       !read(base+0xfbfd88,g)||!(g>=1&&g<=50000)||
+       !read(base+0xfc1d88,g)||!(g>=1&&g<=50000)||
        !read(fp::actor+0x2974,hand)||!read(fp::actor+0x2c,root))return {};
     // SSC's native trajectory test uses record speed * 32 and gravity rule 90.
     if(!rule(0x5a,gravityRule))gravityRule=1;
@@ -193,7 +193,7 @@ inline Vec3* cursor_point(uintptr_t scene,Vec3* target,float x,float y,float pla
         *target=current_toss.valid?current_toss.point:fp::pick_end(fp::view,pick_eye(),plane);
         return target;
     }
-    return reinterpret_cast<CursorPoint>(base+0x1d2e20)(scene,target,x,y,plane);
+    return reinterpret_cast<CursorPoint>(base+0x1d2e90)(scene,target,x,y,plane);
 }
 inline Vec3* cursor_origin(uintptr_t scene,Vec3* origin){
     if(local_pick()&&origin){
@@ -205,7 +205,7 @@ inline Vec3* cursor_origin(uintptr_t scene,Vec3* origin){
         current_toss={};
         return origin;
     }
-    return reinterpret_cast<CursorOrigin>(base+0x1d3860)(scene,origin);
+    return reinterpret_cast<CursorOrigin>(base+0x1d38d0)(scene,origin);
 }
 inline void toggle(){
     if(fp::enabled){end();return;}
@@ -259,8 +259,8 @@ inline bool render(bool mainWorld=false){
     if(mainWorld)horizon::draw(eye,p);
     float bounds[4]{};
     if(eye.visible_bounds(p,state.max_x,state.max_y,bounds)){
-        if(!bounds_saved){std::memcpy(saved_bounds,reinterpret_cast<void*>(base+0xfbeea8),sizeof saved_bounds);bounds_saved=true;}
-        std::memcpy(reinterpret_cast<void*>(base+0xfbeea8),bounds,sizeof bounds);
+        if(!bounds_saved){std::memcpy(saved_bounds,reinterpret_cast<void*>(base+0xfc0ea8),sizeof saved_bounds);bounds_saved=true;}
+        std::memcpy(reinterpret_cast<void*>(base+0xfc0ea8),bounds,sizeof bounds);
     }
     return true;
 }
@@ -270,7 +270,7 @@ inline fp::Dashes local_dashes(){
     auto a=fp::actor;
     if(!a||a!=state.actor||fp::world!=state.world||!base||
        !read(a+0x1818,left)||!read(a+0x218,normal)||!read(a+0x207c,extra)||
-       !read(base+0xfc27e8,minimum)||!read(base+0xfc27f0,limit))return {};
+       !read(base+0xfc47e8,minimum)||!read(base+0xfc47f0,limit))return {};
     read(a+0x182c,refill);
     return fp::charges(normal,minimum,limit,extra,left,refill);
 }

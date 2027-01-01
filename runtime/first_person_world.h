@@ -80,7 +80,7 @@ inline void light_sprite(uintptr_t batch,GLuint texture,float x,float y,float z,
         left*=size;top*=size;width*=size;height*=size;
         red*=t;green*=t;blue*=t;bottom_alpha*=t;top_alpha*=t;
     }
-    reinterpret_cast<SpriteSubmit>(base+0x1c5a20)(batch,texture,x,y,z,left,top,width,height,
+    reinterpret_cast<SpriteSubmit>(base+0x1c5a90)(batch,texture,x,y,z,left,top,width,height,
         u,v,du,dv,red,green,blue,bottom_alpha,top_alpha);
 }
 static_assert(std::is_same_v<decltype(&light_sprite),SpriteSubmit>);
@@ -94,7 +94,7 @@ inline ssc_fp::Flight local_round(uintptr_t shot,float alpha){
     if(!read(shot+0x78,owner)||owner!=ssc_fp::actor||!read(shot+0xbc,visible)||!visible||
        !read(shot+0x98,item)||!item||!read(item+0x228,kind)||kind<2||kind>7||
        !read(shot+0x188,prev)||!read(shot+0x194,next)||!read(shot+0x54,velocity)||
-       !read(base+0xfc4ce0,weight))return {};
+       !read(base+0xfc6ce0,weight))return {};
     return ssc_fp::flight(prev,next,velocity,weight,player_view::anchor);
 }
 inline float shot_opacity(float alpha,bool mesh){
@@ -105,6 +105,6 @@ inline void render_shot(uintptr_t shot,uintptr_t context,float alpha,float shade
     auto& gl=ssc_render::dispatch;
     bool mesh=f.radius>0&&gl.use&&gl.active&&gl.context&&wglGetCurrentContext()==gl.context;
     // Preserve the native submission and all non-visual bookkeeping.
-    reinterpret_cast<RenderShot>(base+0x77fd10)(shot,context,shot_opacity(alpha,mesh),shade,flag,size);
+    reinterpret_cast<RenderShot>(base+0x7803b0)(shot,context,shot_opacity(alpha,mesh),shade,flag,size);
     if(mesh)draw_round(f,std::min(1.f,alpha));
 }
